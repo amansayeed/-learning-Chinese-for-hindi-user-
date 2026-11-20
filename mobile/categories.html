@@ -2023,6 +2023,32 @@ progress {
   box-shadow: var(--shadow);
 }
 
+.char-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.char-sort select {
+  min-height: 32px;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .vocab-list-column-controls__label {
   color: var(--muted);
   font-size: 0.72rem;
@@ -2221,12 +2247,12 @@ progress {
   background: var(--accent-soft);
   color: var(--trad-color);
   font-family: var(--han);
-  font-size: clamp(1.7rem, 2.6vw, 2.15rem);
+  font-size: calc(clamp(2rem, 3.4vw, 2.8rem) * var(--list-scale, 1));
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.15;
   letter-spacing: 0.02em;
   cursor: pointer;
-  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, font-size 0.18s ease;
 }
 
 .vocab-list__word:hover {
@@ -2287,7 +2313,7 @@ progress {
 }
 
 .vocab-list td:nth-child(4) strong {
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--list-scale, 1));
   font-weight: 700;
   line-height: 1.3;
 }
@@ -2296,7 +2322,7 @@ progress {
   display: block;
   margin-top: 0.1rem;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--list-scale, 1));
   line-height: 1.3;
 }
 
@@ -2330,9 +2356,9 @@ progress {
 
 .vocab-list__pinyin {
   color: var(--pinyin-color);
-  font-size: clamp(1.7rem, 2.6vw, 2.15rem);
+  font-size: calc(clamp(1.9rem, 3vw, 2.5rem) * var(--list-scale, 1));
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .vocab-grid--compact {
@@ -3961,8 +3987,68 @@ summary {
   gap: 0.35rem;
 }
 
-.study-field--hidden {
+.study-field--hidden,
+body.is-script-traditional-hidden .script-block--traditional,
+body.is-script-traditional-hidden .character-list__han--traditional,
+body.is-script-simplified-hidden .script-block--simplified,
+body.is-script-simplified-hidden .character-list__han--simplified {
   display: none !important;
+}
+
+:root {
+  --script-scale: 1;
+}
+
+body.is-script-traditional-hidden,
+body.is-script-simplified-hidden {
+  --script-scale: 1.2;
+}
+
+body.is-script-traditional-hidden.is-script-simplified-hidden {
+  --script-scale: 1.35;
+}
+
+.vocab-list,
+.character-list {
+  --col-scale: 1;
+  --list-scale: calc(var(--col-scale) * var(--script-scale));
+}
+
+.vocab-list__word,
+.vocab-list__pinyin,
+.character-list__han,
+.character-list__pinyin {
+  line-height: 1.15;
+}
+
+.vocab-list.is-col-word-hidden,
+.vocab-list.is-col-pinyin-hidden,
+.vocab-list.is-col-meaning-hidden,
+.character-list.is-col-word-hidden,
+.character-list.is-col-pinyin-hidden,
+.character-list.is-col-meaning-hidden {
+  --col-scale: 1.35;
+}
+
+.vocab-list.is-col-word-hidden.is-col-pinyin-hidden,
+.vocab-list.is-col-word-hidden.is-col-meaning-hidden,
+.vocab-list.is-col-pinyin-hidden.is-col-meaning-hidden,
+.character-list.is-col-word-hidden.is-col-pinyin-hidden,
+.character-list.is-col-word-hidden.is-col-meaning-hidden,
+.character-list.is-col-pinyin-hidden.is-col-meaning-hidden {
+  --col-scale: 1.7;
+}
+
+.vocab-list.is-col-word-hidden.is-col-pinyin-hidden.is-col-meaning-hidden,
+.character-list.is-col-word-hidden.is-col-pinyin-hidden.is-col-meaning-hidden {
+  --col-scale: 2.1;
+}
+
+body.is-script-traditional-hidden .script-pair--list,
+body.is-script-simplified-hidden .script-pair--list,
+body.is-script-traditional-hidden .character-list__scripts,
+body.is-script-simplified-hidden .character-list__scripts {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .learn-card__main {
@@ -4768,7 +4854,7 @@ html[data-theme="dark"] .bottom-nav {
 /* Chinese character frequency browser */
 .character-levels {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.75rem;
   margin-bottom: 1.25rem;
 }
@@ -4812,6 +4898,232 @@ html[data-theme="dark"] .bottom-nav {
 .character-search {
   margin-bottom: 1rem;
 }
+
+.char-drops {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.char-drop-wrap + .char-drop-wrap {
+  border-top: 1px solid var(--border);
+}
+
+.char-drop {
+  background: transparent;
+}
+
+.char-drop[open] {
+  background: var(--accent-soft);
+}
+
+.char-drop summary {
+  display: grid;
+  grid-template-columns: 2.4rem 2.6rem 2.6rem minmax(4.2rem, 7.5rem) minmax(0, 1fr) auto 1.2rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  list-style: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.char-drop summary::-webkit-details-marker {
+  display: none;
+}
+
+.char-drop summary::marker {
+  content: "";
+}
+
+.char-drop summary::after {
+  content: "▾";
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.char-drop[open] summary::after {
+  content: "▴";
+}
+
+.char-drop__index {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.char-drop__han,
+.char-drop__han--simplified {
+  font-family: var(--han);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.char-drop__han {
+  color: #5269c7;
+}
+
+.char-drop__han--simplified {
+  color: #b85f25;
+}
+
+html[data-theme="dark"] .char-drop__han {
+  color: #9aabff;
+}
+
+html[data-theme="dark"] .char-drop__han--simplified {
+  color: #f4a261;
+}
+
+.char-drop__py {
+  color: var(--pinyin-color);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.char-drop__en {
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.char-drop__listen {
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.char-drop__panel {
+  padding: 0 0 0.35rem;
+}
+
+.char-drop__panel h3 {
+  margin: 0;
+  padding: 0.15rem 0.75rem 0.35rem 3.2rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.char-drop__panel h3 small {
+  margin-left: 0.25rem;
+}
+
+.char-drop__words {
+  max-height: 22rem;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.char-drop__words li {
+  display: grid;
+  grid-template-columns: 3.2rem 6.5rem 6.5rem minmax(7rem, 11rem) minmax(8rem, 1.4fr) minmax(6rem, 1fr);
+  align-items: baseline;
+  gap: 0.65rem;
+  padding: 0.32rem 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.char-drop__words button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--trad-color);
+  font-family: var(--han);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.char-drop__word-simp {
+  color: var(--simp-color);
+  font-family: var(--han);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.char-drop__words strong {
+  color: var(--pinyin-color);
+  font-size: 0.92rem;
+}
+
+.char-drop__words span,
+.char-drop__words small {
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+
+.char-drop__words small {
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .char-drops {
+    overflow-x: auto;
+  }
+
+  .char-drop summary {
+    min-width: 34rem;
+  }
+
+  .char-drop__words li {
+    min-width: 40rem;
+  }
+}
+
+.char-related-word td {
+  background: var(--table-row-even);
+}
+
+.char-related-word .script-pair--list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.char-related-word .script-pair--list .vocab-list__word {
+  width: auto;
+  max-width: 100%;
+}
+
+.char-related-word .vocab-list__pinyin {
+  white-space: normal;
+}
+
+.vocab-list__row-actions {
+  white-space: nowrap;
+}
+
+.vocab-list__row-actions .vocab-list__row-toggle {
+  min-width: 2.8rem;
+  padding-inline: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.vocab-list__row-count {
+  color: var(--accent-hover);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
 
 .character-grid {
   min-width: 0;
@@ -4902,7 +5214,7 @@ html[data-theme="dark"] .bottom-nav {
   border: 1px solid;
   border-radius: 12px;
   font-family: var(--han);
-  font-size: clamp(2rem, 3.6vw, 2.7rem);
+  font-size: calc(clamp(2.4rem, 4.4vw, 3.4rem) * var(--list-scale, 1));
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
@@ -4937,7 +5249,7 @@ html[data-theme="dark"] .character-list__han--simplified {
 
 .character-list__pinyin {
   color: var(--pinyin-color);
-  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  font-size: calc(clamp(1.8rem, 3.2vw, 2.5rem) * var(--list-scale, 1));
   font-weight: 800;
   word-break: keep-all;
 }
@@ -4954,7 +5266,7 @@ html[data-theme="dark"] .character-list__han--simplified {
 
 .character-list__meaning strong {
   color: var(--text);
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--list-scale, 1));
 }
 
 .character-list__meaning small {
@@ -5116,6 +5428,12 @@ html[data-theme="dark"] .character-list__han--simplified {
 
 .character-example div small {
   color: var(--muted);
+}
+
+@media (max-width: 980px) {
+  .character-levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 720px) {
@@ -5479,6 +5797,226 @@ button.word-detail__script {
   }
 }
 
+/* ——— Mobile hardening: kept last so it wins over the component rules above ——— */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+.character-detail,
+.word-detail {
+  max-height: min(860px, calc(100dvh - 2rem));
+  overscroll-behavior: contain;
+}
+
+.character-detail-overlay,
+.word-detail-overlay {
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 1023px) {
+  .learn-rating {
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    z-index: 5;
+    padding-block: 0.35rem;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-radius: 14px;
+  }
+
+  .theme-float-toggle {
+    bottom: calc(5.4rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(#app-view-learn:not(.hidden)) .theme-float-toggle {
+    bottom: calc(10rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
+  .learn-rating {
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .learn-rating button {
+    min-height: 46px;
+  }
+
+  .theme-float-toggle {
+    bottom: calc(3.8rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .character-detail,
+  .word-detail {
+    max-height: calc(100dvh - 1rem);
+  }
+}
+
+@media (max-width: 720px) {
+  .header,
+  .app-header {
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+
+  .main,
+  .layout-main,
+  .layout-main > *,
+  .app-view {
+    min-width: 0;
+  }
+
+  .filter-panel--compact {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .filter-panel--compact > :only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px), (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  select,
+  input[type="search"],
+  input[type="text"] {
+    min-height: 44px;
+  }
+
+  summary {
+    min-height: 44px;
+    padding-block: 0.6rem;
+    cursor: pointer;
+  }
+
+  .section-heading a,
+  .header-nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.35rem;
+  }
+
+  .char-sort select {
+    min-height: 44px;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+  }
+
+  [data-character-speak],
+  [data-speak-text],
+  .vocab-list__word,
+  .character-list__han,
+  .learn-card__han,
+  .tone-char-tap {
+    -webkit-tap-highlight-color: rgba(102, 126, 234, 0.25);
+    transition: transform 0.12s ease;
+  }
+
+  [data-character-speak]:active,
+  [data-speak-text]:active,
+  .vocab-list__word:active,
+  .character-list__han:active,
+  .learn-card__han:active,
+  .tone-char-tap:active {
+    transform: scale(0.92);
+  }
+}
+
+@media (max-width: 720px) {
+  .eyebrow,
+  .sidebar-label,
+  .mobile-bar__hint,
+  .filter-panel label,
+  .learn-filters label,
+  .level-switch__button small,
+  .category-card small,
+  .vocab-list small {
+    font-size: max(12px, 0.75rem);
+  }
+
+  .result-heading {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .result-heading > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .vocab-list,
+  .character-list {
+    max-width: 100%;
+  }
+
+  .vocab-list-column-controls {
+    top: calc(max(0.35rem, env(safe-area-inset-top, 0px)) + 62px);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .vocab-list-column-controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .vocab-list-column-controls > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .character-detail-overlay {
+    align-items: end;
+    padding: 0;
+  }
+
+  .character-detail {
+    width: 100%;
+    max-height: 94dvh;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: max(1.2rem, env(safe-area-inset-bottom));
+  }
+
+  .word-detail {
+    max-height: 94dvh;
+  }
+}
+
+@media (max-width: 480px) {
+  .filter-panel--compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter-panel--compact > * {
+    grid-column: 1 / -1;
+  }
+}
+
 </style>
 <script>window.__OFFLINE_FILE__=true;window.__MOBILE_PACK__=true;</script>
 </head>
@@ -5698,6 +6236,180 @@ button.word-detail__script {
     var g = window[name];
     return g && typeof g === "object" && (g.levels || g.quartets);
   }
+
+  /* Phones stay silent for several reasons:
+     - iPhone and Android both drop speech that starts outside the tap itself,
+       so a delayed speak() is silently discarded.
+     - iPhone also forgets the utterance if no script still holds it.
+     - Android has no sound when the page asks for zh-TW and only zh-CN is
+       installed, which is the usual phone setup.
+     - Android Chrome leaves the engine "paused" until a gesture calls resume(). */
+  var heldUtterance = null;
+  var cachedVoices = [];
+  var phoneAudio = null;
+
+  function speechSynth() {
+    return window.speechSynthesis || null;
+  }
+
+  function isTouch() {
+    if ("ontouchstart" in window) return true;
+    return (navigator.maxTouchPoints || 0) > 0;
+  }
+
+  function appleTouch() {
+    var ua = navigator.userAgent || "";
+    if (/iP(hone|ad|od)/.test(ua)) return true;
+    return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  }
+
+  function refreshVoices() {
+    var engine = speechSynth();
+    if (!engine || typeof engine.getVoices !== "function") return cachedVoices;
+    var next = engine.getVoices() || [];
+    if (next.length) cachedVoices = next;
+    return cachedVoices;
+  }
+
+  function pickVoice(kind) {
+    refreshVoices();
+    var patterns =
+      kind === "en"
+        ? [/^en[-_]US/i, /^en[-_]GB/i, /^en/i]
+        : kind === "hi"
+          ? [/^hi/i]
+          : [/^zh[-_]TW/i, /^zh[-_]HK/i, /^zh[-_]CN/i, /^zh/i, /^cmn/i];
+    for (var i = 0; i < patterns.length; i += 1) {
+      for (var j = 0; j < cachedVoices.length; j += 1) {
+        if (patterns[i].test(cachedVoices[j].lang || "")) return cachedVoices[j];
+      }
+    }
+    return null;
+  }
+
+  function voiceKind(lang) {
+    var value = String(lang || "");
+    if (value.indexOf("en") === 0) return "en";
+    if (value.indexOf("hi") === 0) return "hi";
+    return "zh";
+  }
+
+  function makeUtterance(text, lang, rate) {
+    var kind = voiceKind(lang);
+    var utterance = new SpeechSynthesisUtterance(String(text).split("/")[0]);
+    var voice = pickVoice(kind);
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang || (kind === "zh" ? "zh-CN" : lang);
+    } else if (kind === "en") {
+      utterance.lang = "en-US";
+    } else if (kind === "hi") {
+      utterance.lang = "hi-IN";
+    } else {
+      utterance.lang = "zh-CN";
+    }
+    utterance.rate = rate != null ? rate : kind === "zh" ? 0.86 : 0.92;
+    utterance.volume = 1;
+    return utterance;
+  }
+
+  function keepAlive(engine) {
+    var tries = 0;
+    var timer = window.setInterval(function () {
+      tries += 1;
+      if (engine.paused) engine.resume();
+      if (tries > 10 || (!engine.speaking && !engine.pending)) window.clearInterval(timer);
+    }, 250);
+  }
+
+  function audioLang(lang) {
+    var value = String(lang || "");
+    if (value.indexOf("en") === 0) return "en";
+    if (value.indexOf("hi") === 0) return "hi";
+    return "zh-TW";
+  }
+
+  /* Realme and most Android phones have no Taiwan voice, and calling
+     cancel() before speak() makes Chrome report a fake error. Playing a
+     short recording inside the tap works without any installed voice. */
+  function speakWithAudio(text, lang) {
+    var spoken = String(text).split("/")[0];
+    if (!spoken || navigator.onLine === false) return false;
+    var url =
+      "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" +
+      audioLang(lang) +
+      "&q=" +
+      encodeURIComponent(spoken);
+    try {
+      if (phoneAudio) {
+        phoneAudio.pause();
+      }
+      phoneAudio = new Audio(url);
+      phoneAudio.volume = 1;
+      var started = phoneAudio.play();
+      if (started && typeof started.catch === "function") {
+        started.catch(function () {
+          speakWithSynth(text, lang);
+        });
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function speakWithSynth(text, lang, rate) {
+    var engine = speechSynth();
+    if (!engine || typeof window.SpeechSynthesisUtterance !== "function") return;
+    refreshVoices();
+    if (engine.paused) engine.resume();
+    var utterance = makeUtterance(text, lang, rate);
+    heldUtterance = utterance;
+    if (isTouch()) {
+      engine.speak(utterance);
+      engine.resume();
+      keepAlive(engine);
+      return;
+    }
+    engine.cancel();
+    window.setTimeout(function () {
+      var again = makeUtterance(text, lang, rate);
+      heldUtterance = again;
+      if (engine.paused) engine.resume();
+      engine.speak(again);
+      keepAlive(engine);
+    }, 60);
+  }
+
+  function speak(text, lang, rate) {
+    if (!text) return;
+    if (isTouch() && speakWithAudio(text, lang)) return;
+    speakWithSynth(text, lang, rate);
+  }
+
+  var speechPrimed = false;
+
+  function primeSpeech() {
+    var engine = speechSynth();
+    if (!engine) return;
+    refreshVoices();
+    if (engine.paused) engine.resume();
+    if (speechPrimed) return;
+    speechPrimed = true;
+    if (typeof engine.addEventListener === "function") {
+      engine.addEventListener("voiceschanged", refreshVoices);
+    }
+    engine.onvoiceschanged = refreshVoices;
+  }
+
+  primeSpeech();
+  document.addEventListener("touchstart", primeSpeech, { passive: true });
+  document.addEventListener("click", primeSpeech, true);
+
+  window.ChineseSpeak = {
+    speak: speak,
+    prime: primeSpeech,
+  };
 
   window.ChineseOffline = {
     isOfflineFile: isOfflineFile,
@@ -7406,7 +8118,45 @@ window.__CATEGORY_TAXONOMY__ = {"version":1,"count":61,"categories":[{"label":"G
         labels[key] +
         "</button>"
       );
+    }).join("") +
+      scriptControlButtons();
+  }
+
+  function scriptControlButtons() {
+    var labels = { traditional: "Traditional", simplified: "Simplified" };
+    return Object.keys(labels).map(function (key) {
+      var hidden = displayOptions[key] === false;
+      var name = labels[key] + " Chinese";
+      return (
+        '<button type="button" data-vocab-script-toggle="' +
+        key +
+        '" aria-pressed="' +
+        (hidden ? "true" : "false") +
+        '" aria-label="' +
+        (hidden ? "Show " : "Hide ") +
+        name +
+        ' characters">' +
+        (hidden ? "Show " : "Hide ") +
+        labels[key] +
+        "</button>"
+      );
     }).join("");
+  }
+
+  function applyScriptVisibility() {
+    document.body.classList.toggle("is-script-traditional-hidden", displayOptions.traditional === false);
+    document.body.classList.toggle("is-script-simplified-hidden", displayOptions.simplified === false);
+  }
+
+  function setScriptVisible(key, visible) {
+    if (!(key in displayOptions)) return;
+    displayOptions[key] = visible;
+    saveDisplayOptions();
+    applyScriptVisibility();
+    document.querySelectorAll('[data-display-option="' + key + '"]').forEach(function (input) {
+      input.checked = visible;
+    });
+    applyTableColumns();
   }
 
   function applyTableColumns() {
@@ -7430,22 +8180,8 @@ window.__CATEGORY_TAXONOMY__ = {"version":1,"count":61,"categories":[{"label":"G
     });
   }
 
-  function rowShowButtons(id) {
-    var labels = { word: "Word", pinyin: "Pinyin", meaning: "Meaning" };
-    var revealed = revealedRows[id] || {};
-    return Object.keys(labels).filter(function (key) {
-      return !tableColumns[key] && !revealed[key];
-    }).map(function (key) {
-      return (
-        '<button type="button" data-vocab-row-show="' +
-        key +
-        '" data-word-id="' +
-        escapeHtml(id) +
-        '">Show ' +
-        labels[key] +
-        "</button>"
-      );
-    }).join("");
+  function rowShowButtons() {
+    return "";
   }
 
   function showRowColumn(id, key) {
@@ -7488,23 +8224,15 @@ window.__CATEGORY_TAXONOMY__ = {"version":1,"count":61,"categories":[{"label":"G
     if (audioUrl) {
       if (!audioElement) audioElement = new Audio();
       audioElement.src = audioUrl;
-      audioElement.play().catch(function () { speak(text); });
+      var played = audioElement.play();
+      if (played && typeof played.catch === "function") {
+        played.catch(function () {
+          if (window.ChineseSpeak) window.ChineseSpeak.speak(text, "zh-TW", 0.86);
+        });
+      }
       return;
     }
-    if (!text || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    var utterance = new SpeechSynthesisUtterance(text.split("/")[0]);
-    utterance.lang = "zh-TW";
-    utterance.rate = 0.86;
-    var voices =
-      typeof window.speechSynthesis.getVoices === "function"
-        ? window.speechSynthesis.getVoices()
-        : [];
-    var taiwanVoice = voices.filter(function (voice) {
-      return /^zh[-_]TW$/i.test(voice.lang || "");
-    })[0];
-    if (taiwanVoice) utterance.voice = taiwanVoice;
-    window.speechSynthesis.speak(utterance);
+    if (window.ChineseSpeak) window.ChineseSpeak.speak(text, "zh-TW", 0.86);
   }
 
   function actionButton(action, id, active, icon, label) {
@@ -8613,6 +9341,12 @@ window.__CATEGORY_TAXONOMY__ = {"version":1,"count":61,"categories":[{"label":"G
         setTableColumn(toggleKey, !tableColumns[toggleKey]);
         return;
       }
+      var scriptToggle = event.target.closest("[data-vocab-script-toggle]");
+      if (scriptToggle) {
+        var scriptKey = scriptToggle.getAttribute("data-vocab-script-toggle");
+        setScriptVisible(scriptKey, displayOptions[scriptKey] === false);
+        return;
+      }
       var hideColumn = event.target.closest("[data-vocab-column-hide]");
       if (hideColumn) {
         setTableColumn(hideColumn.getAttribute("data-vocab-column-hide"), false);
@@ -8815,6 +9549,8 @@ window.__CATEGORY_TAXONOMY__ = {"version":1,"count":61,"categories":[{"label":"G
       input.addEventListener("change", function () {
         displayOptions[key] = input.checked;
         saveDisplayOptions();
+        applyScriptVisibility();
+        applyTableColumns();
         renderLearn();
         renderBrowse();
       });
@@ -8822,6 +9558,7 @@ window.__CATEGORY_TAXONOMY__ = {"version":1,"count":61,"categories":[{"label":"G
   }
 
   function init() {
+    applyScriptVisibility();
     populateFilters();
     bind();
     setBrowseMode("hsk");

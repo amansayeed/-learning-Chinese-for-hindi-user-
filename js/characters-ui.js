@@ -6,8 +6,11 @@
 
   var PAGE_SIZE = 50;
   var COLUMN_KEY = "chinese-character-table-columns-v1";
+  var SCRIPT_KEY = "chinese-vocab-display-v1";
   var COLUMN_LABELS = { word: "Word", pinyin: "Pinyin", meaning: "Meaning" };
+  var SCRIPT_LABELS = { traditional: "Traditional", simplified: "Simplified" };
   var characterColumns = readCharacterColumns();
+  var scriptVisibility = readScriptVisibility();
   var revealedCharacterRows = {};
   var controllers = [];
   var byId = {};
@@ -59,6 +62,30 @@
     try { localStorage.setItem(COLUMN_KEY, JSON.stringify(characterColumns)); } catch (e) {}
   }
 
+  function readScriptVisibility() {
+    var visibility = { traditional: true, simplified: true };
+    try {
+      var saved = JSON.parse(localStorage.getItem(SCRIPT_KEY) || "null");
+      if (saved && saved.traditional === false) visibility.traditional = false;
+      if (saved && saved.simplified === false) visibility.simplified = false;
+    } catch (e) {}
+    return visibility;
+  }
+
+  function saveScriptVisibility() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(SCRIPT_KEY) || "{}") || {}; } catch (e) {}
+    saved.traditional = scriptVisibility.traditional;
+    saved.simplified = scriptVisibility.simplified;
+    try { localStorage.setItem(SCRIPT_KEY, JSON.stringify(saved)); } catch (e) {}
+    applyScriptVisibility();
+  }
+
+  function applyScriptVisibility() {
+    document.body.classList.toggle("is-script-traditional-hidden", !scriptVisibility.traditional);
+    document.body.classList.toggle("is-script-simplified-hidden", !scriptVisibility.simplified);
+  }
+
   function characterColumnClasses() {
     return Object.keys(COLUMN_LABELS).map(function (key) {
       return characterColumns[key] ? "" : " is-col-" + key + "-hidden";
@@ -82,24 +109,33 @@
           COLUMN_LABELS[key] +
           "</button>"
         );
-      }).join("");
+      }).join("") +
+      scriptControlButtons();
   }
 
-  function characterRowShows(id) {
-    var revealed = revealedCharacterRows[id] || {};
-    return Object.keys(COLUMN_LABELS).filter(function (key) {
-      return !characterColumns[key] && !revealed[key];
-    }).map(function (key) {
+  function scriptControlButtons() {
+    scriptVisibility = readScriptVisibility();
+    return Object.keys(SCRIPT_LABELS).map(function (key) {
+      var hidden = !scriptVisibility[key];
+      var name = SCRIPT_LABELS[key] + " Chinese";
       return (
-        '<button type="button" data-character-row-show="' +
+        '<button type="button" data-character-script-toggle="' +
         key +
-        '" data-character-id="' +
-        escapeHtml(id) +
-        '">Show ' +
-        COLUMN_LABELS[key] +
+        '" aria-pressed="' +
+        (hidden ? "true" : "false") +
+        '" aria-label="' +
+        (hidden ? "Show " : "Hide ") +
+        name +
+        ' characters">' +
+        (hidden ? "Show " : "Hide ") +
+        SCRIPT_LABELS[key] +
         "</button>"
       );
     }).join("");
+  }
+
+  function characterRowShows() {
+    return "";
   }
 
   function showCharacterColumn(id, key) {
@@ -128,6 +164,16 @@
     };
   }
 
+  function compareWord(a, b) {
+    var traditional = String(a.traditional || "").localeCompare(String(b.traditional || ""), "zh");
+    if (traditional) return traditional;
+    return String(a.simplified || "").localeCompare(String(b.simplified || ""), "zh");
+  }
+
+  function compareMeaning(a, b) {
+    return fold(a.english || "").localeCompare(fold(b.english || ""));
+  }
+
   function comparePinyin(a, b) {
     var ka = pinyinKey(a);
     var kb = pinyinKey(b);
@@ -148,71 +194,141 @@
   }
 
   function speak(text) {
-    if (!text || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    var utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "zh-TW";
-    utterance.rate = 0.78;
-    var voices =
-      typeof window.speechSynthesis.getVoices === "function"
-        ? window.speechSynthesis.getVoices()
-        : [];
-    var taiwanVoice = voices.filter(function (voice) {
-      return /^zh[-_]TW$/i.test(voice.lang || "");
-    })[0];
-    if (taiwanVoice) utterance.voice = taiwanVoice;
-    window.speechSynthesis.speak(utterance);
+    if (window.ChineseSpeak) window.ChineseSpeak.speak(text, "zh-TW", 0.78);
   }
 
   function formsDiffer(item) {
     return String(item.traditional || "") !== String(item.simplified || "");
   }
 
+  function levelCatalog() {
+    var levels = (payload.levels || []).map(function (level, index, all) {
+      return {
+        id: level.id,
+        label: level.label,
+        description: level.description,
+        from: index ? all[index - 1].limit : 0,
+        limit: level.limit,
+      };
+    });
+    return [
+      {
+        id: "useful",
+        label: "Most useful",
+        description: "All 3,000 characters",
+        from: 0,
+        limit: 3000,
+        useful: true,
+      },
+    ].concat(levels);
+  }
+
   function Controller(root) {
     this.root = root;
     this.diff = !!(root.hasAttribute && root.hasAttribute("data-character-diff"));
-    this.level = root.getAttribute("data-character-level") || "1000";
+    this.level = this.diff ? "1000" : "useful";
     this.page = 1;
     this.selected = null;
+    this.openId = null;
+    this.sort = "related-desc";
     this.bind();
     this.render();
   }
 
   Controller.prototype.levelInfo = function () {
     var selected = this.level;
-    return payload.levels.filter(function (level) {
+    return levelCatalog().filter(function (level) {
       return level.id === selected;
-    })[0] || payload.levels[0];
+    })[0] || levelCatalog()[0];
   };
 
   Controller.prototype.filtered = function () {
     var search = one(this.root, "search");
     var query = fold(search ? search.value : "");
-    var limit = this.levelInfo().limit;
-    var pool = this.diff
-      ? payload.characters.filter(formsDiffer)
-      : payload.characters.slice(0, limit);
-    return pool
-      .filter(function (item) {
-        if (!query) return true;
-        return fold([
-          item.traditional,
-          item.simplified,
-          item.pinyin,
-          item.english,
-          item.hindi,
-          String(item.rank),
-          String(item.learningRank),
-        ].join(" ")).indexOf(query) >= 0;
-      })
-      .sort(comparePinyin);
+    var level = this.levelInfo();
+    var pool;
+    if (this.diff) {
+      pool = payload.characters.filter(formsDiffer);
+    } else if (level.useful) {
+      pool = payload.characters.slice().sort(function (a, b) {
+        var byRelated = ((b.examples && b.examples.length) || 0) - ((a.examples && a.examples.length) || 0);
+        if (byRelated) return byRelated;
+        var byWords = (b.commonWordCount || 0) - (a.commonWordCount || 0);
+        if (byWords) return byWords;
+        return (a.rank || 0) - (b.rank || 0);
+      }).slice(0, level.limit);
+    } else {
+      pool = payload.characters.slice(level.from || 0, level.limit);
+    }
+    var matched = pool.filter(function (item) {
+      if (!query) return true;
+      return fold([
+        item.traditional,
+        item.simplified,
+        item.pinyin,
+        item.english,
+        item.hindi,
+        String(item.rank),
+        String(item.learningRank),
+      ].join(" ")).indexOf(query) >= 0;
+    });
+    return this.sorted(matched);
+  };
+
+  Controller.prototype.sorted = function (list) {
+    var mode = this.sort || "related-desc";
+    var descending = mode.indexOf("-desc") >= 0;
+    var key = mode.split("-")[0];
+    return list.slice().sort(function (a, b) {
+      var result = 0;
+      if (key === "related") {
+        result = ((a.examples && a.examples.length) || 0) - ((b.examples && b.examples.length) || 0);
+      } else if (key === "word") {
+        result = compareWord(a, b);
+      } else if (key === "meaning") {
+        result = compareMeaning(a, b);
+      } else {
+        result = comparePinyin(a, b);
+      }
+      if (!result) result = comparePinyin(a, b);
+      return descending ? -result : result;
+    });
+  };
+
+  Controller.prototype.sortControl = function () {
+    var options = [
+      ["related-desc", "Related ↓"],
+      ["related-asc", "Related ↑"],
+      ["word-asc", "Word A–Z"],
+      ["word-desc", "Word Z–A"],
+      ["pinyin-asc", "Pinyin A–Z"],
+      ["pinyin-desc", "Pinyin Z–A"],
+      ["meaning-asc", "Meaning A–Z"],
+      ["meaning-desc", "Meaning Z–A"],
+    ];
+    var selected = this.sort || "related-desc";
+    return (
+      '<label class="char-sort">Sort <select data-character-sort aria-label="Sort characters">' +
+      options.map(function (option) {
+        return (
+          '<option value="' +
+          option[0] +
+          '"' +
+          (selected === option[0] ? " selected" : "") +
+          ">" +
+          option[1] +
+          "</option>"
+        );
+      }).join("") +
+      "</select></label>"
+    );
   };
 
   Controller.prototype.renderLevels = function () {
     var wrap = one(this.root, "levels");
     if (!wrap) return;
     var self = this;
-    wrap.innerHTML = payload.levels.map(function (level) {
+    wrap.innerHTML = levelCatalog().map(function (level) {
       return (
         '<button type="button" class="character-level' +
         (self.level === level.id ? " is-active" : "") +
@@ -237,17 +353,23 @@
     var visible = list.slice(start, start + PAGE_SIZE);
     var count = one(this.root, "count");
     var grid = one(this.root, "grid");
-    var pager = one(this.root, "pagination");
     if (count) {
       count.textContent =
         formatNumber(list.length) +
-        " individual character" +
-        (list.length === 1 ? "" : "s");
+        " characters · " +
+        pages +
+        " pages of " +
+        PAGE_SIZE;
     }
-    if (grid) {
+    if (grid && !this.diff) {
+      grid.innerHTML = visible.length
+        ? this.characterTable(visible, start)
+        : '<div class="empty-state character-empty"><strong>No matching characters</strong><p>Try another character, pinyin or meaning.</p></div>';
+    } else if (grid) {
       grid.innerHTML = visible.length
         ? '<div class="vocab-list-column-controls" aria-label="Choose visible character columns">' +
           characterColumnControls() +
+          this.sortControl() +
           '</div><div class="character-list-wrap"><table class="character-list' +
           characterColumnClasses() +
           '"><thead><tr><th scope="col">#</th>' +
@@ -297,9 +419,9 @@
           "</tbody></table></div>"
         : '<div class="empty-state character-empty"><strong>No matching characters</strong><p>Try another character, pinyin or meaning.</p></div>';
     }
-    if (!pager) return;
-    pager.classList.toggle("hidden", list.length <= PAGE_SIZE);
-    pager.innerHTML =
+    var pagers = this.root.querySelectorAll('[data-character-role="pagination"]');
+    if (!pagers.length) return;
+    var pagerHtml =
       '<button type="button" class="btn-page" data-character-page="first"' +
       (this.page === 1 ? " disabled" : "") +
       ">First</button>" +
@@ -310,13 +432,130 @@
       this.page +
       " of " +
       pages +
-      "</span>" +
+      " · " +
+      PAGE_SIZE +
+      " per page</span>" +
       '<button type="button" class="btn-page" data-character-page="next"' +
       (this.page === pages ? " disabled" : "") +
       ">Next</button>" +
       '<button type="button" class="btn-page" data-character-page="last"' +
       (this.page === pages ? " disabled" : "") +
       ">Last</button>";
+    pagers.forEach(function (pager) {
+      pager.classList.toggle("hidden", list.length <= PAGE_SIZE);
+      pager.innerHTML = pagerHtml;
+    });
+  };
+
+  Controller.prototype.scriptButton = function (value, modifier, label) {
+    return (
+      '<div class="script-block script-block--' +
+      modifier +
+      '"><button type="button" class="vocab-list__word vocab-list__word--' +
+      modifier +
+      '" data-character-speak="' +
+      escapeHtml(value) +
+      '" title="' +
+      escapeHtml(label) +
+      '" aria-label="Listen to ' +
+      escapeHtml(label + " " + value) +
+      '">' +
+      escapeHtml(value) +
+      "</button></div>"
+    );
+  };
+
+  Controller.prototype.characterTable = function (visible, start) {
+    var self = this;
+    var rows = [];
+    visible.forEach(function (item, index) {
+      rows.push(self.characterRow(item, start + index));
+      if (self.openId === item.id) rows.push(self.relatedRow(item));
+    });
+    return (
+      '<div class="vocab-list-column-controls" aria-label="Choose visible character columns">' +
+      characterColumnControls() +
+      this.sortControl() +
+      '</div><div class="vocab-list-wrap"><table class="vocab-list' +
+      characterColumnClasses() +
+      '"><thead><tr><th scope="col">#</th>' +
+      '<th scope="col" data-vocab-col="word">Word</th>' +
+      '<th scope="col" data-vocab-col="pinyin">Pinyin</th>' +
+      '<th scope="col" data-vocab-col="meaning">Meaning</th>' +
+      '<th scope="col" class="vocab-list__row-actions"></th></tr></thead><tbody>' +
+      rows.join("") +
+      "</tbody></table></div>"
+    );
+  };
+
+  Controller.prototype.characterRow = function (item, index) {
+    var open = this.openId === item.id;
+    var revealed = revealedCharacterRows[item.id] || {};
+    return (
+      '<tr class="vocab-list__row' +
+      (revealed.word ? " is-showing-word" : "") +
+      (revealed.pinyin ? " is-showing-pinyin" : "") +
+      (revealed.meaning ? " is-showing-meaning" : "") +
+      '" data-character-row="' +
+      escapeHtml(item.id) +
+      '"><td class="vocab-list__serial" data-label="#"><span class="vocab-list__serial-num">' +
+      (index + 1) +
+      '</span></td><td data-label="Word" data-vocab-col="word"><div class="vocab-list__word-cell"><div class="script-pair script-pair--list">' +
+      this.scriptButton(item.traditional, "traditional", "Traditional") +
+      this.scriptButton(item.simplified, "simplified", "Simplified") +
+      '</div></div></td><td class="vocab-list__pinyin" data-label="Pinyin" data-vocab-col="pinyin"><span class="vocab-list__cell">' +
+      escapeHtml(shortPinyin(item.pinyin)) +
+      '</span></td><td data-label="Meaning" data-vocab-col="meaning"><span class="vocab-list__cell"><strong>' +
+      escapeHtml(item.english) +
+      '</strong><small lang="hi">' +
+      escapeHtml(item.hindi) +
+      '</small></span></td><td class="vocab-list__row-actions"><span class="vocab-list__row-shows">' +
+      characterRowShows(item.id) +
+      '</span><button type="button" class="vocab-list__row-toggle" data-character-related="' +
+      escapeHtml(item.id) +
+      '" aria-expanded="' +
+      (open ? "true" : "false") +
+      '" aria-label="' +
+      (open ? "Hide" : "Show") +
+      " " +
+      (item.examples || []).length +
+      " related words for " +
+      escapeHtml(item.traditional) +
+      '">' +
+      '<span class="vocab-list__row-count">' +
+      (item.examples || []).length +
+      "</span>" +
+      (open ? "▴" : "▾") +
+      "</button></td></tr>"
+    );
+  };
+
+  Controller.prototype.relatedRow = function (item) {
+    var words = item.examples || [];
+    var self = this;
+    if (!words.length) {
+      return '<tr class="char-related-word"><td colspan="5">No related word is in the vocabulary list yet.</td></tr>';
+    }
+    return words.map(function (example, index) {
+      return self.relatedWordRow(example, index);
+    }).join("");
+  };
+
+  Controller.prototype.relatedWordRow = function (example, index) {
+    return (
+      '<tr class="char-related-word"><td class="vocab-list__serial" data-label="#"><span class="vocab-list__serial-num">' +
+      (index + 1) +
+      '</span></td><td data-label="Word" data-vocab-col="word"><div class="vocab-list__word-cell"><div class="script-pair script-pair--list">' +
+      this.scriptButton(example.traditional, "traditional", "Traditional") +
+      this.scriptButton(example.simplified || example.traditional, "simplified", "Simplified") +
+      '</div></div></td><td class="vocab-list__pinyin" data-label="Pinyin" data-vocab-col="pinyin"><span class="vocab-list__cell">' +
+      escapeHtml(example.pinyin) +
+      '</span></td><td data-label="Meaning" data-vocab-col="meaning"><span class="vocab-list__cell"><strong>' +
+      escapeHtml(example.english) +
+      '</strong><small lang="hi">' +
+      escapeHtml(example.hindi || "") +
+      '</small></span></td><td class="vocab-list__row-actions"></td></tr>'
+    );
   };
 
   Controller.prototype.exampleHtml = function (example) {
@@ -431,12 +670,20 @@
       var level = this.levelInfo();
       if (title) title.textContent = level.label + " · " + level.description;
       if (subtitle) {
+        var relatedWords = payload.characters.reduce(function (sum, item) {
+          return sum + ((item.examples && item.examples.length) || 0);
+        }, 0);
         subtitle.textContent =
-          "The first " +
-          formatNumber(level.limit) +
-          " characters in the cumulative learning set, sorted A–Z by Pinyin. Each row represents one character, never a word.";
+          formatNumber(payload.characters.length) +
+          " individual characters · " +
+          formatNumber(relatedWords) +
+          " related words, arranged by related words";
       }
-      this.renderLevels();
+      var levels = one(this.root, "levels");
+      if (levels) {
+        levels.innerHTML = "";
+        levels.classList.add("hidden");
+      }
     }
     this.renderGrid();
   };
@@ -451,6 +698,17 @@
         setCharacterColumn(columnKey, !characterColumns[columnKey]);
         return;
       }
+      var scriptToggle = target.closest("[data-character-script-toggle]");
+      if (scriptToggle) {
+        var scriptKey = scriptToggle.getAttribute("data-character-script-toggle");
+        scriptVisibility = readScriptVisibility();
+        if (scriptKey in scriptVisibility) {
+          scriptVisibility[scriptKey] = !scriptVisibility[scriptKey];
+          saveScriptVisibility();
+          controllers.forEach(function (controller) { controller.renderGrid(); });
+        }
+        return;
+      }
       var rowShow = target.closest("[data-character-row-show]");
       if (rowShow) {
         showCharacterColumn(
@@ -463,13 +721,27 @@
       if (level && level !== self.root && !self.diff) {
         self.level = level.getAttribute("data-character-level");
         self.page = 1;
+        self.openId = null;
         var search = one(self.root, "search");
         if (search) search.value = "";
         self.render();
+        var grid = one(self.root, "grid");
+        if (grid && grid.scrollIntoView) grid.scrollIntoView({ block: "start" });
+        return;
+      }
+      var related = target.closest("[data-character-related]");
+      if (related) {
+        var relatedId = related.getAttribute("data-character-related");
+        self.openId = self.openId === relatedId ? null : relatedId;
+        self.renderGrid();
+        var again = self.root.querySelector('[data-character-related="' + relatedId + '"]');
+        if (again && again.focus) again.focus();
         return;
       }
       var speech = target.closest("[data-character-speak]");
       if (speech) {
+        event.preventDefault();
+        event.stopPropagation();
         speak(speech.getAttribute("data-character-speak"));
         return;
       }
@@ -495,6 +767,7 @@
         if (action === "prev") self.page = Math.max(1, self.page - 1);
         if (action === "next") self.page = Math.min(pages, self.page + 1);
         if (action === "last") self.page = pages;
+        self.openId = null;
         self.renderGrid();
         window.scrollTo(0, 0);
       }
@@ -503,9 +776,18 @@
     if (search) {
       search.addEventListener("input", function () {
         self.page = 1;
+        self.openId = null;
         self.renderGrid();
       });
     }
+    this.root.addEventListener("change", function (event) {
+      var sortSelect = event.target.closest("[data-character-sort]");
+      if (!sortSelect) return;
+      self.sort = sortSelect.value;
+      self.page = 1;
+      self.openId = null;
+      self.renderGrid();
+    });
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && self.selected) self.closeDetails();
     });
@@ -533,6 +815,11 @@
       });
     },
   };
+
+  applyScriptVisibility();
+  if (window.speechSynthesis && typeof window.speechSynthesis.getVoices === "function") {
+    window.speechSynthesis.getVoices();
+  }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

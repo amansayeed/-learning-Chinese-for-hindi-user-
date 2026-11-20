@@ -106,7 +106,45 @@
         labels[key] +
         "</button>"
       );
+    }).join("") +
+      scriptControlButtons();
+  }
+
+  function scriptControlButtons() {
+    var labels = { traditional: "Traditional", simplified: "Simplified" };
+    return Object.keys(labels).map(function (key) {
+      var hidden = displayOptions[key] === false;
+      var name = labels[key] + " Chinese";
+      return (
+        '<button type="button" data-vocab-script-toggle="' +
+        key +
+        '" aria-pressed="' +
+        (hidden ? "true" : "false") +
+        '" aria-label="' +
+        (hidden ? "Show " : "Hide ") +
+        name +
+        ' characters">' +
+        (hidden ? "Show " : "Hide ") +
+        labels[key] +
+        "</button>"
+      );
     }).join("");
+  }
+
+  function applyScriptVisibility() {
+    document.body.classList.toggle("is-script-traditional-hidden", displayOptions.traditional === false);
+    document.body.classList.toggle("is-script-simplified-hidden", displayOptions.simplified === false);
+  }
+
+  function setScriptVisible(key, visible) {
+    if (!(key in displayOptions)) return;
+    displayOptions[key] = visible;
+    saveDisplayOptions();
+    applyScriptVisibility();
+    document.querySelectorAll('[data-display-option="' + key + '"]').forEach(function (input) {
+      input.checked = visible;
+    });
+    applyTableColumns();
   }
 
   function applyTableColumns() {
@@ -130,22 +168,8 @@
     });
   }
 
-  function rowShowButtons(id) {
-    var labels = { word: "Word", pinyin: "Pinyin", meaning: "Meaning" };
-    var revealed = revealedRows[id] || {};
-    return Object.keys(labels).filter(function (key) {
-      return !tableColumns[key] && !revealed[key];
-    }).map(function (key) {
-      return (
-        '<button type="button" data-vocab-row-show="' +
-        key +
-        '" data-word-id="' +
-        escapeHtml(id) +
-        '">Show ' +
-        labels[key] +
-        "</button>"
-      );
-    }).join("");
+  function rowShowButtons() {
+    return "";
   }
 
   function showRowColumn(id, key) {
@@ -188,23 +212,15 @@
     if (audioUrl) {
       if (!audioElement) audioElement = new Audio();
       audioElement.src = audioUrl;
-      audioElement.play().catch(function () { speak(text); });
+      var played = audioElement.play();
+      if (played && typeof played.catch === "function") {
+        played.catch(function () {
+          if (window.ChineseSpeak) window.ChineseSpeak.speak(text, "zh-TW", 0.86);
+        });
+      }
       return;
     }
-    if (!text || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    var utterance = new SpeechSynthesisUtterance(text.split("/")[0]);
-    utterance.lang = "zh-TW";
-    utterance.rate = 0.86;
-    var voices =
-      typeof window.speechSynthesis.getVoices === "function"
-        ? window.speechSynthesis.getVoices()
-        : [];
-    var taiwanVoice = voices.filter(function (voice) {
-      return /^zh[-_]TW$/i.test(voice.lang || "");
-    })[0];
-    if (taiwanVoice) utterance.voice = taiwanVoice;
-    window.speechSynthesis.speak(utterance);
+    if (window.ChineseSpeak) window.ChineseSpeak.speak(text, "zh-TW", 0.86);
   }
 
   function actionButton(action, id, active, icon, label) {
@@ -1313,6 +1329,12 @@
         setTableColumn(toggleKey, !tableColumns[toggleKey]);
         return;
       }
+      var scriptToggle = event.target.closest("[data-vocab-script-toggle]");
+      if (scriptToggle) {
+        var scriptKey = scriptToggle.getAttribute("data-vocab-script-toggle");
+        setScriptVisible(scriptKey, displayOptions[scriptKey] === false);
+        return;
+      }
       var hideColumn = event.target.closest("[data-vocab-column-hide]");
       if (hideColumn) {
         setTableColumn(hideColumn.getAttribute("data-vocab-column-hide"), false);
@@ -1515,6 +1537,8 @@
       input.addEventListener("change", function () {
         displayOptions[key] = input.checked;
         saveDisplayOptions();
+        applyScriptVisibility();
+        applyTableColumns();
         renderLearn();
         renderBrowse();
       });
@@ -1522,6 +1546,7 @@
   }
 
   function init() {
+    applyScriptVisibility();
     populateFilters();
     bind();
     setBrowseMode("hsk");

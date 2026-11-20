@@ -48,6 +48,180 @@
     return g && typeof g === "object" && (g.levels || g.quartets);
   }
 
+  /* Phones stay silent for several reasons:
+     - iPhone and Android both drop speech that starts outside the tap itself,
+       so a delayed speak() is silently discarded.
+     - iPhone also forgets the utterance if no script still holds it.
+     - Android has no sound when the page asks for zh-TW and only zh-CN is
+       installed, which is the usual phone setup.
+     - Android Chrome leaves the engine "paused" until a gesture calls resume(). */
+  var heldUtterance = null;
+  var cachedVoices = [];
+  var phoneAudio = null;
+
+  function speechSynth() {
+    return window.speechSynthesis || null;
+  }
+
+  function isTouch() {
+    if ("ontouchstart" in window) return true;
+    return (navigator.maxTouchPoints || 0) > 0;
+  }
+
+  function appleTouch() {
+    var ua = navigator.userAgent || "";
+    if (/iP(hone|ad|od)/.test(ua)) return true;
+    return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  }
+
+  function refreshVoices() {
+    var engine = speechSynth();
+    if (!engine || typeof engine.getVoices !== "function") return cachedVoices;
+    var next = engine.getVoices() || [];
+    if (next.length) cachedVoices = next;
+    return cachedVoices;
+  }
+
+  function pickVoice(kind) {
+    refreshVoices();
+    var patterns =
+      kind === "en"
+        ? [/^en[-_]US/i, /^en[-_]GB/i, /^en/i]
+        : kind === "hi"
+          ? [/^hi/i]
+          : [/^zh[-_]TW/i, /^zh[-_]HK/i, /^zh[-_]CN/i, /^zh/i, /^cmn/i];
+    for (var i = 0; i < patterns.length; i += 1) {
+      for (var j = 0; j < cachedVoices.length; j += 1) {
+        if (patterns[i].test(cachedVoices[j].lang || "")) return cachedVoices[j];
+      }
+    }
+    return null;
+  }
+
+  function voiceKind(lang) {
+    var value = String(lang || "");
+    if (value.indexOf("en") === 0) return "en";
+    if (value.indexOf("hi") === 0) return "hi";
+    return "zh";
+  }
+
+  function makeUtterance(text, lang, rate) {
+    var kind = voiceKind(lang);
+    var utterance = new SpeechSynthesisUtterance(String(text).split("/")[0]);
+    var voice = pickVoice(kind);
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang || (kind === "zh" ? "zh-CN" : lang);
+    } else if (kind === "en") {
+      utterance.lang = "en-US";
+    } else if (kind === "hi") {
+      utterance.lang = "hi-IN";
+    } else {
+      utterance.lang = "zh-CN";
+    }
+    utterance.rate = rate != null ? rate : kind === "zh" ? 0.86 : 0.92;
+    utterance.volume = 1;
+    return utterance;
+  }
+
+  function keepAlive(engine) {
+    var tries = 0;
+    var timer = window.setInterval(function () {
+      tries += 1;
+      if (engine.paused) engine.resume();
+      if (tries > 10 || (!engine.speaking && !engine.pending)) window.clearInterval(timer);
+    }, 250);
+  }
+
+  function audioLang(lang) {
+    var value = String(lang || "");
+    if (value.indexOf("en") === 0) return "en";
+    if (value.indexOf("hi") === 0) return "hi";
+    return "zh-TW";
+  }
+
+  /* Realme and most Android phones have no Taiwan voice, and calling
+     cancel() before speak() makes Chrome report a fake error. Playing a
+     short recording inside the tap works without any installed voice. */
+  function speakWithAudio(text, lang) {
+    var spoken = String(text).split("/")[0];
+    if (!spoken || navigator.onLine === false) return false;
+    var url =
+      "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" +
+      audioLang(lang) +
+      "&q=" +
+      encodeURIComponent(spoken);
+    try {
+      if (phoneAudio) {
+        phoneAudio.pause();
+      }
+      phoneAudio = new Audio(url);
+      phoneAudio.volume = 1;
+      var started = phoneAudio.play();
+      if (started && typeof started.catch === "function") {
+        started.catch(function () {
+          speakWithSynth(text, lang);
+        });
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function speakWithSynth(text, lang, rate) {
+    var engine = speechSynth();
+    if (!engine || typeof window.SpeechSynthesisUtterance !== "function") return;
+    refreshVoices();
+    if (engine.paused) engine.resume();
+    var utterance = makeUtterance(text, lang, rate);
+    heldUtterance = utterance;
+    if (isTouch()) {
+      engine.speak(utterance);
+      engine.resume();
+      keepAlive(engine);
+      return;
+    }
+    engine.cancel();
+    window.setTimeout(function () {
+      var again = makeUtterance(text, lang, rate);
+      heldUtterance = again;
+      if (engine.paused) engine.resume();
+      engine.speak(again);
+      keepAlive(engine);
+    }, 60);
+  }
+
+  function speak(text, lang, rate) {
+    if (!text) return;
+    if (isTouch() && speakWithAudio(text, lang)) return;
+    speakWithSynth(text, lang, rate);
+  }
+
+  var speechPrimed = false;
+
+  function primeSpeech() {
+    var engine = speechSynth();
+    if (!engine) return;
+    refreshVoices();
+    if (engine.paused) engine.resume();
+    if (speechPrimed) return;
+    speechPrimed = true;
+    if (typeof engine.addEventListener === "function") {
+      engine.addEventListener("voiceschanged", refreshVoices);
+    }
+    engine.onvoiceschanged = refreshVoices;
+  }
+
+  primeSpeech();
+  document.addEventListener("touchstart", primeSpeech, { passive: true });
+  document.addEventListener("click", primeSpeech, true);
+
+  window.ChineseSpeak = {
+    speak: speak,
+    prime: primeSpeech,
+  };
+
   window.ChineseOffline = {
     isOfflineFile: isOfflineFile,
     isMobilePack: isMobilePack,

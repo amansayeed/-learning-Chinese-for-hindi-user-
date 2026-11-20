@@ -11,12 +11,7 @@
   }
 
   function speak(text, lang, rate) {
-    if (!window.speechSynthesis || !text) return;
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = lang;
-    u.rate = rate != null ? rate : lang.indexOf("zh") === 0 ? 0.88 : 0.92;
-    window.speechSynthesis.speak(u);
+    if (window.ChineseSpeak) window.ChineseSpeak.speak(text, lang, rate);
   }
 
   function speakZhTrad(s) {
