@@ -49,6 +49,7 @@
       <a href="#tocfl" class="sidebar-link" data-app-view="tocfl"><span class="nav-icon" aria-hidden="true">📘</span>TOCFL + CCCC</a>
       <a href="#tocfl8000" class="sidebar-link" data-app-view="tocfl8000"><span class="nav-icon" aria-hidden="true">📗</span>Official TOCFL vocabulary</a>
       <a href="#characters" class="sidebar-link" data-app-view="characters"><span class="nav-icon" aria-hidden="true">字</span>Chinese Characters</a>
+      <a href="#combinations" class="sidebar-link" data-app-view="combinations"><span class="nav-icon" aria-hidden="true">🎡</span>Character combinations</a>
       <a href="#script-diff" class="sidebar-link" data-app-view="script-diff"><span class="nav-icon" aria-hidden="true">繁</span>Traditional and Simplified difference</a>
       <a href="#pronounce" class="sidebar-link" data-app-view="pronounce"><span class="nav-icon" aria-hidden="true">🗣️</span>Pronunciation</a>
       <a href="#progress" class="sidebar-link" data-app-view="progress"><span class="nav-icon" aria-hidden="true">📊</span>Progress</a>
@@ -392,6 +393,46 @@
       </div>
     </div>
 
+    <div id="app-view-combinations" class="app-view hidden">
+      <div data-combo-browser>
+        <header class="header app-header">
+          <div>
+            <p class="eyebrow">Character combinations</p>
+            <h1>Words built from one character</h1>
+            <p class="subtitle" data-combo-role="subtitle">Pick a character and see every word it joins.</p>
+          </div>
+        </header>
+        <main class="main combo-main">
+          <div class="combo-layout">
+            <aside class="combo-picker" aria-label="Choose a character">
+              <div class="combo-picker__tools">
+                <label class="filter-search">Find a character
+                  <input data-combo-role="search" type="search" placeholder="老, lǎo, old, पुराना…" autocomplete="off" />
+                </label>
+                <div class="combo-script" role="group" aria-label="Chinese script">
+                  <button type="button" data-combo-script="traditional" aria-pressed="true">繁體 Traditional</button>
+                  <button type="button" data-combo-script="simplified" aria-pressed="false">简体 Simplified</button>
+                </div>
+              </div>
+              <nav class="combo-bands" data-combo-role="levels" aria-label="Character groups"></nav>
+              <p class="combo-picker__count" data-combo-role="picker-count"></p>
+              <div class="combo-picker__grid" data-combo-role="picker"></div>
+              <nav class="words-pager words-pager--bottom" data-combo-role="picker-pagination" aria-label="Character pages"></nav>
+            </aside>
+            <section class="combo-stage" aria-labelledby="combo-hero-title">
+              <div class="combo-hero" data-combo-role="hero"></div>
+              <div class="combo-wheel-wrap" data-combo-role="wheel"></div>
+              <nav class="words-pager" data-combo-role="wheel-pagination" aria-label="Wheel pages"></nav>
+              <div class="combo-detail" data-combo-role="detail" aria-live="polite"></div>
+              <h2 class="combo-list-title" data-combo-role="list-title"></h2>
+              <div data-combo-role="list"></div>
+            </section>
+          </div>
+          <p class="hint">Inner ring: the other character in each word. Outer ring: the finished word. Tap any slice to hear it. Words come from the HSK, TOCFL and CCCC vocabulary in this app.</p>
+        </main>
+      </div>
+    </div>
+
     <div id="app-view-script-diff" class="app-view hidden">
       <div data-character-diff>
         <header class="header app-header">
@@ -583,6 +624,7 @@
   <script src="../js/categories-ui.js" defer></script>
   <script src="../js/tocfl-ui.js" defer></script>
   <script src="../js/characters-ui.js" defer></script>
+  <script src="../js/combinations-ui.js" defer></script>
   <script src="../js/tones.js" defer></script>
   <script src="../js/app-router.js" defer></script>
 </body>

@@ -34,6 +34,9 @@ PAGE_CONFIG = [
     ("characters.html", ["characters.html", "mobile/characters.html"], [
         "js/offline.js", "data/characters.js", "js/sidebar.js", "js/characters-ui.js",
     ]),
+    ("combinations.html", ["combinations.html", "mobile/combinations.html"], [
+        "js/offline.js", "data/characters.js", "js/sidebar.js", "js/combinations-ui.js",
+    ]),
     ("character-diff.html", ["character-diff.html", "mobile/character-diff.html"], [
         "js/offline.js", "data/characters.js", "js/sidebar.js", "js/characters-ui.js",
     ]),
@@ -58,6 +61,7 @@ UNIFIED_SCRIPTS = [
     "js/categories-ui.js",
     "js/tocfl-ui.js",
     "js/characters-ui.js",
+    "js/combinations-ui.js",
     "js/tones.js",
     "js/app-router.js",
 ]
@@ -176,6 +180,7 @@ def write_launchers() -> None:
         ("tocfl-8000.html", "📗", "Official TOCFL vocabulary", "TOCFL 8000, all words arranged by pinyin"),
         ("categories.html", "🗂️", "Categories", "Browse official TOCFL and CCCC words by topic"),
         ("characters.html", "字", "Chinese Characters", "Learn 1,000–3,000 characters by frequency"),
+        ("combinations.html", "🎡", "Character combinations", "Pick one character and see every word it makes"),
         ("character-diff.html", "繁", "Traditional and Simplified difference", "Characters from the 3,000 list that differ"),
         ("tones.html", "🎵", "Four tones", "Train Mandarin tone recognition"),
     ]

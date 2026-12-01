@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Character Combinations</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="page-shell">
+  <aside id="sidebar" class="sidebar" aria-label="Site navigation">
+    <div class="sidebar-brand">
+      <span class="sidebar-brand-title">臺灣華語</span>
+      <span class="sidebar-brand-sub">Traditional Chinese · हिन्दी</span>
+    </div>
+    <nav class="sidebar-nav" aria-label="Pages">
+      <a href="./chinese.html#dashboard" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🏠</span>Dashboard</a>
+      <a href="./categories.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🗂️</span>Categories</a>
+      <a href="./chinese.html#hsk" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📚</span>HSK + Category Filters</a>
+      <a href="./chinese.html#learn" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎯</span>Learn</a>
+      <a href="./chinese.html#favorites" class="sidebar-link"><span class="nav-icon" aria-hidden="true">⭐</span>Favorites</a>
+      <a href="./chinese.html#progress" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📈</span>Progress</a>
+      <a href="./tocfl.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📘</span>TOCFL + CCCC</a>
+      <a href="./tocfl-8000.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📗</span>Official TOCFL vocabulary</a>
+      <a href="./characters.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">字</span>Chinese Characters</a>
+      <a href="./combinations.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎡</span>Character combinations</a>
+      <a href="./character-diff.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">繁</span>Traditional and Simplified difference</a>
+      <details class="sidebar-dropdown" id="sidebar-hsk-menu">
+        <summary class="sidebar-dropdown__toggle"><span class="nav-icon" aria-hidden="true">🧩</span>HSK · levels 1–6</summary>
+        <div class="sidebar-dropdown__panel">
+          <a href="./chinese.html#hsk1" class="sidebar-link sidebar-link--sub">Level 1</a>
+          <a href="./chinese.html#hsk2" class="sidebar-link sidebar-link--sub">Level 2</a>
+          <a href="./chinese.html#hsk3" class="sidebar-link sidebar-link--sub">Level 3</a>
+          <a href="./chinese.html#hsk4" class="sidebar-link sidebar-link--sub">Level 4</a>
+          <a href="./chinese.html#hsk5" class="sidebar-link sidebar-link--sub">Level 5</a>
+          <a href="./chinese.html#hsk6" class="sidebar-link sidebar-link--sub">Level 6</a>
+          <a href="./chinese.html#hsk-other" class="sidebar-link sidebar-link--sub">Outside HSK</a>
+        </div>
+      </details>
+      <a href="./pronunciation.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🗣️</span>Pronunciation</a>
+      <a href="./tones.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎵</span>Mandarin · four tones</a>
+    </nav>
+    <div class="sidebar-meta">
+      <label class="sidebar-label" for="theme-toggle">Appearance</label>
+      <button type="button" id="theme-toggle" class="theme-toggle theme-toggle--block" aria-pressed="false">Dark mode</button>
+    </div>
+  </aside>
+  <button type="button" id="sidebar-backdrop" class="sidebar-backdrop" hidden aria-hidden="true" tabindex="-1" aria-label="Close menu"></button>
+
+  <div class="layout-main">
+    <header class="mobile-bar">
+      <button type="button" id="sidebar-open" class="mobile-bar__menu" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+        <span class="mobile-bar__menu-icon" aria-hidden="true"></span>
+      </button>
+      <div class="mobile-bar__text">
+        <span class="mobile-bar__title">Character combinations</span>
+        <span class="mobile-bar__hint">Choose one character, see every word it makes</span>
+      </div>
+    </header>
+
+    <div data-combo-browser>
+      <header class="header app-header">
+        <div>
+          <p class="eyebrow">Character combinations</p>
+          <h1>Words built from one character</h1>
+          <p class="subtitle" data-combo-role="subtitle">Pick a character and see every word it joins.</p>
+        </div>
+      </header>
+      <main class="main combo-main">
+        <div class="combo-layout">
+          <aside class="combo-picker" aria-label="Choose a character">
+            <div class="combo-picker__tools">
+              <label class="filter-search">Find a character
+                <input data-combo-role="search" type="search" placeholder="老, lǎo, old, पुराना…" autocomplete="off" />
+              </label>
+              <div class="combo-script" role="group" aria-label="Chinese script">
+                <button type="button" data-combo-script="traditional" aria-pressed="true">繁體 Traditional</button>
+                <button type="button" data-combo-script="simplified" aria-pressed="false">简体 Simplified</button>
+              </div>
+            </div>
+            <nav class="combo-bands" data-combo-role="levels" aria-label="Character groups"></nav>
+            <p class="combo-picker__count" data-combo-role="picker-count"></p>
+            <div class="combo-picker__grid" data-combo-role="picker"></div>
+            <nav class="words-pager words-pager--bottom" data-combo-role="picker-pagination" aria-label="Character pages"></nav>
+          </aside>
+          <section class="combo-stage" aria-labelledby="combo-hero-title">
+            <div class="combo-hero" data-combo-role="hero"></div>
+            <div class="combo-wheel-wrap" data-combo-role="wheel"></div>
+            <nav class="words-pager" data-combo-role="wheel-pagination" aria-label="Wheel pages"></nav>
+            <div class="combo-detail" data-combo-role="detail" aria-live="polite"></div>
+            <h2 class="combo-list-title" data-combo-role="list-title"></h2>
+            <div data-combo-role="list"></div>
+          </section>
+        </div>
+        <p class="hint">Inner ring: the other character in each word. Outer ring: the finished word. Tap any slice to hear it. Words come from the HSK, TOCFL and CCCC vocabulary in this app.</p>
+      </main>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a href="./chinese.html#home"><span aria-hidden="true">🏠</span>Home</a>
+    <a href="./chinese.html#learn"><span aria-hidden="true">📚</span>Learn</a>
+    <a href="./chinese.html#browse"><span aria-hidden="true">🔎</span>Browse</a>
+    <a href="./chinese.html#progress"><span aria-hidden="true">📊</span>Progress</a>
+    <a href="./tocfl.html"><span aria-hidden="true">📘</span>TOCFL</a>
+    <a href="./characters.html"><span aria-hidden="true">字</span>Characters</a>
+    <a href="./pronunciation.html"><span aria-hidden="true">🗣️</span>Speak</a>
+  </nav>
+
+  <script src="./js/storage-safe.js"></script>
+  <script src="./js/offline.js"></script>
+  <script src="./data/characters.js"></script>
+  <script src="./js/sidebar.js" defer></script>
+  <script src="./js/combinations-ui.js" defer></script>
+</body>
+</html>

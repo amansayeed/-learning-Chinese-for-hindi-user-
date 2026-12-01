@@ -35,6 +35,7 @@
     "tocfl",
     "tocfl8000",
     "characters",
+    "combinations",
     "script-diff",
     "pronounce",
     "tones",
@@ -67,6 +68,7 @@
     if (view === "tocfl") return "app-view-tocfl";
     if (view === "tocfl8000") return "app-view-tocfl8000";
     if (view === "characters") return "app-view-characters";
+    if (view === "combinations") return "app-view-combinations";
     if (view === "script-diff") return "app-view-script-diff";
     if (view === "pronounce") return "app-view-pronounce";
     if (view === "tones") return "app-view-tones";
@@ -86,6 +88,7 @@
       tocfl: ["TOCFL + CCCC", "Seven official levels grouped by category"],
       tocfl8000: ["Official TOCFL vocabulary", "TOCFL 8000 · arranged by pinyin"],
       characters: ["Chinese Characters", "Learn 1,000–3,000 characters by frequency"],
+      combinations: ["Character combinations", "Pick a character, see every word it makes"],
       "script-diff": ["Traditional and Simplified difference", "Characters from the 3,000 list that differ"],
       pronounce: ["Pronunciation", "Hear and practise each word"],
       tones: ["Four tones", "Mandarin tone practice"],
@@ -197,6 +200,9 @@
     }
     if ((view === "characters" || view === "script-diff") && window.CharactersUI) {
       window.CharactersUI.refresh();
+    }
+    if (view === "combinations" && window.CombinationsUI) {
+      window.CombinationsUI.refresh();
     }
     if (view === "categories" && window.CategoriesUI) {
       if (route.slug) window.CategoriesUI.open(route.slug, { fromRouter: true });

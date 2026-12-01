@@ -19,6 +19,7 @@ MODULES = [
     "js/tocfl-ui.js",
     "js/categories-ui.js",
     "js/characters-ui.js",
+    "js/combinations-ui.js",
     "js/app-router.js",
 ]
 SAMPLE_PER_LEVEL = 40
@@ -463,6 +464,92 @@ if (window.CharactersUI && window.CharactersUI.mount) {
     window.CharactersUI.setColumn("meaning", true);
   } catch (e) {
     report.errors.push("character renderer: " + e);
+  }
+}
+report.combinations = {
+  loaded: false, pickerUsageOrder: false, pickerStartsMostUsed: false,
+  withWords: 0, laoWords: 0, wheelSectors: 0, secondWheelSectors: 0,
+  hasCore: false, picker: 0, rows: 0, wheelHtml: false, detail: false,
+  clickMovesActive: false, simplified: false, pager: false
+};
+if (window.CombinationsUI && window.CombinationsUI.mount) {
+  var comboRoles = {};
+  ["subtitle", "levels", "search", "picker-count", "picker", "picker-pagination", "hero",
+    "wheel", "wheel-pagination", "detail", "list-title", "list"]
+    .forEach(function (role) { comboRoles[role] = makeEl("combo-" + role); });
+  var comboRoot = makeEl("combo-smoke-root");
+  comboRoot.querySelector = function (selector) {
+    var match = selector.match(/data-combo-role="([^"]+)"/);
+    return match ? comboRoles[match[1]] : null;
+  };
+  var comboClick = null;
+  comboRoot.addEventListener = function (type, handler) {
+    if (type === "click") comboClick = handler;
+  };
+  try {
+    var withWords = window.__CHARACTERS__.characters.filter(function (item) {
+      return window.CombinationsUI.combosFor(item).length > 0;
+    }).length;
+    var laoWheel = window.CombinationsUI.wheelMarkup("老", 0, "traditional", 0);
+    var laoSecond = window.CombinationsUI.wheelMarkup("老", 1, "traditional", 12);
+    var comboController = window.CombinationsUI.mount(comboRoot);
+    var rowCount = (comboRoles.list.innerHTML.match(/class="combo-row[ "]/g) || []).length;
+    var firstActive = comboRoles.detail.innerHTML;
+    comboClick({
+      target: {
+        closest: function (selector) {
+          return selector === "[data-combo-word]"
+            ? { getAttribute: function () { return "2"; } }
+            : null;
+        }
+      }
+    });
+    var secondActive = comboRoles.detail.innerHTML;
+    comboClick({
+      target: {
+        closest: function (selector) {
+          return selector === "[data-combo-script]"
+            ? { getAttribute: function () { return "simplified"; } }
+            : null;
+        }
+      }
+    });
+    var pickedIds = (comboRoles.picker.innerHTML.match(/data-combo-pick="([^"]+)"/g) || [])
+      .map(function (attr) { return attr.match(/"([^"]+)"/)[1]; });
+    var pickedRanks = pickedIds.map(function (id) {
+      return window.__CHARACTERS__.characters.filter(function (item) { return item.id === id; })[0].rank;
+    });
+    comboClick({
+      target: {
+        closest: function (selector) {
+          return selector === "[data-combo-picker-page]"
+            ? { disabled: false, getAttribute: function () { return "first"; } }
+            : null;
+        }
+      }
+    });
+    var firstPageHan = (comboRoles.picker.innerHTML.match(/combo-chip__han">([^<]+)</) || [])[1];
+    report.combinations = {
+      pickerUsageOrder: pickedRanks.length === 60 && pickedRanks.every(function (rank, index) {
+        return index === 0 || pickedRanks[index - 1] < rank;
+      }),
+      pickerStartsMostUsed: firstPageHan === "的" && pickedRanks.length === 60,
+      loaded: true,
+      withWords: withWords,
+      laoWords: window.CombinationsUI.combosFor("老").length,
+      wheelSectors: (laoWheel.match(/data-combo-word=/g) || []).length,
+      secondWheelSectors: (laoSecond.match(/data-combo-word=/g) || []).length,
+      hasCore: laoWheel.indexOf("combo-wheel__core") !== -1 && laoWheel.indexOf("老") !== -1,
+      picker: (comboRoles.picker.innerHTML.match(/data-combo-pick=/g) || []).length,
+      rows: rowCount,
+      wheelHtml: comboRoles.wheel.innerHTML.indexOf("combo-wheel") !== -1,
+      detail: firstActive.length > 0 && firstActive.indexOf("combo-formula") !== -1,
+      clickMovesActive: comboController.active === 2 && secondActive !== firstActive,
+      simplified: comboRoles.hero.innerHTML.indexOf("老") !== -1 && comboController.script === "simplified",
+      pager: comboRoles["wheel-pagination"].innerHTML.indexOf("Wheel 1 of 2") !== -1
+    };
+  } catch (e) {
+    report.errors.push("combinations renderer: " + e);
   }
 }
 if (window.CategoriesUI && window.CategoriesUI.mount && window.TocflStore) {
@@ -1011,6 +1098,8 @@ try {
   report.pronounceRouteVisible = !document.getElementById("app-view-pronounce").classList.contains("hidden");
   window.AppRouter.go("characters", true);
   report.charactersRouteVisible = !document.getElementById("app-view-characters").classList.contains("hidden");
+  window.AppRouter.go("combinations", true);
+  report.combinationsRouteVisible = !document.getElementById("app-view-combinations").classList.contains("hidden");
 } catch (e) {
   report.errors.push("TOCFL routes: " + e);
 }
@@ -1280,6 +1369,23 @@ def main() -> None:
     check(report.get("tocflRouteVisible"), "Router opens the TOCFL category page")
     check(report.get("pronounceRouteVisible"), "Router opens TOCFL pronunciation")
     check(report.get("charactersRouteVisible"), "Router opens the Chinese Characters page")
+    check(report.get("combinationsRouteVisible"), "Router opens the Character combinations page")
+    combinations = report["combinations"]
+    check(combinations["loaded"], "CombinationsUI initialised")
+    check(combinations["withWords"] == 3000, "every one of the 3,000 characters has at least one combination")
+    check(combinations["laoWords"] >= 12, f"老 has enough words to fill a wheel ({combinations['laoWords']})")
+    check(combinations["wheelSectors"] == 12, "a full wheel shows 12 slices")
+    check(combinations["secondWheelSectors"] == combinations["laoWords"] - 12, "the next wheel shows the remaining words")
+    check(combinations["hasCore"], "the wheel places the chosen character in the centre")
+    check(combinations["picker"] == 60, "the picker lists 60 characters per page")
+    check(combinations["pickerUsageOrder"], "the picker lists characters from most used to least used")
+    check(combinations["pickerStartsMostUsed"], "the picker starts with the most used character (的, rank 1)")
+    check(combinations["rows"] == combinations["laoWords"], "the list below the wheel shows every combination")
+    check(combinations["wheelHtml"], "the wheel renders into the page")
+    check(combinations["detail"], "the selected combination shows its formula and meaning")
+    check(combinations["clickMovesActive"], "clicking a slice selects that combination")
+    check(combinations["simplified"], "the Simplified toggle re-renders the stage")
+    check(combinations["pager"], "a character with more than 12 words offers more wheels")
     check(report["tocflGroups"]["heads"] == 0, "TOCFL/CCCC remains one level-wide list")
     check(report["tocflGroups"]["pinyinSorted"], "TOCFL/CCCC level is globally alphabetical by pinyin")
     check(report["tocflGroups"]["numberingContinuous"], "TOCFL/CCCC numbering is continuous")

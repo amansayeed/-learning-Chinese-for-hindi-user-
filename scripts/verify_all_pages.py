@@ -12,15 +12,15 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGES = ROOT / "pages"
 
 SOURCE_PAGES = [
-    "app.html", "tocfl.html", "tocfl-8000.html", "categories.html", "characters.html", "character-diff.html", "pronunciation.html", "tones.html",
+    "app.html", "tocfl.html", "tocfl-8000.html", "categories.html", "characters.html", "combinations.html", "character-diff.html", "pronunciation.html", "tones.html",
 ]
 ROOT_PAGES = [
     "START.html", "index.html", "chinese.html", "tocfl.html", "tocfl-8000.html", "categories.html", "characters.html",
-    "character-diff.html", "pronunciation.html", "tones.html",
+    "combinations.html", "character-diff.html", "pronunciation.html", "tones.html",
 ]
 MOBILE_PAGES = [
     "START.html", "index.html", "chinese.html",
-    "tocfl.html", "tocfl-8000.html", "categories.html", "characters.html", "character-diff.html", "pronunciation.html", "tones.html",
+    "tocfl.html", "tocfl-8000.html", "categories.html", "characters.html", "combinations.html", "character-diff.html", "pronunciation.html", "tones.html",
 ]
 # The retired table/study pages must stay gone so no link can reach them again.
 REMOVED_PAGES = [
