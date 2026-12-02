@@ -182,11 +182,14 @@ body {
   -webkit-overflow-scrolling: touch;
   transform: translateX(-102%);
   transition: transform 0.22s ease;
+  pointer-events: none;
+  touch-action: manipulation;
 }
 
 .page-shell.nav-open .sidebar {
   transform: translateX(0);
   box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
 }
 
 .sidebar-brand {
@@ -384,6 +387,7 @@ body {
 .page-shell.nav-open .sidebar-backdrop {
   opacity: 1;
   pointer-events: auto;
+  left: min(92vw, 300px);
 }
 
 .sidebar-backdrop[hidden] {
@@ -2815,6 +2819,7 @@ progress {
     width: 280px;
     max-width: 280px;
     box-shadow: none;
+    pointer-events: auto;
   }
 
   .layout-main {
@@ -3737,6 +3742,10 @@ summary {
     width: min(88vw, 340px);
     max-width: min(88vw, 340px);
     padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .page-shell.nav-open .sidebar-backdrop {
+    left: min(88vw, 340px);
   }
 
   .sidebar-link,
@@ -5105,6 +5114,34 @@ html[data-theme="dark"] .char-drop__han--simplified {
   white-space: normal;
 }
 
+.meaning-picture {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 3.35rem;
+  height: 3.35rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.95), transparent 58%),
+    color-mix(in srgb, #f4c56d 30%, var(--surface));
+  font-size: 1.7rem;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.character-detail__hero .meaning-picture {
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 16px;
+  font-size: 2.35rem;
+}
+
+body.is-meaning-picture-hidden .meaning-picture {
+  display: none;
+}
+
 .vocab-list__row-actions {
   white-space: nowrap;
 }
@@ -6104,7 +6141,7 @@ html[data-theme="dark"] {
 }
 
 .combo-band {
-  padding: 0.45rem 0.5rem;
+  padding: 0.45rem 0.4rem;
   text-align: left;
 }
 
@@ -6114,7 +6151,7 @@ html[data-theme="dark"] {
 }
 
 .combo-band strong {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
 }
 
 .combo-band span {
@@ -6145,7 +6182,7 @@ html[data-theme="dark"] {
 
 .combo-picker__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
   gap: 0.4rem;
   max-height: 300px;
   overflow-y: auto;
@@ -6195,6 +6232,27 @@ html[data-theme="dark"] {
   color: var(--combo-hl);
   font-size: 0.66rem;
   font-weight: 800;
+}
+
+.combo-picker .words-pager {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.combo-picker .words-pager .btn-page {
+  padding: 0.45rem 0.2rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.combo-picker .words-pager .combo-picker__more {
+  grid-column: 1 / -1;
+  padding: 0.6rem 0.5rem;
+  border: 2px solid var(--combo-core);
+  background: var(--combo-bg);
+  font-size: 0.9rem;
 }
 
 .combo-empty {
@@ -6278,31 +6336,22 @@ html[data-theme="dark"] {
 }
 
 .combo-hero__nav {
-  width: 2.6rem;
-  height: 2.6rem;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 1.5rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.combo-hero__nav:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  min-height: 2.6rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  white-space: nowrap;
 }
 
 .combo-wheel-wrap {
-  padding: clamp(0.4rem, 2vw, 1.25rem);
+  padding: clamp(0.25rem, 0.8vw, 0.6rem);
   border-radius: 24px;
   background: var(--combo-bg);
 }
 
 .combo-wheel {
   display: block;
-  width: min(100%, 780px);
+  width: 100%;
   height: auto;
   margin: 0 auto;
   aspect-ratio: 1;
@@ -6391,6 +6440,23 @@ html[data-theme="dark"] {
 .combo-hl {
   color: var(--combo-hl);
   fill: var(--combo-hl);
+}
+
+.combo-wheel-pager {
+  margin: 0;
+}
+
+.combo-more-words {
+  flex: 1 1 100%;
+  gap: 0.6rem;
+  min-height: 3.4rem;
+  font-size: 1.15rem;
+}
+
+.combo-more-words small {
+  font-size: 0.82rem;
+  font-weight: 700;
+  opacity: 0.85;
 }
 
 .combo-detail {
@@ -6531,18 +6597,38 @@ html[data-theme="dark"] {
 
 @media (min-width: 1100px) {
   .combo-layout {
-    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
     align-items: start;
   }
 
+  /* The sticky picker never runs past the bottom of the screen: the character
+     grid takes whatever height is left, so "Show more" stays reachable. */
   .combo-picker {
     position: sticky;
     top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
   }
 
-  .combo-picker__grid {
-    max-height: calc(100vh - 25rem);
-    min-height: 12rem;
+  .combo-picker > * {
+    flex-shrink: 0;
+  }
+
+  .combo-picker .combo-picker__grid {
+    flex: 1 1 auto;
+    min-height: 9rem;
+    max-height: none;
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 720px) {
+  .combo-picker {
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .combo-band span {
+    display: none;
   }
 }
 
@@ -6560,6 +6646,11 @@ html[data-theme="dark"] {
   .combo-hero__controls {
     justify-content: space-between;
     width: 100%;
+  }
+
+  .combo-hero__nav {
+    flex: 1 1 0;
+    padding-inline: 0.4rem;
   }
 
   .combo-hero__han {
@@ -7284,12 +7375,61 @@ window.__CATEGORY_TAXONOMY__ = {"version":1,"count":61,"categories":[{"label":"G
     });
   }
 
-  document.querySelectorAll(".sidebar-nav a").forEach(function (link) {
-    link.addEventListener("click", function () {
-      if (window.__UNIFIED_APP__ && link.hasAttribute("data-app-view")) return;
+  /* A phone often resizes (address bar, keyboard) in the same gesture as a tap.
+     Closing the drawer on every resize slides the link away before the click
+     lands, so the page never changes. Only a real desktop/phone breakpoint
+     change should dismiss the menu. */
+  var wasDesktop = window.innerWidth >= 1024;
+  var navLock = false;
+
+  function sidebarLinkFrom(event) {
+    var target = event.target;
+    if (!target || !target.closest) return null;
+    return target.closest(".sidebar-nav a");
+  }
+
+  function followSidebarLink(link) {
+    if (!link || navLock) return false;
+    var view = link.getAttribute("data-app-view");
+    if (!(window.__UNIFIED_APP__ && view && window.AppRouter && window.AppRouter.go)) return false;
+    navLock = true;
+    window.AppRouter.go(view);
+    setOpen(false);
+    window.setTimeout(function () { navLock = false; }, 400);
+    return true;
+  }
+
+  var sidebarEl = document.getElementById("sidebar");
+  var touchStart = null;
+  if (sidebarEl) {
+    sidebarEl.addEventListener("click", function (event) {
+      var link = sidebarLinkFrom(event);
+      if (!link) return;
+      if (navLock || followSidebarLink(link)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       setOpen(false);
-    });
-  });
+    }, true);
+
+    sidebarEl.addEventListener("touchstart", function (event) {
+      var point = event.changedTouches && event.changedTouches[0];
+      if (!point) return;
+      touchStart = { x: point.clientX, y: point.clientY };
+    }, { passive: true });
+
+    sidebarEl.addEventListener("touchend", function (event) {
+      var point = event.changedTouches && event.changedTouches[0];
+      var start = touchStart;
+      touchStart = null;
+      if (!point || !start) return;
+      if (Math.abs(point.clientX - start.x) > 12 || Math.abs(point.clientY - start.y) > 12) return;
+      var link = sidebarLinkFrom(event);
+      if (!link || !followSidebarLink(link)) return;
+      event.preventDefault();
+    }, { passive: false });
+  }
 
   ["dataset-select", "view-mode", "level-select", "lesson-select", "pronounce-dataset-select", "pronounce-level-select", "pronounce-lesson-select"].forEach(function (id) {
     var el = document.getElementById(id);
@@ -7329,9 +7469,18 @@ window.__CATEGORY_TAXONOMY__ = {"version":1,"count":61,"categories":[{"label":"G
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
-      if (shell.classList.contains("nav-open")) setOpen(false);
+      var desktop = window.innerWidth >= 1024;
+      if (desktop !== wasDesktop) {
+        wasDesktop = desktop;
+        if (shell.classList.contains("nav-open")) setOpen(false);
+      }
       var sidebar = document.getElementById("sidebar");
-      if (sidebar) sidebar.setAttribute("aria-hidden", window.innerWidth < 1024 ? "true" : "false");
+      if (sidebar) {
+        sidebar.setAttribute(
+          "aria-hidden",
+          desktop || shell.classList.contains("nav-open") ? "false" : "true"
+        );
+      }
     }, 120);
   });
 

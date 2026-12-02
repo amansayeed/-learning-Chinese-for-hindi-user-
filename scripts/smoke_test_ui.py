@@ -467,7 +467,8 @@ if (window.CharactersUI && window.CharactersUI.mount) {
   }
 }
 report.combinations = {
-  loaded: false, pickerUsageOrder: false, pickerStartsMostUsed: false,
+  loaded: false, pickerWordOrder: false, pickerStartsMostWords: false, showMore: false,
+  heroNav: false, heroNextFollowsList: false, moreWords: false,
   withWords: 0, laoWords: 0, wheelSectors: 0, secondWheelSectors: 0,
   hasCore: false, picker: 0, rows: 0, wheelHtml: false, detail: false,
   clickMovesActive: false, simplified: false, pager: false
@@ -486,67 +487,93 @@ if (window.CombinationsUI && window.CombinationsUI.mount) {
   comboRoot.addEventListener = function (type, handler) {
     if (type === "click") comboClick = handler;
   };
+  var comboPress = function (selector, value) {
+    comboClick({
+      target: {
+        closest: function (wanted) {
+          return wanted === selector
+            ? { disabled: false, getAttribute: function () { return value; } }
+            : null;
+        }
+      }
+    });
+  };
+  var comboIds = function () {
+    return (comboRoles.picker.innerHTML.match(/data-combo-pick="([^"]+)"/g) || [])
+      .map(function (attr) { return attr.match(/"([^"]+)"/)[1]; });
+  };
+  var comboWords = function (id) { return window.CombinationsUI.combosFor(id).length; };
+  var comboRank = function (id) {
+    return window.__CHARACTERS__.characters.filter(function (item) { return item.id === id; })[0].rank;
+  };
+  var buttonText = function (html, nav) {
+    var match = html.match(new RegExp('data-combo-nav="' + nav + '"[^>]*>([\\s\\S]*?)</button>'));
+    return match ? match[1].replace(/<[^>]+>/g, "") : "";
+  };
   try {
     var withWords = window.__CHARACTERS__.characters.filter(function (item) {
       return window.CombinationsUI.combosFor(item).length > 0;
     }).length;
+    var mostWords = window.__CHARACTERS__.characters.reduce(function (best, item) {
+      return Math.max(best, comboWords(item));
+    }, 0);
     var laoWheel = window.CombinationsUI.wheelMarkup("老", 0, "traditional", 0);
     var laoSecond = window.CombinationsUI.wheelMarkup("老", 1, "traditional", 12);
     var comboController = window.CombinationsUI.mount(comboRoot);
     var rowCount = (comboRoles.list.innerHTML.match(/class="combo-row[ "]/g) || []).length;
     var firstActive = comboRoles.detail.innerHTML;
-    comboClick({
-      target: {
-        closest: function (selector) {
-          return selector === "[data-combo-word]"
-            ? { getAttribute: function () { return "2"; } }
-            : null;
-        }
-      }
-    });
+    comboPress("[data-combo-word]", "2");
     var secondActive = comboRoles.detail.innerHTML;
-    comboClick({
-      target: {
-        closest: function (selector) {
-          return selector === "[data-combo-script]"
-            ? { getAttribute: function () { return "simplified"; } }
-            : null;
-        }
-      }
-    });
-    var pickedIds = (comboRoles.picker.innerHTML.match(/data-combo-pick="([^"]+)"/g) || [])
-      .map(function (attr) { return attr.match(/"([^"]+)"/)[1]; });
-    var pickedRanks = pickedIds.map(function (id) {
-      return window.__CHARACTERS__.characters.filter(function (item) { return item.id === id; })[0].rank;
-    });
-    comboClick({
-      target: {
-        closest: function (selector) {
-          return selector === "[data-combo-picker-page]"
-            ? { disabled: false, getAttribute: function () { return "first"; } }
-            : null;
-        }
-      }
-    });
-    var firstPageHan = (comboRoles.picker.innerHTML.match(/combo-chip__han">([^<]+)</) || [])[1];
+    var activeAfterClick = comboController.active;
+    comboPress("[data-combo-script]", "simplified");
+    var simplifiedHero = comboRoles.hero.innerHTML;
+    var pickedIds = comboIds();
+    comboPress("[data-combo-picker-page]", "first");
+    var firstPageIds = comboIds();
+    comboPress("[data-combo-picker-page]", "more");
+    var shownAfterMore = comboIds().length;
+    var labelAfterMore = comboRoles["picker-count"].textContent;
+
+    var heroHtml = comboRoles.hero.innerHTML;
+    var listBefore = comboController.pool();
+    var itemBefore = comboController.item;
+    comboPress("[data-combo-nav]", "next");
+    var heroNextFollowsList = listBefore.indexOf(comboController.item) === listBefore.indexOf(itemBefore) + 1;
+
+    window.CombinationsUI.open("老");
+    var wheelPagerFirst = comboRoles["wheel-pagination"].innerHTML;
+    comboPress("[data-combo-wheel]", "next");
+    var wheelPagerSecond = comboRoles["wheel-pagination"].innerHTML;
+    var activeOnSecond = comboController.active;
+    comboPress("[data-combo-wheel]", "first");
+    var wheelPagerBack = comboRoles["wheel-pagination"].innerHTML;
     report.combinations = {
-      pickerUsageOrder: pickedRanks.length === 60 && pickedRanks.every(function (rank, index) {
-        return index === 0 || pickedRanks[index - 1] < rank;
+      pickerWordOrder: pickedIds.length === 60 && pickedIds.every(function (id, index) {
+        if (index === 0) return true;
+        var before = comboWords(pickedIds[index - 1]);
+        var now = comboWords(id);
+        return before > now || (before === now && comboRank(pickedIds[index - 1]) < comboRank(id));
       }),
-      pickerStartsMostUsed: firstPageHan === "的" && pickedRanks.length === 60,
+      pickerStartsMostWords: firstPageIds.length === 60 && comboWords(firstPageIds[0]) === mostWords,
+      showMore: shownAfterMore === 120 && labelAfterMore.indexOf("pages 1–2 of") !== -1,
+      heroNav: buttonText(heroHtml, "prev").indexOf("Prev") !== -1 && buttonText(heroHtml, "next").indexOf("Next") !== -1,
+      heroNextFollowsList: heroNextFollowsList,
+      moreWords: wheelPagerFirst.indexOf("More words") !== -1 && wheelPagerSecond.indexOf("Wheel 2 of 2") !== -1 &&
+        wheelPagerSecond.indexOf("Back to words 1–12") !== -1 && activeOnSecond === 12 &&
+        wheelPagerBack.indexOf("Wheel 1 of 2") !== -1,
       loaded: true,
       withWords: withWords,
       laoWords: window.CombinationsUI.combosFor("老").length,
       wheelSectors: (laoWheel.match(/data-combo-word=/g) || []).length,
       secondWheelSectors: (laoSecond.match(/data-combo-word=/g) || []).length,
       hasCore: laoWheel.indexOf("combo-wheel__core") !== -1 && laoWheel.indexOf("老") !== -1,
-      picker: (comboRoles.picker.innerHTML.match(/data-combo-pick=/g) || []).length,
+      picker: pickedIds.length,
       rows: rowCount,
       wheelHtml: comboRoles.wheel.innerHTML.indexOf("combo-wheel") !== -1,
       detail: firstActive.length > 0 && firstActive.indexOf("combo-formula") !== -1,
-      clickMovesActive: comboController.active === 2 && secondActive !== firstActive,
-      simplified: comboRoles.hero.innerHTML.indexOf("老") !== -1 && comboController.script === "simplified",
-      pager: comboRoles["wheel-pagination"].innerHTML.indexOf("Wheel 1 of 2") !== -1
+      clickMovesActive: activeAfterClick === 2 && secondActive !== firstActive,
+      simplified: simplifiedHero.indexOf("老") !== -1 && comboController.script === "simplified",
+      pager: wheelPagerFirst.indexOf("Wheel 1 of 2") !== -1
     };
   } catch (e) {
     report.errors.push("combinations renderer: " + e);
@@ -1378,8 +1405,12 @@ def main() -> None:
     check(combinations["secondWheelSectors"] == combinations["laoWords"] - 12, "the next wheel shows the remaining words")
     check(combinations["hasCore"], "the wheel places the chosen character in the centre")
     check(combinations["picker"] == 60, "the picker lists 60 characters per page")
-    check(combinations["pickerUsageOrder"], "the picker lists characters from most used to least used")
-    check(combinations["pickerStartsMostUsed"], "the picker starts with the most used character (的, rank 1)")
+    check(combinations["pickerWordOrder"], "the picker lists characters by word count, high to low, most used first on ties")
+    check(combinations["pickerStartsMostWords"], "page 1 of the picker starts with the character that makes the most words")
+    check(combinations["showMore"], "Show more adds the next 60 characters under the list")
+    check(combinations["heroNav"], "the character header has labelled Prev and Next buttons")
+    check(combinations["heroNextFollowsList"], "Next moves to the next character in the picker order")
+    check(combinations["moreWords"], "More words shows the next 12 words, then offers a way back to the first ones")
     check(combinations["rows"] == combinations["laoWords"], "the list below the wheel shows every combination")
     check(combinations["wheelHtml"], "the wheel renders into the page")
     check(combinations["detail"], "the selected combination shows its formula and meaning")

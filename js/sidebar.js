@@ -260,12 +260,61 @@
     });
   }
 
-  document.querySelectorAll(".sidebar-nav a").forEach(function (link) {
-    link.addEventListener("click", function () {
-      if (window.__UNIFIED_APP__ && link.hasAttribute("data-app-view")) return;
+  /* A phone often resizes (address bar, keyboard) in the same gesture as a tap.
+     Closing the drawer on every resize slides the link away before the click
+     lands, so the page never changes. Only a real desktop/phone breakpoint
+     change should dismiss the menu. */
+  var wasDesktop = window.innerWidth >= 1024;
+  var navLock = false;
+
+  function sidebarLinkFrom(event) {
+    var target = event.target;
+    if (!target || !target.closest) return null;
+    return target.closest(".sidebar-nav a");
+  }
+
+  function followSidebarLink(link) {
+    if (!link || navLock) return false;
+    var view = link.getAttribute("data-app-view");
+    if (!(window.__UNIFIED_APP__ && view && window.AppRouter && window.AppRouter.go)) return false;
+    navLock = true;
+    window.AppRouter.go(view);
+    setOpen(false);
+    window.setTimeout(function () { navLock = false; }, 400);
+    return true;
+  }
+
+  var sidebarEl = document.getElementById("sidebar");
+  var touchStart = null;
+  if (sidebarEl) {
+    sidebarEl.addEventListener("click", function (event) {
+      var link = sidebarLinkFrom(event);
+      if (!link) return;
+      if (navLock || followSidebarLink(link)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       setOpen(false);
-    });
-  });
+    }, true);
+
+    sidebarEl.addEventListener("touchstart", function (event) {
+      var point = event.changedTouches && event.changedTouches[0];
+      if (!point) return;
+      touchStart = { x: point.clientX, y: point.clientY };
+    }, { passive: true });
+
+    sidebarEl.addEventListener("touchend", function (event) {
+      var point = event.changedTouches && event.changedTouches[0];
+      var start = touchStart;
+      touchStart = null;
+      if (!point || !start) return;
+      if (Math.abs(point.clientX - start.x) > 12 || Math.abs(point.clientY - start.y) > 12) return;
+      var link = sidebarLinkFrom(event);
+      if (!link || !followSidebarLink(link)) return;
+      event.preventDefault();
+    }, { passive: false });
+  }
 
   ["dataset-select", "view-mode", "level-select", "lesson-select", "pronounce-dataset-select", "pronounce-level-select", "pronounce-lesson-select"].forEach(function (id) {
     var el = document.getElementById(id);
@@ -305,9 +354,18 @@
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
-      if (shell.classList.contains("nav-open")) setOpen(false);
+      var desktop = window.innerWidth >= 1024;
+      if (desktop !== wasDesktop) {
+        wasDesktop = desktop;
+        if (shell.classList.contains("nav-open")) setOpen(false);
+      }
       var sidebar = document.getElementById("sidebar");
-      if (sidebar) sidebar.setAttribute("aria-hidden", window.innerWidth < 1024 ? "true" : "false");
+      if (sidebar) {
+        sidebar.setAttribute(
+          "aria-hidden",
+          desktop || shell.classList.contains("nav-open") ? "false" : "true"
+        );
+      }
     }, 120);
   });
 

@@ -182,11 +182,14 @@ body {
   -webkit-overflow-scrolling: touch;
   transform: translateX(-102%);
   transition: transform 0.22s ease;
+  pointer-events: none;
+  touch-action: manipulation;
 }
 
 .page-shell.nav-open .sidebar {
   transform: translateX(0);
   box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
 }
 
 .sidebar-brand {
@@ -384,6 +387,7 @@ body {
 .page-shell.nav-open .sidebar-backdrop {
   opacity: 1;
   pointer-events: auto;
+  left: min(92vw, 300px);
 }
 
 .sidebar-backdrop[hidden] {
@@ -2815,6 +2819,7 @@ progress {
     width: 280px;
     max-width: 280px;
     box-shadow: none;
+    pointer-events: auto;
   }
 
   .layout-main {
@@ -3737,6 +3742,10 @@ summary {
     width: min(88vw, 340px);
     max-width: min(88vw, 340px);
     padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .page-shell.nav-open .sidebar-backdrop {
+    left: min(88vw, 340px);
   }
 
   .sidebar-link,
@@ -5105,6 +5114,34 @@ html[data-theme="dark"] .char-drop__han--simplified {
   white-space: normal;
 }
 
+.meaning-picture {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 3.35rem;
+  height: 3.35rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.95), transparent 58%),
+    color-mix(in srgb, #f4c56d 30%, var(--surface));
+  font-size: 1.7rem;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.character-detail__hero .meaning-picture {
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 16px;
+  font-size: 2.35rem;
+}
+
+body.is-meaning-picture-hidden .meaning-picture {
+  display: none;
+}
+
 .vocab-list__row-actions {
   white-space: nowrap;
 }
@@ -6104,7 +6141,7 @@ html[data-theme="dark"] {
 }
 
 .combo-band {
-  padding: 0.45rem 0.5rem;
+  padding: 0.45rem 0.4rem;
   text-align: left;
 }
 
@@ -6114,7 +6151,7 @@ html[data-theme="dark"] {
 }
 
 .combo-band strong {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
 }
 
 .combo-band span {
@@ -6145,7 +6182,7 @@ html[data-theme="dark"] {
 
 .combo-picker__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
   gap: 0.4rem;
   max-height: 300px;
   overflow-y: auto;
@@ -6195,6 +6232,27 @@ html[data-theme="dark"] {
   color: var(--combo-hl);
   font-size: 0.66rem;
   font-weight: 800;
+}
+
+.combo-picker .words-pager {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.combo-picker .words-pager .btn-page {
+  padding: 0.45rem 0.2rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.combo-picker .words-pager .combo-picker__more {
+  grid-column: 1 / -1;
+  padding: 0.6rem 0.5rem;
+  border: 2px solid var(--combo-core);
+  background: var(--combo-bg);
+  font-size: 0.9rem;
 }
 
 .combo-empty {
@@ -6278,31 +6336,22 @@ html[data-theme="dark"] {
 }
 
 .combo-hero__nav {
-  width: 2.6rem;
-  height: 2.6rem;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 1.5rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.combo-hero__nav:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  min-height: 2.6rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  white-space: nowrap;
 }
 
 .combo-wheel-wrap {
-  padding: clamp(0.4rem, 2vw, 1.25rem);
+  padding: clamp(0.25rem, 0.8vw, 0.6rem);
   border-radius: 24px;
   background: var(--combo-bg);
 }
 
 .combo-wheel {
   display: block;
-  width: min(100%, 780px);
+  width: 100%;
   height: auto;
   margin: 0 auto;
   aspect-ratio: 1;
@@ -6391,6 +6440,23 @@ html[data-theme="dark"] {
 .combo-hl {
   color: var(--combo-hl);
   fill: var(--combo-hl);
+}
+
+.combo-wheel-pager {
+  margin: 0;
+}
+
+.combo-more-words {
+  flex: 1 1 100%;
+  gap: 0.6rem;
+  min-height: 3.4rem;
+  font-size: 1.15rem;
+}
+
+.combo-more-words small {
+  font-size: 0.82rem;
+  font-weight: 700;
+  opacity: 0.85;
 }
 
 .combo-detail {
@@ -6531,18 +6597,38 @@ html[data-theme="dark"] {
 
 @media (min-width: 1100px) {
   .combo-layout {
-    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
     align-items: start;
   }
 
+  /* The sticky picker never runs past the bottom of the screen: the character
+     grid takes whatever height is left, so "Show more" stays reachable. */
   .combo-picker {
     position: sticky;
     top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
   }
 
-  .combo-picker__grid {
-    max-height: calc(100vh - 25rem);
-    min-height: 12rem;
+  .combo-picker > * {
+    flex-shrink: 0;
+  }
+
+  .combo-picker .combo-picker__grid {
+    flex: 1 1 auto;
+    min-height: 9rem;
+    max-height: none;
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 720px) {
+  .combo-picker {
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .combo-band span {
+    display: none;
   }
 }
 
@@ -6560,6 +6646,11 @@ html[data-theme="dark"] {
   .combo-hero__controls {
     justify-content: space-between;
     width: 100%;
+  }
+
+  .combo-hero__nav {
+    flex: 1 1 0;
+    padding-inline: 0.4rem;
   }
 
   .combo-hero__han {
@@ -7280,12 +7371,61 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
     });
   }
 
-  document.querySelectorAll(".sidebar-nav a").forEach(function (link) {
-    link.addEventListener("click", function () {
-      if (window.__UNIFIED_APP__ && link.hasAttribute("data-app-view")) return;
+  /* A phone often resizes (address bar, keyboard) in the same gesture as a tap.
+     Closing the drawer on every resize slides the link away before the click
+     lands, so the page never changes. Only a real desktop/phone breakpoint
+     change should dismiss the menu. */
+  var wasDesktop = window.innerWidth >= 1024;
+  var navLock = false;
+
+  function sidebarLinkFrom(event) {
+    var target = event.target;
+    if (!target || !target.closest) return null;
+    return target.closest(".sidebar-nav a");
+  }
+
+  function followSidebarLink(link) {
+    if (!link || navLock) return false;
+    var view = link.getAttribute("data-app-view");
+    if (!(window.__UNIFIED_APP__ && view && window.AppRouter && window.AppRouter.go)) return false;
+    navLock = true;
+    window.AppRouter.go(view);
+    setOpen(false);
+    window.setTimeout(function () { navLock = false; }, 400);
+    return true;
+  }
+
+  var sidebarEl = document.getElementById("sidebar");
+  var touchStart = null;
+  if (sidebarEl) {
+    sidebarEl.addEventListener("click", function (event) {
+      var link = sidebarLinkFrom(event);
+      if (!link) return;
+      if (navLock || followSidebarLink(link)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       setOpen(false);
-    });
-  });
+    }, true);
+
+    sidebarEl.addEventListener("touchstart", function (event) {
+      var point = event.changedTouches && event.changedTouches[0];
+      if (!point) return;
+      touchStart = { x: point.clientX, y: point.clientY };
+    }, { passive: true });
+
+    sidebarEl.addEventListener("touchend", function (event) {
+      var point = event.changedTouches && event.changedTouches[0];
+      var start = touchStart;
+      touchStart = null;
+      if (!point || !start) return;
+      if (Math.abs(point.clientX - start.x) > 12 || Math.abs(point.clientY - start.y) > 12) return;
+      var link = sidebarLinkFrom(event);
+      if (!link || !followSidebarLink(link)) return;
+      event.preventDefault();
+    }, { passive: false });
+  }
 
   ["dataset-select", "view-mode", "level-select", "lesson-select", "pronounce-dataset-select", "pronounce-level-select", "pronounce-lesson-select"].forEach(function (id) {
     var el = document.getElementById(id);
@@ -7325,9 +7465,18 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
-      if (shell.classList.contains("nav-open")) setOpen(false);
+      var desktop = window.innerWidth >= 1024;
+      if (desktop !== wasDesktop) {
+        wasDesktop = desktop;
+        if (shell.classList.contains("nav-open")) setOpen(false);
+      }
       var sidebar = document.getElementById("sidebar");
-      if (sidebar) sidebar.setAttribute("aria-hidden", window.innerWidth < 1024 ? "true" : "false");
+      if (sidebar) {
+        sidebar.setAttribute(
+          "aria-hidden",
+          desktop || shell.classList.contains("nav-open") ? "false" : "true"
+        );
+      }
     }, 120);
   });
 
@@ -7408,10 +7557,12 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
   var PAGE_SIZE = 50;
   var COLUMN_KEY = "chinese-character-table-columns-v1";
   var SCRIPT_KEY = "chinese-vocab-display-v1";
+  var IMAGE_KEY = "chinese-character-image-v1";
   var COLUMN_LABELS = { word: "Word", pinyin: "Pinyin", meaning: "Meaning" };
   var SCRIPT_LABELS = { traditional: "Traditional", simplified: "Simplified" };
   var characterColumns = readCharacterColumns();
   var scriptVisibility = readScriptVisibility();
+  var imageVisible = readImageVisible();
   var revealedCharacterRows = {};
   var controllers = [];
   var byId = {};
@@ -7446,6 +7597,491 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
 
   function shortPinyin(value) {
     return String(value || "").split("/")[0].replace(/\s+/g, "");
+  }
+
+  /* Longer phrases win, so "ice cream" beats "ice" and "schoolmate" beats "school".
+     A picture is omitted when the gloss has no concrete match. */
+  var MEANING_PICTURES = [
+    ["at once", "⚡"], ["right away", "⚡"], ["on top", "⬆️"], ["have", "🤲"],
+    ["succeed", "🏆"], ["success", "🏆"], ["demand", "❗"], ["request", "🙏"],
+    ["resource", "📦"], ["hole", "🕳️"], ["shake", "👋"], ["turn", "🔄"],
+    ["float", "🎈"], ["collapse", "🏚️"], ["border", "🚧"], ["order", "📋"],
+    ["reside", "🏠"], ["fragrant", "🌸"], ["continue", "🔁"], ["exceed", "⏫"],
+    ["support", "🤝"], ["examine", "🔍"], ["bind", "🎀"], ["resist", "🛡️"],
+    ["burn", "🔥"], ["grain", "🌾"], ["square", "⬜"], ["divide", "➗"],
+    ["system", "⚙️"], ["base", "🏗️"], ["dish", "🍽️"], ["commerce", "🏪"],
+    ["defend", "🛡️"], ["feel", "💗"], ["fence", "🪵"], ["destroy", "💥"],
+    ["respect", "🙏"], ["praise", "👏"], ["suddenly", "⚡"], ["sudden", "⚡"],
+    ["hinder", "🚧"], ["flourishing", "🌿"], ["prosperous", "💰"], ["grand", "👑"],
+    ["brilliant", "✨"], ["distant", "🔭"], ["cover", "🛡️"], ["appear", "👀"],
+    ["material", "🧵"], ["assist", "🤝"], ["stretch", "🤸"], ["abundant", "➕"],
+    ["weave", "🧶"], ["oath", "📜"], ["outstanding", "⭐"], ["favor", "🎁"],
+    ["favour", "🎁"], ["consult", "💬"], ["slope", "⛰️"], ["elegant", "✨"],
+    ["invade", "⚔️"], ["disaster", "🌪️"], ["punish", "⚖️"], ["pavilion", "🏯"],
+    ["moisten", "💧"], ["top", "⬆️"], ["point", "👉"], ["schoolmate", "🧑‍🤝‍🧑"],
+    ["classmate", "🧑‍🤝‍🧑"], ["roommate", "🧑‍🤝‍🧑"],
+    ["grandfather", "👴"], ["grandmother", "👵"], ["grandpa", "👴"], ["grandma", "👵"],
+    ["boyfriend", "💑"], ["girlfriend", "💑"], ["watermelon", "🍉"], ["ice cream", "🍨"],
+    ["chopsticks", "🥢"], ["notebook", "📓"], ["textbook", "📖"], ["homework", "📝"],
+    ["classroom", "🏫"], ["bedroom", "🛏️"], ["bathroom", "🚽"], ["restroom", "🚽"],
+    ["telephone", "📱"], ["cellphone", "📱"], ["cellphone", "📱"], ["smartphone", "📱"],
+    ["television", "📺"], ["newspaper", "📰"], ["airplane", "✈️"], ["aircraft", "✈️"],
+    ["breakfast", "🥐"], ["birthday", "🎂"], ["sunglasses", "🕶️"], ["eyeglasses", "👓"],
+    ["toothbrush", "🪥"], ["umbrella", "☂️"], ["suitcase", "🧳"], ["passport", "🛂"],
+    ["hospital", "🏥"], ["restaurant", "🍽️"], ["library", "📚"], ["museum", "🏛️"],
+    ["airport", "✈️"], ["station", "🚉"], ["bicycle", "🚲"], ["motorcycle", "🏍️"],
+    ["computer", "💻"], ["internet", "🌐"], ["website", "🌐"], ["keyboard", "⌨️"],
+    ["medicine", "💊"], ["physician", "👨‍⚕️"], ["policeman", "👮"], ["soldier", "🪖"],
+    ["mountain", "⛰️"], ["lightning", "⚡"], ["thunder", "⚡"], ["rainbow", "🌈"],
+    ["elephant", "🐘"], ["butterfly", "🦋"], ["dinosaur", "🦕"], ["kangaroo", "🦘"],
+    ["chocolate", "🍫"], ["dumpling", "🥟"], ["sandwich", "🥪"], ["hamburger", "🍔"],
+    ["vegetable", "🥬"], ["strawberry", "🍓"], ["pineapple", "🍍"], ["potato", "🥔"],
+    ["tomato", "🍅"], ["carrot", "🥕"], ["banana", "🍌"], ["apple", "🍎"],
+    ["orange", "🍊"], ["grape", "🍇"], ["chicken", "🐔"], ["noodles", "🍜"],
+    ["noodle", "🍜"], ["coffee", "☕"], ["alcohol", "🍷"], ["beautiful", "😍"],
+    ["handsome", "😍"], ["delicious", "😋"], ["expensive", "💸"], ["dangerous", "⚠️"],
+    ["difficult", "😣"], ["important", "⭐"], ["tomorrow", "📅"], ["yesterday", "📅"],
+    ["afternoon", "🌞"], ["evening", "🌙"], ["morning", "🌅"], ["tonight", "🌙"],
+    ["calendar", "📅"], ["birthday", "🎂"], ["holiday", "🏖️"], ["vacation", "🏖️"],
+    ["festival", "🎉"], ["wedding", "💍"], ["marriage", "💍"], ["husband", "💍"],
+    ["daughter", "👧"], ["brother", "👦"], ["sister", "👧"], ["parents", "👪"],
+    ["parent", "👪"], ["family", "👪"], ["friend", "🤝"], ["teacher", "👩‍🏫"],
+    ["professor", "👩‍🏫"], ["student", "🧑‍🎓"], ["doctor", "👨‍⚕️"], ["nurse", "👩‍⚕️"],
+    ["police", "👮"], ["military", "🪖"], ["farmer", "🌾"], ["worker", "👷"],
+    ["driver", "🚗"], ["kitchen", "🍳"], ["cooking", "🍳"], ["shopping", "🛒"],
+    ["purchase", "🛒"], ["customer", "🧑"], ["someone", "🧑"], ["somebody", "🧑"],
+    ["people", "👥"], ["person", "🧑"], ["human", "🧑"], ["child", "🧒"],
+    ["children", "🧒"], ["infant", "👶"], ["baby", "👶"], ["woman", "👩"],
+    ["women", "👩"], ["girl", "👧"], ["female", "👧"], ["male", "👦"],
+    ["father", "👨"], ["mother", "👩"], ["daddy", "👨"], ["mommy", "👩"],
+    ["uncle", "👨"], ["aunt", "👩"], ["guest", "🧳"], ["visitor", "🧳"],
+    ["hero", "🦸"], ["ghost", "👻"], ["monster", "👻"], ["dragon", "🐉"],
+    ["temple", "🛕"], ["church", "⛪"], ["buddha", "🙏"], ["surname", "🏷️"],
+    ["language", "💬"], ["question", "❓"], ["answer", "💬"], ["speech", "💬"],
+    ["voice", "💬"], ["listen", "👂"], ["listening", "👂"], ["hearing", "👂"],
+    ["looking", "👀"], ["seeing", "👀"], ["reading", "📖"], ["writing", "✍️"],
+    ["written", "✍️"], ["studying", "📚"], ["learning", "📚"], ["teaching", "👩‍🏫"],
+    ["walking", "🚶"], ["running", "🏃"], ["swimming", "🏊"], ["sleeping", "😴"],
+    ["sitting", "🪑"], ["standing", "🧍"], ["speaking", "💬"], ["talking", "💬"],
+    ["thinking", "💭"], ["smiling", "😊"], ["laughing", "😄"], ["crying", "😢"],
+    ["eating", "🍽️"], ["drinking", "🥤"], ["washing", "🧼"], ["wearing", "👕"],
+    ["playing", "🎮"], ["singing", "🎵"], ["dancing", "💃"], ["drawing", "🎨"],
+    ["painting", "🎨"], ["working", "💼"], ["waiting", "⏳"], ["helping", "🤝"],
+    ["building", "🏢"], ["factory", "🏭"], ["office", "🏢"], ["company", "🏢"],
+    ["school", "🏫"], ["college", "🏫"], ["university", "🏫"], ["hospital", "🏥"],
+    ["hotel", "🏨"], ["store", "🏪"], ["market", "🏪"], ["shop", "🏪"],
+    ["bank", "🏦"], ["house", "🏠"], ["home", "🏠"], ["room", "🏠"],
+    ["door", "🚪"], ["gate", "🚪"], ["window", "🪟"], ["wall", "🧱"],
+    ["garden", "🌷"], ["park", "🏞️"], ["bridge", "🌉"], ["street", "🛣️"],
+    ["road", "🛣️"], ["highway", "🛣️"], ["traffic", "🚦"], ["ticket", "🎫"],
+    ["train", "🚆"], ["subway", "🚇"], ["metro", "🚇"], ["plane", "✈️"],
+    ["flight", "✈️"], ["boat", "🚢"], ["ship", "🚢"], ["taxi", "🚕"],
+    ["automobile", "🚗"], ["luggage", "🧳"], ["baggage", "🧳"], ["wallet", "👛"],
+    ["purse", "👛"], ["clothes", "👕"], ["clothing", "👕"], ["shirt", "👕"],
+    ["dress", "👗"], ["skirt", "👗"], ["pants", "👖"], ["trousers", "👖"],
+    ["shoes", "👟"], ["shoe", "👟"], ["glasses", "👓"], ["camera", "📷"],
+    ["photo", "📷"], ["photograph", "📷"], ["picture", "🖼️"], ["image", "🖼️"],
+    ["movie", "🎬"], ["cinema", "🎬"], ["music", "🎵"], ["song", "🎵"],
+    ["dance", "💃"], ["sport", "🏅"], ["sports", "🏅"], ["football", "⚽"],
+    ["soccer", "⚽"], ["basketball", "🏀"], ["computer", "💻"], ["laptop", "💻"],
+    ["phone", "📱"], ["mobile", "📱"], ["radio", "📻"], ["clock", "🕐"],
+    ["money", "💰"], ["dollar", "💰"], ["cash", "💵"], ["coin", "🪙"],
+    ["price", "🏷️"], ["cheap", "🪙"], ["gift", "🎁"], ["letter", "✉️"],
+    ["email", "✉️"], ["envelope", "✉️"], ["paper", "📄"], ["pencil", "✏️"],
+    ["brush", "🖌️"], ["book", "📖"], ["story", "📖"], ["novel", "📖"],
+    ["poem", "📝"], ["poetry", "📝"], ["news", "📰"], ["magazine", "📰"],
+    ["map", "🗺️"], ["flag", "🚩"], ["key", "🔑"], ["lock", "🔒"],
+    ["knife", "🔪"], ["sword", "⚔️"], ["scissors", "✂️"], ["medicine", "💊"],
+    ["pill", "💊"], ["sick", "🤒"], ["illness", "🤒"], ["disease", "🤒"],
+    ["pain", "🤕"], ["hurt", "🤕"], ["ache", "🤕"], ["healthy", "💪"],
+    ["health", "💪"], ["heart", "❤️"], ["blood", "🩸"], ["brain", "🧠"],
+    ["bone", "🦴"], ["tooth", "🦷"], ["teeth", "🦷"], ["tongue", "👅"],
+    ["mouth", "👄"], ["nose", "👃"], ["face", "😊"], ["hair", "💇"],
+    ["hand", "✋"], ["finger", "👆"], ["foot", "🦶"], ["feet", "🦶"],
+    ["body", "🧍"], ["smile", "😊"], ["laugh", "😄"], ["tear", "😢"],
+    ["water", "💧"], ["river", "🏞️"], ["ocean", "🌊"], ["island", "🏝️"],
+    ["beach", "🏖️"], ["shore", "🏖️"], ["coast", "🏖️"], ["cloud", "☁️"],
+    ["storm", "⛈️"], ["snow", "❄️"], ["rain", "🌧️"], ["wind", "💨"],
+    ["fire", "🔥"], ["flame", "🔥"], ["tree", "🌳"], ["forest", "🌳"],
+    ["wood", "🪵"], ["flower", "🌸"], ["blossom", "🌸"], ["grass", "🌿"],
+    ["plant", "🌱"], ["leaf", "🍃"], ["stone", "🪨"], ["rock", "🪨"],
+    ["earth", "🌍"], ["world", "🌍"], ["field", "🌾"], ["farm", "🌾"],
+    ["gold", "🪙"], ["silver", "🥈"], ["metal", "⚙️"], ["steel", "⚙️"],
+    ["jewel", "💎"], ["diamond", "💎"], ["animal", "🐾"], ["horse", "🐴"],
+    ["tiger", "🐅"], ["lion", "🦁"], ["snake", "🐍"], ["mouse", "🐭"],
+    ["rabbit", "🐰"], ["monkey", "🐵"], ["sheep", "🐑"], ["goat", "🐐"],
+    ["cattle", "🐄"], ["bird", "🐦"], ["duck", "🦆"], ["fish", "🐟"],
+    ["whale", "🐳"], ["frog", "🐸"], ["turtle", "🐢"], ["insect", "🐛"],
+    ["spider", "🕷️"], ["bear", "🐻"], ["wolf", "🐺"], ["panda", "🐼"],
+    ["rice", "🍚"], ["bread", "🍞"], ["meat", "🥩"], ["beef", "🥩"],
+    ["pork", "🥓"], ["egg", "🥚"], ["fruit", "🍎"], ["soup", "🍲"],
+    ["cake", "🍰"], ["cookie", "🍪"], ["candy", "🍬"], ["sugar", "🍬"],
+    ["salt", "🧂"], ["milk", "🥛"], ["wine", "🍷"], ["beer", "🍺"],
+    ["bowl", "🥣"], ["plate", "🍽️"], ["meal", "🍽️"], ["food", "🍽️"],
+    ["hungry", "😋"], ["thirsty", "🥤"], ["sweet", "🍬"], ["tasty", "😋"],
+    ["breakfast", "🥐"], ["lunch", "🍱"], ["dinner", "🍽️"], ["cook", "🍳"],
+    ["kitchen", "🍳"], ["chair", "🪑"], ["seat", "🪑"], ["lamp", "💡"],
+    ["light", "💡"], ["candle", "🕯️"], ["mirror", "🪞"], ["soap", "🧼"],
+    ["bath", "🛁"], ["shower", "🚿"], ["towel", "🧻"], ["bed", "🛏️"],
+    ["box", "📦"], ["bag", "👜"], ["cup", "☕"], ["mug", "☕"],
+    ["tea", "🍵"], ["ice", "🧊"], ["oil", "🛢️"], ["gun", "🔫"],
+    ["bomb", "💣"], ["ball", "⚽"], ["toy", "🧸"], ["game", "🎮"],
+    ["art", "🎨"], ["artist", "🎨"], ["color", "🎨"], ["colour", "🎨"],
+    ["black", "⚫"], ["white", "⚪"], ["green", "🟢"], ["yellow", "🟡"],
+    ["purple", "🟣"], ["brown", "🟤"], ["pink", "🩷"], ["gray", "⬜"],
+    ["grey", "⬜"], ["spring", "🌸"], ["summer", "☀️"], ["autumn", "🍂"],
+    ["winter", "❄️"], ["season", "🍂"], ["weather", "🌤️"], ["sunny", "☀️"],
+    ["star", "⭐"], ["moon", "🌙"], ["night", "🌙"], ["heaven", "☁️"],
+    ["happy", "😊"], ["glad", "😊"], ["joyful", "😊"], ["pleased", "😊"],
+    ["pleasure", "😊"], ["angry", "😠"], ["anger", "😠"], ["afraid", "😨"],
+    ["scare", "😨"], ["scared", "😨"], ["sorry", "😔"], ["tired", "😫"],
+    ["busy", "😓"], ["love", "❤️"], ["thank", "🙏"], ["thanks", "🙏"],
+    ["please", "🙏"], ["hello", "👋"], ["goodbye", "👋"], ["welcome", "👋"],
+    ["sorry", "😔"], ["king", "👑"], ["emperor", "👑"], ["queen", "👸"],
+    ["princess", "👸"], ["peace", "☮️"], ["war", "⚔️"], ["battle", "⚔️"],
+    ["fight", "⚔️"], ["weapon", "⚔️"], ["law", "⚖️"], ["crime", "⚖️"],
+    ["judge", "⚖️"], ["government", "🏛️"], ["business", "💼"], ["economy", "📈"],
+    ["history", "📜"], ["science", "🔬"], ["math", "🔢"], ["mathematics", "🔢"],
+    ["number", "🔢"], ["hundred", "💯"], ["thousand", "🔢"], ["million", "🔢"],
+    ["first", "🥇"], ["winner", "🏆"], ["victory", "🏆"], ["music", "🎵"],
+    ["correct", "✔️"], ["mistake", "❌"], ["error", "❌"], ["wrong", "❌"],
+    ["problem", "❓"], ["example", "📝"], ["exam", "📝"], ["test", "📝"],
+    ["quiz", "📝"], ["study", "📚"], ["learn", "📚"], ["teach", "👩‍🏫"],
+    ["read", "📖"], ["write", "✍️"], ["draw", "🎨"], ["paint", "🎨"],
+    ["speak", "💬"], ["talk", "💬"], ["tell", "💬"], ["word", "💬"],
+    ["listen", "👂"], ["hear", "👂"], ["look", "👀"], ["watch", "👀"],
+    ["think", "💭"], ["thought", "💭"], ["idea", "💭"], ["dream", "💭"],
+    ["know", "💡"], ["remember", "🧠"], ["memory", "🧠"], ["forget", "🙈"],
+    ["want", "🌟"], ["wish", "🌟"], ["hope", "🌟"], ["help", "🤝"],
+    ["work", "💼"], ["play", "🎮"], ["sing", "🎤"], ["buy", "🛒"],
+    ["sell", "🏷️"], ["give", "🎁"], ["hold", "🤲"], ["carry", "📦"],
+    ["open", "🚪"], ["close", "🔒"], ["shut", "🔒"], ["wash", "🧼"],
+    ["clean", "🧹"], ["dirty", "🗑️"], ["wear", "👕"], ["sleep", "😴"],
+    ["wake", "⏰"], ["walk", "🚶"], ["come", "👋"], ["enter", "🚪"],
+    ["exit", "📤"], ["leave", "🚪"], ["arrive", "📍"], ["return", "🔙"],
+    ["follow", "👣"], ["wait", "⏳"], ["stop", "🛑"], ["start", "🟢"],
+    ["begin", "🟢"], ["finish", "🏁"], ["change", "🔄"], ["move", "➡️"],
+    ["grow", "🌱"], ["build", "🏗️"], ["break", "💥"], ["repair", "🔧"],
+    ["search", "🔍"], ["find", "🔍"], ["choose", "☝️"], ["count", "🔢"],
+    ["calculate", "🔢"], ["compare", "⚖️"], ["agree", "🤝"], ["meet", "🤝"],
+    ["invite", "💌"], ["visit", "🏠"], ["travel", "🧳"], ["journey", "🧳"],
+    ["drive", "🚗"], ["smile", "😊"], ["laugh", "😄"], ["push", "👉"],
+    ["pull", "🤏"], ["raise", "⬆️"], ["climb", "🧗"], ["jump", "🦘"],
+    ["catch", "⚾"], ["throw", "🎯"], ["hit", "👊"], ["strike", "👊"],
+    ["kill", "☠️"], ["death", "💀"], ["alive", "💓"], ["birth", "👶"],
+    ["marry", "💍"], ["rescue", "🆘"], ["protect", "🛡️"], ["attack", "⚔️"],
+    ["win", "🏆"], ["pay", "💳"], ["spend", "💸"], ["send", "📤"],
+    ["receive", "📥"], ["call", "📞"], ["ask", "❓"], ["reply", "💬"],
+    ["use", "🔧"], ["make", "🛠️"], ["cut", "✂️"], ["cook", "🍳"],
+    ["eat", "🍽️"], ["drink", "🥤"], ["sit", "🪑"], ["stand", "🧍"],
+    ["see", "👀"], ["fly", "✈️"], ["swim", "🏊"], ["ride", "🚲"],
+    ["fast", "⚡"], ["quick", "⚡"], ["rapid", "⚡"], ["slow", "🐢"],
+    ["cold", "🥶"], ["warm", "🔥"], ["happy", "😊"], ["good", "👍"],
+    ["nice", "👍"], ["excellent", "👍"], ["wonderful", "👍"], ["great", "👍"],
+    ["pretty", "😍"], ["lovely", "😍"], ["ugly", "😖"], ["safe", "✅"],
+    ["safety", "✅"], ["easy", "👌"], ["hard", "😣"], ["true", "✅"],
+    ["truth", "✅"], ["false", "❌"], ["fake", "❌"], ["empty", "📭"],
+    ["full", "🈵"], ["same", "🟰"], ["equal", "🟰"], ["different", "🔀"],
+    ["young", "🧒"], ["ancient", "🏺"], ["electric", "⚡"], ["electricity", "⚡"],
+    ["machine", "⚙️"], ["internet", "🌐"], ["video", "📹"], ["sound", "🔊"],
+    ["quiet", "🤫"], ["silent", "🤫"], ["loud", "🔊"], ["noise", "🔊"],
+    ["foreign", "🌍"], ["international", "🌍"], ["global", "🌍"], ["country", "🗺️"],
+    ["nation", "🗺️"], ["capital", "🏙️"], ["village", "🏘️"], ["location", "📍"],
+    ["position", "📍"], ["place", "📍"], ["here", "📍"], ["there", "📍"],
+    ["where", "📍"], ["inside", "📥"], ["outside", "📤"], ["middle", "🎯"],
+    ["center", "🎯"], ["centre", "🎯"], ["above", "⬆️"], ["below", "⬇️"],
+    ["under", "⬇️"], ["behind", "🔙"], ["front", "⏩"], ["north", "🧭"],
+    ["south", "🧭"], ["direction", "🧭"], ["distance", "📏"], ["minute", "⏱️"],
+    ["second", "⏱️"], ["today", "📅"], ["daily", "📅"], ["month", "🗓️"],
+    ["monthly", "🗓️"], ["weekly", "📅"], ["yearly", "📅"], ["annual", "📅"],
+    ["early", "🌅"], ["late", "🌙"], ["always", "♾️"], ["forever", "♾️"],
+    ["again", "🔁"], ["before", "⏪"], ["after", "⏩"], ["never", "🚫"],
+    ["zero", "0️⃣"], ["three", "3️⃣"], ["four", "4️⃣"], ["five", "5️⃣"],
+    ["seven", "7️⃣"], ["eight", "8️⃣"], ["nine", "9️⃣"], ["half", "🌗"],
+    ["many", "➕"], ["much", "➕"], ["more", "➕"], ["most", "➕"],
+    ["few", "➖"], ["less", "➖"], ["small", "🔽"], ["little", "🔽"],
+    ["tiny", "🔽"], ["large", "🔼"], ["huge", "🔼"], ["tall", "📏"],
+    ["long", "📏"], ["short", "🔽"], ["high", "⬆️"], ["near", "📍"],
+    ["new", "✨"], ["hot", "🔥"], ["bad", "👎"], ["evil", "👎"],
+    ["sad", "😢"], ["sorrow", "😢"], ["fear", "😨"], ["like", "👍"],
+    ["hate", "😡"], ["cry", "😢"], ["joy", "😊"], ["sun", "☀️"],
+    ["sky", "☁️"], ["sea", "🌊"], ["lake", "🏞️"], ["hill", "⛰️"],
+    ["dog", "🐕"], ["cat", "🐈"], ["pig", "🐖"], ["cow", "🐄"],
+    ["bee", "🐝"], ["bug", "🐛"], ["rat", "🐭"], ["ox", "🐂"],
+    ["bull", "🐂"], ["red", "🔴"], ["blue", "🔵"], ["big", "🔼"],
+    ["old", "🏺"], ["low", "⬇️"], ["man", "👨"], ["men", "👨"],
+    ["boy", "👦"], ["son", "👦"], ["dad", "👨"], ["mom", "👩"],
+    ["mum", "👩"], ["eye", "👁️"], ["ear", "👂"], ["arm", "💪"],
+    ["leg", "🦵"], ["she", "👩"], ["her", "👩"], ["him", "👨"],
+    ["his", "👨"], ["you", "🧑"], ["your", "🧑"], ["our", "👥"],
+    ["they", "👥"], ["them", "👥"], ["their", "👥"], ["who", "❓"],
+    ["what", "❓"], ["which", "❓"], ["when", "🕐"], ["why", "❓"],
+    ["how", "❓"], ["this", "👇"], ["that", "👉"], ["not", "🚫"],
+    ["yes", "✅"], ["can", "💪"], ["able", "💪"], ["and", "➕"],
+    ["time", "🕐"], ["hour", "🕐"], ["year", "📅"], ["week", "📅"],
+    ["date", "📅"], ["name", "🏷️"], ["city", "🏙️"], ["town", "🏙️"],
+    ["car", "🚗"], ["bus", "🚌"], ["bike", "🚲"], ["pen", "🖊️"],
+    ["hat", "🧢"], ["cap", "🧢"], ["run", "🏃"], ["job", "💼"],
+    ["age", "🎂"], ["air", "💨"], ["way", "🛣️"], ["path", "🛣️"],
+    ["bed", "🛏️"], ["tea", "🍵"], ["oil", "🛢️"], ["ice", "🧊"],
+    ["art", "🎨"], ["law", "⚖️"], ["war", "⚔️"], ["key", "🔑"],
+    ["map", "🗺️"], ["bag", "👜"], ["cup", "☕"], ["bed", "🛏️"],
+    ["two", "2️⃣"], ["six", "6️⃣"], ["ten", "🔟"], ["one", "1️⃣"],
+    ["day", "📅"], ["all", "💯"], ["out", "📤"], ["add", "➕"],
+    ["win", "🏆"], ["sad", "😢"], ["joy", "😊"], ["sky", "☁️"],
+    ["sea", "🌊"], ["dog", "🐕"], ["cat", "🐈"], ["pig", "🐖"],
+    ["cow", "🐄"], ["red", "🔴"], ["big", "🔼"], ["old", "🏺"],
+    ["man", "👨"], ["boy", "👦"], ["eye", "👁️"], ["ear", "👂"],
+    ["she", "👩"], ["you", "🧑"], ["not", "🚫"], ["can", "💪"],
+    ["now", "🕐"], ["who", "❓"], ["ask", "❓"], ["eat", "🍽️"],
+    ["sit", "🪑"], ["see", "👀"], ["fly", "✈️"], ["cut", "✂️"],
+    ["use", "🔧"], ["pay", "💳"], ["try", "🧪"], ["mix", "🥣"],
+    ["dig", "⛏️"], ["sew", "🧵"], ["tie", "🎀"], ["wet", "💧"],
+    ["dry", "🏜️"], ["ill", "🤒"], ["mad", "😠"], ["shy", "😳"],
+    ["fun", "🎉"], ["job", "💼"], ["tip", "💡"], ["row", "🚣"],
+    ["net", "🥅"], ["web", "🕸️"], ["mud", "🟤"], ["ash", "🌫️"],
+    ["fog", "🌫️"], ["dew", "💧"], ["hay", "🌾"], ["ivy", "🌿"],
+    ["oak", "🌳"], ["ink", "🖊️"], ["wax", "🕯️"], ["fur", "🧥"],
+    ["silk", "🧵"], ["wool", "🧶"], ["cotton", "☁️"], ["leather", "🧥"],
+    ["belt", "👔"], ["sock", "🧦"], ["boot", "👢"], ["ring", "💍"],
+    ["crown", "👑"], ["mask", "🎭"], ["drum", "🥁"], ["bell", "🔔"],
+    ["flute", "🎶"], ["piano", "🎹"], ["guitar", "🎸"], ["chess", "♟️"],
+    ["card", "🃏"], ["dice", "🎲"], ["kite", "🪁"], ["boat", "⛵"],
+    ["sail", "⛵"], ["oar", "🚣"], ["anchor", "⚓"], ["port", "⚓"],
+    ["fish", "🐟"], ["crab", "🦀"], ["salt", "🧂"], ["soup", "🍲"],
+    ["cake", "🍰"], ["meat", "🥩"], ["rice", "🍚"], ["egg", "🥚"],
+    ["milk", "🥛"], ["wine", "🍷"], ["beer", "🍺"], ["tea", "🍵"],
+    ["left", "⬅️"], ["east", "🌅"], ["west", "🌇"], ["back", "🔙"],
+    ["down", "⬇️"], ["over", "⬆️"], ["last", "🏁"], ["next", "⏭️"],
+    ["both", "2️⃣"], ["none", "🚫"], ["only", "1️⃣"], ["very", "❗"],
+    ["also", "➕"], ["just", "⚖️"], ["must", "❗"], ["need", "❗"],
+    ["may", "🤞"], ["will", "📝"], ["from", "📍"], ["with", "🤝"],
+    ["into", "📥"], ["upon", "⬆️"], ["away", "📤"], ["else", "🔀"],
+    ["each", "1️⃣"], ["every", "💯"], ["some", "🔸"], ["such", "👉"],
+    ["than", "⚖️"], ["then", "⏭️"], ["once", "1️⃣"], ["soon", "⏩"],
+    ["still", "⏸️"], ["even", "⚖️"], ["well", "👍"], ["fine", "👍"],
+    ["poor", "💸"], ["rich", "💰"], ["free", "🕊️"], ["fair", "⚖️"],
+    ["dark", "🌑"], ["deep", "🌊"], ["wide", "↔️"], ["thin", "📏"],
+    ["thick", "📏"], ["soft", "🧸"], ["loud", "🔊"], ["weak", "📉"],
+    ["strong", "💪"], ["power", "⚡"], ["force", "💪"], ["energy", "⚡"],
+    ["mind", "🧠"], ["soul", "👻"], ["life", "💓"], ["live", "💓"],
+    ["dead", "💀"], ["die", "💀"], ["born", "👶"], ["wife", "💍"],
+    ["bride", "👰"], ["groom", "🤵"], ["baby", "👶"], ["king", "👑"],
+    ["god", "🙏"], ["monk", "🛕"], ["nun", "🛕"], ["pray", "🙏"],
+    ["hell", "🔥"], ["angel", "😇"], ["magic", "✨"], ["luck", "🍀"],
+    ["lucky", "🍀"], ["gift", "🎁"], ["gold", "🪙"], ["cash", "💵"],
+    ["cost", "🏷️"], ["fee", "🏷️"], ["tax", "🧾"], ["bill", "🧾"],
+    ["debt", "📉"], ["loan", "🏦"], ["wage", "💰"], ["salary", "💰"],
+    ["shop", "🏪"], ["sale", "🏷️"], ["deal", "🤝"], ["sign", "🪧"],
+    ["note", "📝"], ["list", "📝"], ["form", "📝"], ["page", "📄"],
+    ["line", "📏"], ["dot", "⚫"], ["mark", "✔️"], ["star", "⭐"],
+    ["sun", "☀️"], ["sky", "☁️"], ["air", "💨"], ["fog", "🌫️"],
+    ["ice", "🧊"], ["mud", "🟤"], ["oil", "🛢️"], ["gas", "💨"],
+    ["ash", "🌫️"], ["dust", "💨"], ["sand", "⏳"], ["soil", "🌍"],
+    ["dirt", "🌍"], ["land", "🌍"], ["ground", "🌍"], ["moon", "🌙"],
+    ["rain", "🌧️"], ["snow", "❄️"], ["wind", "💨"], ["fire", "🔥"],
+    ["tree", "🌳"], ["wood", "🪵"], ["leaf", "🍃"], ["root", "🌱"],
+    ["seed", "🌱"], ["fruit", "🍎"], ["farm", "🌾"], ["crop", "🌾"],
+    ["cow", "🐄"], ["pig", "🐖"], ["dog", "🐕"], ["cat", "🐈"],
+    ["rat", "🐭"], ["ant", "🐜"], ["bee", "🐝"], ["bird", "🐦"],
+    ["egg", "🥚"], ["nest", "🪺"], ["wing", "🪽"], ["tail", "🐾"],
+    ["horn", "📯"], ["wool", "🧶"], ["meat", "🥩"], ["bone", "🦴"],
+    ["skin", "🖐️"], ["hair", "💇"], ["head", "🗣️"], ["neck", "🦒"],
+    ["back", "🔙"], ["knee", "🦵"], ["toe", "🦶"], ["lip", "👄"],
+    ["jaw", "😁"], ["chin", "😁"], ["cheek", "😊"], ["brow", "🤨"],
+    ["tear", "😢"], ["sweat", "😓"], ["pain", "🤕"], ["pill", "💊"],
+    ["drug", "💊"], ["cure", "💊"], ["heal", "💊"], ["nurse", "👩‍⚕️"],
+    ["army", "🪖"], ["navy", "⚓"], ["camp", "⛺"], ["tent", "⛺"],
+    ["flag", "🚩"], ["bomb", "💣"], ["gun", "🔫"], ["bow", "🏹"],
+    ["arrow", "🏹"], ["shield", "🛡️"], ["enemy", "😠"], ["thief", "🦹"],
+    ["steal", "🦹"], ["rob", "🦹"], ["jail", "🔒"], ["prison", "🔒"],
+    ["court", "⚖️"], ["vote", "🗳️"], ["rule", "📏"], ["role", "🎭"],
+    ["part", "🧩"], ["role", "🎭"], ["play", "🎮"], ["game", "🎮"],
+    ["team", "👥"], ["club", "👥"], ["band", "🎵"], ["song", "🎵"],
+    ["sing", "🎤"], ["drum", "🥁"], ["bell", "🔔"], ["film", "🎬"],
+    ["show", "🎭"], ["stage", "🎭"], ["mask", "🎭"], ["joke", "😄"],
+    ["fun", "🎉"], ["party", "🎉"], ["cake", "🍰"], ["gift", "🎁"],
+    ["card", "💌"], ["mail", "✉️"], ["post", "✉️"], ["send", "📤"],
+    ["news", "📰"], ["book", "📖"], ["read", "📖"], ["word", "💬"],
+    ["name", "🏷️"], ["sign", "🪧"], ["mark", "✔️"], ["seal", "🔖"],
+    ["ink", "🖊️"], ["pen", "🖊️"], ["page", "📄"], ["map", "🗺️"],
+    ["plan", "📝"], ["idea", "💭"], ["goal", "🎯"], ["aim", "🎯"],
+    ["hope", "🌟"], ["wish", "🌟"], ["luck", "🍀"], ["fate", "🔮"],
+    ["soul", "👻"], ["mind", "🧠"], ["idea", "💭"], ["fact", "✅"],
+    ["real", "✅"], ["lie", "❌"], ["myth", "🐉"], ["tale", "📖"],
+    ["poem", "📝"], ["art", "🎨"], ["song", "🎵"], ["dance", "💃"],
+    ["step", "👣"], ["walk", "🚶"], ["path", "🛣️"], ["road", "🛣️"],
+    ["trip", "🧳"], ["tour", "🧳"], ["visit", "🏠"], ["stay", "🏨"],
+    ["hotel", "🏨"], ["room", "🏠"], ["door", "🚪"], ["gate", "🚪"],
+    ["wall", "🧱"], ["roof", "🏠"], ["floor", "🧱"], ["yard", "🏡"],
+    ["pool", "🏊"], ["lake", "🏞️"], ["pond", "🏞️"], ["well", "🪣"],
+    ["pump", "💧"], ["pipe", "🔧"], ["tool", "🔧"], ["nail", "🔨"],
+    ["hammer", "🔨"], ["saw", "🪚"], ["drill", "🔩"], ["screw", "🔩"],
+    ["wire", "🔌"], ["plug", "🔌"], ["bulb", "💡"], ["lamp", "💡"],
+    ["fan", "🪭"], ["heat", "🔥"], ["cold", "🥶"], ["warm", "🔥"],
+    ["cool", "🥶"], ["dry", "🏜️"], ["wet", "💧"], ["wash", "🧼"],
+    ["soap", "🧼"], ["bath", "🛁"], ["sink", "🚰"], ["toilet", "🚽"],
+    ["bed", "🛏️"], ["desk", "🪑"], ["chair", "🪑"], ["sofa", "🛋️"],
+    ["table", "🪑"], ["shelf", "📚"], ["closet", "🚪"], ["drawer", "🗄️"],
+    ["clock", "🕐"], ["watch", "⌚"], ["alarm", "⏰"], ["bell", "🔔"],
+    ["phone", "📱"], ["camera", "📷"], ["photo", "📷"], ["video", "📹"],
+    ["radio", "📻"], ["screen", "🖥️"], ["mouse", "🖱️"], ["disk", "💿"],
+    ["file", "📁"], ["code", "💻"], ["data", "💾"], ["link", "🔗"],
+    ["site", "🌐"], ["blog", "📝"], ["chat", "💬"], ["text", "💬"],
+    ["talk", "💬"], ["tell", "💬"], ["said", "💬"], ["speak", "💬"],
+    ["voice", "💬"], ["noise", "🔊"], ["quiet", "🤫"], ["hear", "👂"],
+    ["ear", "👂"], ["eye", "👁️"], ["see", "👀"], ["look", "👀"],
+    ["view", "👀"], ["show", "👀"], ["hide", "🙈"], ["seek", "🔍"],
+    ["find", "🔍"], ["lost", "😕"], ["miss", "💔"], ["love", "❤️"],
+    ["kiss", "💋"], ["hug", "🤗"], ["hold", "🤲"], ["hand", "✋"],
+    ["arm", "💪"], ["leg", "🦵"], ["foot", "🦶"], ["body", "🧍"],
+    ["face", "😊"], ["head", "🗣️"], ["hair", "💇"], ["skin", "🖐️"],
+    ["bone", "🦴"], ["blood", "🩸"], ["heart", "❤️"], ["sick", "🤒"],
+    ["ill", "🤒"], ["dead", "💀"], ["die", "💀"], ["life", "💓"],
+    ["born", "👶"], ["baby", "👶"], ["child", "🧒"], ["girl", "👧"],
+    ["woman", "👩"], ["lady", "👩"], ["queen", "👸"], ["king", "👑"],
+    ["boss", "💼"], ["chef", "👨‍🍳"], ["cook", "🍳"], ["nurse", "👩‍⚕️"],
+    ["pilot", "✈️"], ["sailor", "⚓"], ["guard", "💂"], ["guide", "🧭"],
+    ["guest", "🧳"], ["host", "🏠"], ["crowd", "👥"], ["group", "👥"],
+    ["class", "🏫"], ["grade", "🏫"], ["pupil", "🧑‍🎓"], ["learn", "📚"],
+    ["study", "📚"], ["teach", "👩‍🏫"], ["test", "📝"], ["exam", "📝"],
+    ["book", "📖"], ["page", "📄"], ["note", "📝"], ["class", "🏫"],
+    ["math", "🔢"], ["count", "🔢"], ["plus", "➕"], ["minus", "➖"],
+    ["half", "🌗"], ["zero", "0️⃣"], ["pair", "2️⃣"], ["once", "1️⃣"],
+    ["time", "🕐"], ["hour", "🕐"], ["date", "📅"], ["year", "📅"],
+    ["week", "📅"], ["month", "🗓️"], ["today", "📅"], ["night", "🌙"],
+    ["noon", "🌞"], ["dawn", "🌅"], ["dusk", "🌇"], ["spring", "🌸"],
+    ["summer", "☀️"], ["winter", "❄️"], ["fall", "🍂"], ["rain", "🌧️"],
+    ["snow", "❄️"], ["wind", "💨"], ["storm", "⛈️"], ["cloud", "☁️"],
+    ["sunny", "☀️"], ["moon", "🌙"], ["star", "⭐"], ["sun", "☀️"],
+    ["sky", "☁️"], ["sea", "🌊"], ["lake", "🏞️"], ["river", "🏞️"],
+    ["hill", "⛰️"], ["rock", "🪨"], ["sand", "⏳"], ["wave", "🌊"],
+    ["tide", "🌊"], ["bay", "🌊"], ["gulf", "🌊"], ["cape", "🧭"],
+    ["isle", "🏝️"], ["city", "🏙️"], ["town", "🏙️"], ["home", "🏠"],
+    ["house", "🏠"], ["room", "🏠"], ["hall", "🏛️"], ["shop", "🏪"],
+    ["mall", "🛍️"], ["cafe", "☕"], ["bar", "🍺"], ["inn", "🏨"],
+    ["bank", "🏦"], ["farm", "🌾"], ["park", "🏞️"], ["zoo", "🦁"],
+    ["gym", "🏋️"], ["lab", "🔬"], ["mill", "🌾"], ["mine", "⛏️"],
+    ["port", "⚓"], ["road", "🛣️"], ["lane", "🛣️"], ["path", "🛣️"],
+    ["bridge", "🌉"], ["train", "🚆"], ["tram", "🚊"], ["taxi", "🚕"],
+    ["jeep", "🚙"], ["truck", "🚚"], ["van", "🚐"], ["ship", "🚢"],
+    ["boat", "⛵"], ["plane", "✈️"], ["ride", "🚲"], ["fly", "✈️"],
+    ["drive", "🚗"], ["walk", "🚶"], ["run", "🏃"], ["jump", "🦘"],
+    ["swim", "🏊"], ["climb", "🧗"], ["fall", "🍂"], ["drop", "⬇️"],
+    ["rise", "⬆️"], ["lift", "⬆️"], ["push", "👉"], ["pull", "🤏"],
+    ["open", "🚪"], ["shut", "🔒"], ["lock", "🔒"], ["knock", "🚪"],
+    ["ring", "🔔"], ["call", "📞"], ["mail", "✉️"], ["send", "📤"],
+    ["give", "🎁"], ["take", "🤲"], ["bring", "📦"], ["carry", "📦"],
+    ["hold", "🤲"], ["put", "📥"], ["set", "📍"], ["lay", "🛏️"],
+    ["sit", "🪑"], ["lie", "🛏️"], ["rest", "😴"], ["nap", "😴"],
+    ["wake", "⏰"], ["wait", "⏳"], ["stop", "🛑"], ["stay", "🏨"],
+    ["leave", "🚪"], ["exit", "📤"], ["enter", "🚪"], ["come", "👋"],
+    ["meet", "🤝"], ["join", "🤝"], ["part", "🧩"], ["share", "🤝"],
+    ["help", "🤝"], ["save", "🆘"], ["keep", "📦"], ["lose", "😕"],
+    ["find", "🔍"], ["seek", "🔍"], ["hide", "🙈"], ["show", "👀"],
+    ["see", "👀"], ["look", "👀"], ["gaze", "👀"], ["stare", "👀"],
+    ["hear", "👂"], ["ask", "❓"], ["say", "💬"], ["said", "💬"],
+    ["tell", "💬"], ["talk", "💬"], ["chat", "💬"], ["read", "📖"],
+    ["write", "✍️"], ["spell", "🔤"], ["sign", "🪧"], ["mean", "💬"],
+    ["name", "🏷️"], ["know", "💡"], ["learn", "📚"], ["teach", "👩‍🏫"],
+    ["think", "💭"], ["guess", "🤔"], ["doubt", "🤔"], ["trust", "🤝"],
+    ["hope", "🌟"], ["wish", "🌟"], ["want", "🌟"], ["need", "❗"],
+    ["like", "👍"], ["love", "❤️"], ["hate", "😡"], ["fear", "😨"],
+    ["cry", "😢"], ["sob", "😢"], ["frown", "☹️"], ["grin", "😁"],
+    ["smile", "😊"], ["blush", "😊"], ["shy", "😳"], ["calm", "😌"],
+    ["glad", "😊"], ["sad", "😢"], ["mad", "😠"], ["cross", "😠"],
+    ["proud", "🦚"], ["brave", "🦁"], ["kind", "💛"], ["rude", "😠"],
+    ["polite", "🙏"], ["sorry", "😔"], ["please", "🙏"], ["thank", "🙏"],
+    ["hello", "👋"], ["goodbye", "👋"], ["yes", "✅"], ["okay", "✅"],
+    ["true", "✅"], ["false", "❌"], ["wrong", "❌"], ["right", "➡️"],
+    ["good", "👍"], ["bad", "👎"], ["best", "🏆"], ["worse", "👎"],
+    ["worst", "👎"], ["better", "👍"], ["nice", "👍"], ["fine", "👍"],
+    ["poor", "💸"], ["rich", "💰"], ["cheap", "🪙"], ["free", "🕊️"],
+    ["full", "🈵"], ["empty", "📭"], ["heavy", "⚖️"], ["light", "💡"],
+    ["dark", "🌑"], ["bright", "💡"], ["clear", "💎"], ["clean", "✨"],
+    ["dirty", "🗑️"], ["neat", "✨"], ["messy", "🗑️"], ["fresh", "🌿"],
+    ["rotten", "🤢"], ["sweet", "🍬"], ["sour", "🍋"], ["bitter", "😖"],
+    ["salty", "🧂"], ["spicy", "🌶️"], ["hot", "🔥"], ["cold", "🥶"],
+    ["cool", "🥶"], ["warm", "🔥"], ["dry", "🏜️"], ["wet", "💧"],
+    ["soft", "🧸"], ["hard", "🪨"], ["sharp", "🔪"], ["dull", "😑"],
+    ["smooth", "🪞"], ["rough", "🪨"], ["round", "⚪"], ["flat", "📏"],
+    ["straight", "📏"], ["bent", "↩️"], ["wide", "↔️"], ["narrow", "📏"],
+    ["thick", "📏"], ["thin", "📏"], ["deep", "🌊"], ["shallow", "🏖️"],
+    ["high", "⬆️"], ["low", "⬇️"], ["tall", "📏"], ["short", "🔽"],
+    ["long", "📏"], ["huge", "🔼"], ["tiny", "🔽"], ["small", "🔽"],
+    ["large", "🔼"], ["young", "🧒"], ["aged", "👴"], ["ancient", "🏺"],
+    ["modern", "🏙️"], ["future", "🔮"], ["past", "📜"], ["present", "🎁"],
+    ["early", "🌅"], ["late", "🌙"], ["soon", "⏩"], ["slow", "🐢"],
+    ["fast", "⚡"], ["quick", "⚡"], ["sudden", "⚡"], ["busy", "😓"],
+    ["tired", "😫"], ["weak", "📉"], ["strong", "💪"], ["sick", "🤒"],
+    ["healthy", "💪"], ["safe", "✅"], ["danger", "⚠️"], ["risk", "⚠️"],
+    ["easy", "👌"], ["simple", "👌"], ["plain", "📄"], ["fancy", "✨"],
+    ["rare", "💎"], ["usual", "🔁"], ["common", "🔁"], ["normal", "✅"],
+    ["odd", "❓"], ["strange", "👽"], ["weird", "👽"], ["funny", "😄"],
+    ["silly", "🤪"], ["serious", "😐"], ["quiet", "🤫"], ["loud", "🔊"],
+    ["famous", "⭐"], ["known", "💡"], ["secret", "🤫"], ["public", "👥"],
+    ["private", "🔒"], ["open", "🚪"], ["closed", "🔒"], ["locked", "🔒"],
+    ["ready", "✅"], ["done", "✅"], ["over", "🏁"], ["begin", "🟢"],
+    ["ended", "🏁"], ["whole", "💯"], ["entire", "💯"], ["total", "💯"],
+    ["extra", "➕"], ["spare", "➕"], ["enough", "✅"], ["plenty", "➕"],
+    ["double", "2️⃣"], ["single", "1️⃣"], ["first", "🥇"], ["third", "🥉"],
+    ["fourth", "4️⃣"], ["fifth", "5️⃣"], ["sixth", "6️⃣"], ["seventh", "7️⃣"],
+    ["eighth", "8️⃣"], ["ninth", "9️⃣"], ["tenth", "🔟"], ["last", "🏁"],
+    ["final", "🏁"], ["main", "⭐"], ["chief", "⭐"], ["basic", "1️⃣"],
+    ["major", "⭐"], ["minor", "🔽"], ["upper", "⬆️"], ["lower", "⬇️"],
+    ["inner", "📥"], ["outer", "📤"], ["local", "📍"], ["rural", "🌾"],
+    ["urban", "🏙️"], ["abroad", "✈️"], ["overseas", "🌊"], ["native", "🏠"],
+    ["people", "👥"], ["person", "🧑"], ["human", "🧑"], ["folk", "👥"],
+    ["crowd", "👥"], ["public", "👥"], ["society", "👥"], ["culture", "🎭"],
+    ["custom", "🎭"], ["habit", "🔁"], ["manner", "🙏"], ["polite", "🙏"],
+    ["honest", "✅"], ["loyal", "🤝"], ["brave", "🦁"], ["wise", "🦉"],
+    ["clever", "🦊"], ["smart", "🧠"], ["stupid", "🤪"], ["foolish", "🤪"],
+    ["lazy", "😴"], ["diligent", "📚"], ["careful", "🧐"], ["careless", "😅"],
+    ["patient", "⏳"], ["gentle", "🕊️"], ["cruel", "😠"], ["violent", "⚔️"],
+    ["peaceful", "☮️"], ["friendly", "🤝"], ["lonely", "😔"], ["alone", "🧍"],
+    ["together", "🧑‍🤝‍🧑"], ["mutual", "🤝"], ["self", "🙋"], ["own", "🙋"],
+    ["other", "👉"], ["another", "👉"], ["else", "👉"], ["both", "2️⃣"],
+    ["either", "🤔"], ["neither", "🚫"], ["none", "🚫"], ["nothing", "🚫"],
+    ["nobody", "🚫"], ["somebody", "🧑"], ["anybody", "🧑"], ["everyone", "👥"],
+    ["everything", "💯"], ["something", "📦"], ["anything", "📦"],
+    ["myself", "🙋"], ["yourself", "🧑"], ["himself", "👨"], ["herself", "👩"],
+    ["we", "👥"], ["i", "🙋"], ["me", "🙋"], ["my", "🙋"],
+    ["he", "👨"], ["no", "🚫"], ["up", "⬆️"], ["go", "🚶"],
+    ["do", "🛠️"], ["be", "✅"], ["is", "✅"], ["am", "🙋"],
+    ["at", "📍"], ["in", "📥"], ["on", "📍"], ["by", "📍"],
+    ["ok", "✅"], ["hi", "👋"],
+  ];
+
+  var meaningPictureRanked = null;
+
+  function meaningPicture(text) {
+    if (!meaningPictureRanked) {
+      meaningPictureRanked = MEANING_PICTURES.slice().sort(function (a, b) {
+        return b[0].length - a[0].length;
+      });
+    }
+    var full = " " + String(text || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+    if (full.indexOf(" correct ") !== -1 && full.indexOf(" right ") !== -1) return "✅";
+    if (full.indexOf(" right ") !== -1 && (full.indexOf(" west ") !== -1 || full.indexOf(" side ") !== -1)) return "➡️";
+    var first = String(text || "").split(/[;；]/)[0];
+    var value = " " + first.toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+    for (var index = 0; index < meaningPictureRanked.length; index += 1) {
+      var keyword = meaningPictureRanked[index][0];
+      if (
+        value.indexOf(" " + keyword + " ") !== -1 ||
+        value.indexOf(" " + keyword + "s ") !== -1 ||
+        value.indexOf(" " + keyword + "es ") !== -1
+      ) {
+        return meaningPictureRanked[index][1];
+      }
+    }
+    return "";
+  }
+
+  function meaningPictureHtml(text) {
+    var picture = meaningPicture(text);
+    if (!picture) return "";
+    return '<span class="meaning-picture" aria-hidden="true">' + picture + "</span>";
   }
 
   function readCharacterColumns() {
@@ -7487,6 +8123,19 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
     document.body.classList.toggle("is-script-simplified-hidden", !scriptVisibility.simplified);
   }
 
+  function readImageVisible() {
+    try { return localStorage.getItem(IMAGE_KEY) !== "false"; } catch (e) { return true; }
+  }
+
+  function applyImageVisibility() {
+    document.body.classList.toggle("is-meaning-picture-hidden", !imageVisible);
+  }
+
+  function saveImageVisible() {
+    try { localStorage.setItem(IMAGE_KEY, imageVisible ? "true" : "false"); } catch (e) {}
+    applyImageVisibility();
+  }
+
   function characterColumnClasses() {
     return Object.keys(COLUMN_LABELS).map(function (key) {
       return characterColumns[key] ? "" : " is-col-" + key + "-hidden";
@@ -7511,7 +8160,21 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
           "</button>"
         );
       }).join("") +
-      scriptControlButtons();
+      scriptControlButtons() +
+      imageControlButton();
+  }
+
+  function imageControlButton() {
+    var hidden = !imageVisible;
+    return (
+      '<button type="button" data-character-image-toggle aria-pressed="' +
+      (hidden ? "true" : "false") +
+      '" aria-label="' +
+      (hidden ? "Show" : "Hide") +
+      ' meaning images">' +
+      (hidden ? "Show " : "Hide ") +
+      "Image</button>"
+    );
   }
 
   function scriptControlButtons() {
@@ -7904,7 +8567,9 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
       '</span></td><td data-label="Word" data-vocab-col="word"><div class="vocab-list__word-cell"><div class="script-pair script-pair--list">' +
       this.scriptButton(item.traditional, "traditional", "Traditional") +
       this.scriptButton(item.simplified, "simplified", "Simplified") +
-      '</div></div></td><td class="vocab-list__pinyin" data-label="Pinyin" data-vocab-col="pinyin"><span class="vocab-list__cell">' +
+      "</div>" +
+      meaningPictureHtml(item.english) +
+      '</div></td><td class="vocab-list__pinyin" data-label="Pinyin" data-vocab-col="pinyin"><span class="vocab-list__cell">' +
       escapeHtml(shortPinyin(item.pinyin)) +
       '</span></td><td data-label="Meaning" data-vocab-col="meaning"><span class="vocab-list__cell"><strong>' +
       escapeHtml(item.english) +
@@ -7949,7 +8614,9 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
       '</span></td><td data-label="Word" data-vocab-col="word"><div class="vocab-list__word-cell"><div class="script-pair script-pair--list">' +
       this.scriptButton(example.traditional, "traditional", "Traditional") +
       this.scriptButton(example.simplified || example.traditional, "simplified", "Simplified") +
-      '</div></div></td><td class="vocab-list__pinyin" data-label="Pinyin" data-vocab-col="pinyin"><span class="vocab-list__cell">' +
+      "</div>" +
+      meaningPictureHtml(example.english) +
+      '</div></td><td class="vocab-list__pinyin" data-label="Pinyin" data-vocab-col="pinyin"><span class="vocab-list__cell">' +
       escapeHtml(example.pinyin) +
       '</span></td><td data-label="Meaning" data-vocab-col="meaning"><span class="vocab-list__cell"><strong>' +
       escapeHtml(example.english) +
@@ -7996,6 +8663,7 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
       '">' +
       escapeHtml(item.traditional) +
       "</button>" +
+      meaningPictureHtml(item.english) +
       '<div><p class="eyebrow">' +
       escapeHtml(item.learningBand) +
       " · learning order #" +
@@ -8097,6 +8765,13 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
       if (columnToggle) {
         var columnKey = columnToggle.getAttribute("data-character-column-toggle");
         setCharacterColumn(columnKey, !characterColumns[columnKey]);
+        return;
+      }
+      var imageToggle = target.closest("[data-character-image-toggle]");
+      if (imageToggle) {
+        imageVisible = !imageVisible;
+        saveImageVisible();
+        controllers.forEach(function (controller) { controller.renderGrid(); });
         return;
       }
       var scriptToggle = target.closest("[data-character-script-toggle]");
@@ -8218,6 +8893,7 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
   };
 
   applyScriptVisibility();
+  applyImageVisibility();
   if (window.speechSynthesis && typeof window.speechSynthesis.getVoices === "function") {
     window.speechSynthesis.getVoices();
   }

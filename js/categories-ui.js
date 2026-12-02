@@ -148,7 +148,7 @@
     if (results) {
       results.innerHTML = words.length
         ? window.VocabularyUI && window.VocabularyUI.renderWordList
-          ? window.VocabularyUI.renderWordList(visible, start, { showMetadata: true })
+          ? window.VocabularyUI.renderWordList(visible, start)
           : ""
         : '<div class="empty-state"><strong>No matching words</strong><p>Clear a filter or try another search.</p></div>';
     }

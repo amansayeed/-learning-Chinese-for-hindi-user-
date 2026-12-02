@@ -421,6 +421,7 @@
     this.band = CHARACTER_BANDS.some(function (band) { return band.id === saved.band; }) ? saved.band : "all";
     this.query = "";
     this.pickerPage = 1;
+    this.pickerSpan = 1;
     this.wheelPage = 0;
     this.active = 0;
     this.item = resolveItem(saved.id) || byTraditional[DEFAULT_CHARACTER] || payload.characters[0];
@@ -434,7 +435,8 @@
     return CHARACTER_BANDS.filter(function (band) { return band.id === selected; })[0] || CHARACTER_BANDS[0];
   };
 
-  /* Picker order is usage: MOE frequency rank 1 (的) first, least used last. */
+  /* Picker order is the number on each chip: the characters that make the most
+     words first. Equal counts fall back to usage, MOE frequency rank 1 (的) first. */
   Controller.prototype.pool = function () {
     var band = this.bandInfo();
     var query = fold(trim(this.query));
@@ -444,14 +446,18 @@
       if (queryChars.indexOf(item.traditional) >= 0 || queryChars.indexOf(item.simplified) >= 0) return true;
       return fold([item.traditional, item.simplified, item.pinyin, item.english, item.hindi].join(" ")).indexOf(query) >= 0;
     }).sort(function (a, b) {
-      return a.rank - b.rank;
+      return combosFor(b).length - combosFor(a).length || a.rank - b.rank;
     });
   };
 
+  /* "Show more" can widen the picker to several pages; a character that is
+     already in view keeps that window instead of collapsing it to one page. */
   Controller.prototype.syncPickerPage = function () {
-    var pool = this.pool();
-    var at = pool.indexOf(this.item);
-    this.pickerPage = at < 0 ? 1 : Math.floor(at / PICKER_SIZE) + 1;
+    var at = this.pool().indexOf(this.item);
+    var page = at < 0 ? 1 : Math.floor(at / PICKER_SIZE) + 1;
+    if (at >= 0 && page >= this.pickerPage && page < this.pickerPage + this.pickerSpan) return;
+    this.pickerPage = page;
+    this.pickerSpan = 1;
   };
 
   Controller.prototype.persist = function () {
@@ -463,9 +469,14 @@
     this.item = item;
     this.wheelPage = 0;
     this.active = 0;
-    if (!options || options.syncPicker !== false) this.syncPickerPage();
+    var follow = !options || options.syncPicker !== false;
+    if (follow) this.syncPickerPage();
     this.persist();
     this.render();
+    if (follow) {
+      var grid = one(this.root, "picker");
+      this.revealChip(grid && grid.querySelector(".combo-chip.is-active"));
+    }
   };
 
   Controller.prototype.step = function (direction) {
@@ -492,8 +503,14 @@
     var pool = this.pool();
     var pages = Math.max(1, Math.ceil(pool.length / PICKER_SIZE));
     this.pickerPage = Math.min(Math.max(1, this.pickerPage), pages);
+    this.pickerSpan = Math.min(Math.max(1, this.pickerSpan), pages - this.pickerPage + 1);
+    var lastPage = this.pickerPage + this.pickerSpan - 1;
     var start = (this.pickerPage - 1) * PICKER_SIZE;
-    var visible = pool.slice(start, start + PICKER_SIZE);
+    var end = Math.min(pool.length, lastPage * PICKER_SIZE);
+    var visible = pool.slice(start, end);
+    var pageLabel = this.pickerSpan > 1
+      ? "pages " + this.pickerPage + "–" + lastPage + " of " + pages
+      : "page " + this.pickerPage + " of " + pages;
 
     var levels = one(this.root, "levels");
     if (levels) {
@@ -516,7 +533,8 @@
             return (
               '<button type="button" class="combo-chip' + (on ? " is-active" : "") + '" data-combo-pick="' +
               escapeHtml(item.id) + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' +
-              escapeHtml(item.traditional + ", " + total + " combinations") + '"><span class="combo-chip__han">' +
+              escapeHtml(item.traditional + ", " + total + " combinations") + '" title="' + total +
+              (total === 1 ? " word" : " words") + '"><span class="combo-chip__han">' +
               escapeHtml(scriptCharacter(item, self.script)) + '</span><span class="combo-chip__pinyin">' +
               escapeHtml(charPinyin(item)) + '</span><span class="combo-chip__count">' + total + "</span></button>"
             );
@@ -527,17 +545,21 @@
     var count = one(this.root, "picker-count");
     if (count) {
       count.textContent = formatNumber(pool.length) + " character" + (pool.length === 1 ? "" : "s") +
-        " · most used first · page " + this.pickerPage + " of " + pages;
+        " · most words first · " + pageLabel;
     }
     var pager = one(this.root, "picker-pagination");
     if (pager) {
+      var more = Math.min(PICKER_SIZE, pool.length - end);
       pager.classList.toggle("hidden", pool.length <= PICKER_SIZE);
       pager.innerHTML =
+        (more > 0
+          ? '<button type="button" class="btn-page combo-picker__more" data-combo-picker-page="more">Show ' + more +
+            ' more characters <span aria-hidden="true">▾</span></button>'
+          : "") +
         '<button type="button" class="btn-page" data-combo-picker-page="first"' + (this.pickerPage === 1 ? " disabled" : "") + ">First</button>" +
-        '<button type="button" class="btn-page" data-combo-picker-page="prev"' + (this.pickerPage === 1 ? " disabled" : "") + ">Prev</button>" +
-        '<span class="words-page-info">Page ' + this.pickerPage + " of " + pages + "</span>" +
-        '<button type="button" class="btn-page" data-combo-picker-page="next"' + (this.pickerPage === pages ? " disabled" : "") + ">Next</button>" +
-        '<button type="button" class="btn-page" data-combo-picker-page="last"' + (this.pickerPage === pages ? " disabled" : "") + ">Last</button>";
+        '<button type="button" class="btn-page" data-combo-picker-page="prev"' + (this.pickerPage === 1 ? " disabled" : "") + ">‹ Prev</button>" +
+        '<button type="button" class="btn-page" data-combo-picker-page="next"' + (lastPage === pages ? " disabled" : "") + ">Next ›</button>" +
+        '<button type="button" class="btn-page" data-combo-picker-page="last"' + (lastPage === pages ? " disabled" : "") + ">Last</button>";
     }
     var scripts = this.root.querySelectorAll("[data-combo-script]");
     Array.prototype.forEach.call(scripts, function (button) {
@@ -545,6 +567,24 @@
       button.classList.toggle("is-active", on);
       button.setAttribute("aria-pressed", on ? "true" : "false");
     });
+  };
+
+  Controller.prototype.showPickerFrom = function (page) {
+    this.pickerPage = page;
+    this.pickerSpan = 1;
+    this.renderPicker();
+    var grid = one(this.root, "picker");
+    if (grid) grid.scrollTop = 0;
+  };
+
+  /* Scrolls only the picker's own list box, so the page and the wheel stay put. */
+  Controller.prototype.revealChip = function (chip, toTop) {
+    var grid = one(this.root, "picker");
+    if (!grid || !chip || !chip.getBoundingClientRect) return;
+    var box = grid.getBoundingClientRect();
+    var rect = chip.getBoundingClientRect();
+    if (toTop || rect.top < box.top) grid.scrollTop += rect.top - box.top - 6;
+    else if (rect.bottom > box.bottom) grid.scrollTop += rect.bottom - box.bottom + 6;
   };
 
   Controller.prototype.heroMarkup = function (combos) {
@@ -560,9 +600,11 @@
       '<p class="combo-hero__count"><strong>' + combos.length + "</strong> word" + (combos.length === 1 ? "" : "s") +
       " use this character · " + pairs + " two-character combination" + (pairs === 1 ? "" : "s") + "</p></div></div>" +
       '<div class="combo-hero__controls">' +
-      '<button type="button" class="combo-hero__nav" data-combo-nav="prev" aria-label="Previous character">‹</button>' +
-      '<button type="button" class="btn-page combo-hero__random" data-combo-nav="random">🎲 Random</button>' +
-      '<button type="button" class="combo-hero__nav" data-combo-nav="next" aria-label="Next character">›</button></div>'
+      '<button type="button" class="btn-page combo-hero__nav" data-combo-nav="prev" title="Previous character in the list">' +
+      '<span aria-hidden="true">‹</span> Prev</button>' +
+      '<button type="button" class="btn-page combo-hero__nav" data-combo-nav="random">🎲 Random</button>' +
+      '<button type="button" class="btn-page combo-hero__nav" data-combo-nav="next" title="Next character in the list">' +
+      'Next <span aria-hidden="true">›</span></button></div>'
     );
   };
 
@@ -645,9 +687,14 @@
       var to = Math.min(combos.length, (this.wheelPage + 1) * WHEEL_SIZE);
       pager.classList.toggle("hidden", pages <= 1);
       pager.innerHTML =
-        '<button type="button" class="btn-page" data-combo-wheel="prev"' + (this.wheelPage === 0 ? " disabled" : "") + ">‹ Previous wheel</button>" +
-        '<span class="words-page-info">Wheel ' + (this.wheelPage + 1) + " of " + pages + " · words " + from + "–" + to + " of " + combos.length + "</span>" +
-        '<button type="button" class="btn-page" data-combo-wheel="next"' + (this.wheelPage === pages - 1 ? " disabled" : "") + ">Next wheel ›</button>";
+        (this.wheelPage < pages - 1
+          ? '<button type="button" class="primary-button combo-more-words" data-combo-wheel="next">More words ' +
+            '<span aria-hidden="true">›</span><small>' + (to + 1) + "–" + Math.min(combos.length, to + WHEEL_SIZE) +
+            " of " + combos.length + "</small></button>"
+          : '<button type="button" class="secondary-button combo-more-words" data-combo-wheel="first">↺ Back to words 1–' +
+            WHEEL_SIZE + "</button>") +
+        '<button type="button" class="btn-page" data-combo-wheel="prev"' + (this.wheelPage === 0 ? " disabled" : "") + ">‹ Previous words</button>" +
+        '<span class="words-page-info">Wheel ' + (this.wheelPage + 1) + " of " + pages + " · words " + from + "–" + to + " of " + combos.length + "</span>";
     }
   };
 
@@ -674,9 +721,8 @@
       var band = target.closest("[data-combo-band]");
       if (band) {
         self.band = band.getAttribute("data-combo-band");
-        self.pickerPage = 1;
         self.persist();
-        self.renderPicker();
+        self.showPickerFrom(1);
         return;
       }
       var script = target.closest("[data-combo-script]");
@@ -696,11 +742,18 @@
       if (picker && !picker.disabled) {
         var pages = Math.max(1, Math.ceil(self.pool().length / PICKER_SIZE));
         var action = picker.getAttribute("data-combo-picker-page");
-        if (action === "first") self.pickerPage = 1;
-        if (action === "prev") self.pickerPage = Math.max(1, self.pickerPage - 1);
-        if (action === "next") self.pickerPage = Math.min(pages, self.pickerPage + 1);
-        if (action === "last") self.pickerPage = pages;
-        self.renderPicker();
+        if (action === "more") {
+          var grid = one(self.root, "picker");
+          var shown = self.pickerSpan * PICKER_SIZE;
+          self.pickerSpan += 1;
+          self.renderPicker();
+          self.revealChip(grid && grid.children ? grid.children[shown] : null, true);
+          return;
+        }
+        if (action === "first") self.showPickerFrom(1);
+        if (action === "prev") self.showPickerFrom(Math.max(1, self.pickerPage - 1));
+        if (action === "next") self.showPickerFrom(Math.min(pages, self.pickerPage + self.pickerSpan));
+        if (action === "last") self.showPickerFrom(pages);
         return;
       }
       var nav = target.closest("[data-combo-nav]");
@@ -717,7 +770,8 @@
       var wheel = target.closest("[data-combo-wheel]");
       if (wheel && !wheel.disabled) {
         var total = Math.max(1, Math.ceil(combosFor(self.item).length / WHEEL_SIZE));
-        self.wheelPage = Math.min(total - 1, Math.max(0, self.wheelPage + (wheel.getAttribute("data-combo-wheel") === "next" ? 1 : -1)));
+        var move = wheel.getAttribute("data-combo-wheel");
+        self.wheelPage = move === "first" ? 0 : Math.min(total - 1, Math.max(0, self.wheelPage + (move === "next" ? 1 : -1)));
         self.active = self.wheelPage * WHEEL_SIZE;
         self.renderStage();
         return;
@@ -748,8 +802,7 @@
     if (search) {
       search.addEventListener("input", function () {
         self.query = search.value;
-        self.pickerPage = 1;
-        self.renderPicker();
+        self.showPickerFrom(1);
       });
     }
   };
