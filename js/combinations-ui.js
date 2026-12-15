@@ -10,9 +10,9 @@
   var DEFAULT_CHARACTER = "老";
   var HAN_ONLY = /^[\u3400-\u9fff\u3007\uf900-\ufaff]+$/;
   var CENTER = 500;
-  var R_CORE = 120;
-  var R_INNER = 310;
-  var R_OUTER = 490;
+  var R_CORE = 126;
+  var R_INNER = 292;
+  var R_OUTER = 492;
   var CHARACTER_BANDS = [
     { id: "all", label: "All characters", from: 0, to: 3000 },
     { id: "1", label: "Basic Reading", from: 0, to: 1000 },
@@ -21,6 +21,7 @@
   ];
 
   var controllers = [];
+  var showPictures = true;
   var byTraditional = {};
   var bySimplified = {};
   var byId = {};
@@ -301,47 +302,117 @@
     }).join("");
   }
 
+  function pictures() {
+    return window.ComboPictures || null;
+  }
+
+  function pictureOf(english, hanzi, preferCharacter) {
+    var lib = pictures();
+    if (!lib) return "";
+    var name = lib.match(english, hanzi, !!preferCharacter);
+    if (name && name !== "card" && name !== "idea") return name;
+    var chars = splitChars(hanzi);
+    var i, entry, next;
+    for (i = 0; i < chars.length; i++) {
+      entry = lookup(chars[i]);
+      if (!entry) continue;
+      next = lib.match(entry.english || "", entry.traditional, false);
+      if (next && next !== "card" && next !== "idea") return next;
+    }
+    return name || "card";
+  }
+
+  function pictureAt(name, x, y, size) {
+    if (!showPictures) return "";
+    var lib = pictures();
+    return lib && name ? lib.group(name, x, y, size) : "";
+  }
+
+  function pictureHtml(name, size, className) {
+    if (!showPictures) return "";
+    var lib = pictures();
+    return lib && name ? lib.html(name, size, className) : "";
+  }
+
+  function formulaSvg(combo, script) {
+    return scriptChars(combo, script).map(function (character, index) {
+      var piece = combo.centers.indexOf(index) >= 0
+        ? '<tspan class="combo-hl">' + escapeHtml(character) + "</tspan>"
+        : escapeHtml(character);
+      return index ? '<tspan class="combo-wheel__plus"> + </tspan>' + piece : piece;
+    }).join("");
+  }
+
   function coreMarkup(item, script) {
-    var meaning = wrapLines(shortMeaning(item.english, 18), 16, 2);
+    var roomy = !showPictures;
+    var meaning = wrapLines(shortMeaning(item.english, roomy ? 22 : 18), roomy ? 18 : 16, 1);
+    var name = pictureOf(item.english, scriptCharacter(item, script), true);
+    var nudge = roomy ? 0 : 14;
+    var hanSize = roomy ? 104 : 84;
+    var pinSize = roomy ? 32 : 26;
+    var meanSize = roomy ? 22 : 18;
     return (
       '<g class="combo-core" data-combo-center="' + escapeHtml(item.id) + '" role="button" tabindex="0" aria-label="Listen to ' +
       escapeHtml(item.traditional) + '">' +
       '<circle class="combo-wheel__core" cx="' + CENTER + '" cy="' + CENTER + '" r="' + R_CORE + '"/>' +
-      svgText("combo-wheel__core-han", CENTER, CENTER - 4, 104, escapeHtml(scriptCharacter(item, script))) +
-      svgText("combo-wheel__core-pinyin", CENTER, CENTER + 32, 32, escapeHtml(charPinyin(item))) +
-      meaningLines("combo-wheel__core-meaning", CENTER, CENTER + 58, 21, meaning, 24) +
+      pictureAt(name, CENTER + 58, CENTER - 52, 50) +
+      svgText("combo-wheel__core-han", CENTER - nudge, CENTER + (roomy ? 8 : 12), hanSize, escapeHtml(scriptCharacter(item, script))) +
+      svgText("combo-wheel__core-pinyin", CENTER - (roomy ? 0 : 10), CENTER + (roomy ? 58 : 48), pinSize, escapeHtml(charPinyin(item))) +
+      meaningLines("combo-wheel__core-meaning", CENTER - (roomy ? 0 : 10), CENTER + (roomy ? 92 : 74), meanSize, meaning, roomy ? 24 : 20) +
       "</g>"
     );
   }
 
   function sectorMarkup(combo, from, to, script, active) {
+    var roomy = !showPictures;
     var middle = (from + to) / 2;
-    var wordAt = polar((R_INNER + R_OUTER) / 2, middle);
-    var partnerAt = polar((R_CORE + R_INNER) / 2, middle);
-    var wordSize = Math.max(24, Math.min(64, Math.floor(166 / combo.tradChars.length)));
-    var pinyinSize = combo.pinyin.length <= 9 ? 32 : combo.pinyin.length <= 13 ? 26 : 21;
-    var meaning = wrapLines(shortMeaning(combo.english, 22), 15, 2);
-    var blockHeight = wordSize + 36 + meaning.length * 25;
+    var wordAt = polar(roomy ? 400 : 340, middle);
+    var wordPicAt = polar(462, middle + 10);
+    var partnerAt = polar(roomy ? 240 : 228, middle);
+    var partnerPicAt = polar(166, middle - 8);
+    var wordSize = roomy
+      ? Math.max(32, Math.min(60, Math.floor(168 / Math.max(combo.tradChars.length, 1))))
+      : Math.max(24, Math.min(44, Math.floor(128 / Math.max(combo.tradChars.length, 1))));
+    var pinyinSize = combo.pinyin.length <= 8 ? (roomy ? 26 : 22) : combo.pinyin.length <= 12 ? (roomy ? 22 : 18) : (roomy ? 18 : 15);
+    var meaningSize = roomy ? 20 : 16;
+    var meaningGap = roomy ? 24 : 18;
+    var formulaSize = roomy ? 18 : 15;
+    var meaning = wrapLines(shortMeaning(combo.english, roomy ? 18 : 14), roomy ? 16 : 12, 1);
+    var wordGap = roomy ? 32 : 22;
+    var blockHeight = wordSize + wordGap + pinyinSize + meaning.length * meaningGap + formulaSize;
     var top = wordAt[1] - blockHeight / 2;
 
     var partner = scriptPartner(combo, script);
-    var partnerCount = splitChars(partner).length;
-    var partnerSize = Math.max(26, Math.min(56, Math.floor(104 / partnerCount)));
-    var partnerLines = combo.partnerMeaning ? wrapLines(combo.partnerMeaning, 9, 2) : [];
-    var partnerHeight = partnerSize + 28 + partnerLines.length * 21;
+    var partnerCount = Math.max(1, splitChars(partner).length);
+    var partnerSize = roomy
+      ? Math.max(28, Math.min(50, Math.floor(100 / partnerCount)))
+      : Math.max(24, Math.min(38, Math.floor(76 / partnerCount)));
+    var partnerLines = combo.partnerMeaning ? wrapLines(combo.partnerMeaning, roomy ? 12 : 10, 1) : [];
+    var partnerPinyinSize = partner.length > 2 ? (roomy ? 18 : 15) : (roomy ? 22 : 18);
+    var partnerMeaningSize = roomy ? 17 : 15;
+    var partnerMeaningGap = roomy ? 20 : 16;
+    var partnerGap = roomy ? 24 : 18;
+    var partnerHeight = partnerSize + partnerGap + partnerPinyinSize + partnerLines.length * partnerMeaningGap;
     var partnerTop = partnerAt[1] - partnerHeight / 2;
+    var partnerHan = combo.partnerTrad.join("");
+    var wordName = pictureOf(combo.english, partnerHan, false);
+    var partnerName = pictureOf(combo.partnerMeaning, partnerHan, true);
+    var meaningTop = top + wordSize + wordGap + 8;
 
     var label = scriptWord(combo, script) + ", " + combo.pinyin + ", " + shortMeaning(combo.english, 40);
     return (
       '<g class="combo-sector' + (active ? " is-active" : "") + '" data-combo-word="' + combo.index +
       '" role="button" tabindex="0" aria-label="' + escapeHtml(label) + '">' +
       '<path class="combo-sector__hit" d="' + sectorPath(R_CORE, R_OUTER, from, to) + '"/>' +
-      svgText("combo-wheel__partner", partnerAt[0], partnerTop + partnerSize * 0.86, partnerSize, escapeHtml(partner)) +
-      svgText("combo-wheel__partner-pinyin", partnerAt[0], partnerTop + partnerSize + 22, partner.length > 1 ? 21 : 24, escapeHtml(combo.partnerPinyin)) +
-      meaningLines("combo-wheel__partner-meaning", partnerAt[0], partnerTop + partnerSize + 44, 19, partnerLines, 21) +
-      svgText("combo-wheel__word", wordAt[0], top + wordSize * 0.86, wordSize, highlightWord(combo, script, "tspan")) +
-      svgText("combo-wheel__pinyin", wordAt[0], top + wordSize + 28, pinyinSize, escapeHtml(combo.pinyin)) +
-      meaningLines("combo-wheel__meaning", wordAt[0], top + wordSize + 54, 23, meaning, 25) +
+      pictureAt(partnerName, partnerPicAt[0], partnerPicAt[1], 46) +
+      pictureAt(wordName, wordPicAt[0], wordPicAt[1], 54) +
+      svgText("combo-wheel__partner", partnerAt[0], partnerTop + partnerSize * 0.82, partnerSize, escapeHtml(partner)) +
+      svgText("combo-wheel__partner-pinyin", partnerAt[0], partnerTop + partnerSize + partnerGap, partnerPinyinSize, escapeHtml(combo.partnerPinyin)) +
+      meaningLines("combo-wheel__partner-meaning", partnerAt[0], partnerTop + partnerSize + partnerGap + partnerPinyinSize + 4, partnerMeaningSize, partnerLines, partnerMeaningGap) +
+      svgText("combo-wheel__word", wordAt[0], top + wordSize * 0.82, wordSize, highlightWord(combo, script, "tspan")) +
+      svgText("combo-wheel__pinyin", wordAt[0], top + wordSize + wordGap, pinyinSize, escapeHtml(combo.pinyin)) +
+      meaningLines("combo-wheel__meaning", wordAt[0], meaningTop + pinyinSize, meaningSize, meaning, meaningGap) +
+      svgText("combo-wheel__formula", wordAt[0], meaningTop + pinyinSize + meaning.length * meaningGap, formulaSize, formulaSvg(combo, script)) +
       "</g>"
     );
   }
@@ -418,6 +489,8 @@
     var saved = readState();
     this.root = root;
     this.script = saved.script === "simplified" ? "simplified" : "traditional";
+    this.showPictures = true;
+    showPictures = true;
     this.band = CHARACTER_BANDS.some(function (band) { return band.id === saved.band; }) ? saved.band : "all";
     this.query = "";
     this.pickerPage = 1;
@@ -593,6 +666,7 @@
     return (
       '<div class="combo-hero__main"><button type="button" class="combo-hero__han" data-combo-center="' + escapeHtml(item.id) +
       '" aria-label="Listen to ' + escapeHtml(item.traditional) + '">' + escapeHtml(scriptCharacter(item, this.script)) + "</button>" +
+      pictureHtml(pictureOf(item.english, item.traditional, true), 68, "combo-hero__pic") +
       '<div class="combo-hero__text"><p class="eyebrow">Most used #' + formatNumber(item.rank) + " of " +
       formatNumber(payload.characters.length) + " · " + escapeHtml(item.learningBand || "") + "</p>" +
       '<h2 id="combo-hero-title">' + escapeHtml(charPinyin(item)) + " · " + escapeHtml(shortMeaning(item.english, 30)) + "</h2>" +
@@ -615,7 +689,9 @@
     var meta = [];
     if (other && other !== scriptWord(combo, script)) meta.push(otherLabel + " " + other);
     if (combo.hsk) meta.push("HSK " + combo.hsk);
+    var picture = pictureHtml(pictureOf(combo.english, combo.partnerTrad.join(""), false), 72, "combo-detail__pic");
     return (
+      picture +
       '<button type="button" class="combo-detail__han" data-combo-speak="' + escapeHtml(combo.traditional) +
       '" aria-label="Listen to ' + escapeHtml(combo.traditional) + '">' + highlightWord(combo, script, "span") + "</button>" +
       '<div class="combo-detail__body"><p class="combo-detail__pinyin">' + escapeHtml(combo.pinyin) + "</p>" +
@@ -630,24 +706,81 @@
 
   Controller.prototype.listMarkup = function (combos) {
     var self = this;
-    var script = this.script;
-    var pairs = combos.filter(function (combo) { return combo.tradChars.length === 2; }).length;
+    if (!this.listCols) this.listCols = { word: true, pinyin: true, meaning: true, image: true, traditional: true, simplified: false };
+    if (!this.listSort) this.listSort = "default";
+    var cols = this.listCols;
+    var sortMode = this.listSort;
+    var ordered = combos.slice();
+    if (sortMode === "pinyin") {
+      ordered.sort(function (a, b) { return String(a.pinyin || "").localeCompare(String(b.pinyin || "")); });
+    } else if (sortMode === "english") {
+      ordered.sort(function (a, b) { return String(a.english || "").localeCompare(String(b.english || "")); });
+    }
+    var pairs = ordered.filter(function (combo) { return combo.tradChars.length === 2; }).length;
+    var groupRow = function (text) {
+      return '<tr class="combo-vocab-group"><td colspan="4">' + escapeHtml(text) + "</td></tr>";
+    };
     var rows = [];
-    combos.forEach(function (combo) {
-      if (combo.index === 0 && pairs) rows.push('<li class="combo-list__group">Two-character combinations · ' + pairs + "</li>");
-      if (combo.index === pairs && combo.index < combos.length) {
-        rows.push('<li class="combo-list__group">Longer words and expressions · ' + (combos.length - pairs) + "</li>");
+    ordered.forEach(function (combo, idx) {
+      if (sortMode === "default") {
+        if (idx === 0 && pairs) rows.push(groupRow("Two-character combinations · " + pairs));
+        if (idx === pairs && idx < ordered.length) {
+          rows.push(groupRow("Longer words and expressions · " + (ordered.length - pairs)));
+        }
       }
       rows.push(
-        '<li><button type="button" class="combo-row' + (combo.index === self.active ? " is-active" : "") +
-        '" data-combo-word="' + combo.index + '"><span class="combo-row__num">' + (combo.index + 1) +
-        '</span><span class="combo-row__han">' + highlightWord(combo, script, "span") +
-        '</span><span class="combo-row__pinyin">' + escapeHtml(combo.pinyin) +
-        '</span><span class="combo-row__meaning"><strong>' + escapeHtml(combo.english) + "</strong>" +
-        (combo.hindi ? '<small lang="hi">' + escapeHtml(combo.hindi) + "</small>" : "") + "</span></button></li>"
+        '<tr class="vocab-list__row combo-vocab-row' + (combo.index === self.active ? " is-active" : "") +
+        '" data-combo-word="' + combo.index + '">' +
+        '<td class="vocab-list__serial" data-label="No."><span class="vocab-list__serial-num">' + (idx + 1) + "</span></td>" +
+        '<td data-label="Word" data-vocab-col="word"><div class="vocab-list__word-cell">' +
+        pictureHtml(pictureOf(combo.english, combo.partnerTrad.join(""), false), 40, "combo-row__pic") +
+        '<div class="script-pair script-pair--list">' +
+        '<span class="combo-script-block" data-combo-script-col="traditional"><span class="vocab-list__word">' +
+        highlightWord(combo, "traditional", "span") + "</span></span>" +
+        '<span class="combo-script-block" data-combo-script-col="simplified"><span class="vocab-list__word">' +
+        highlightWord(combo, "simplified", "span") + "</span></span>" +
+        "</div></div></td>" +
+        '<td class="vocab-list__pinyin" data-label="Pinyin" data-vocab-col="pinyin"><span class="vocab-list__cell">' +
+        escapeHtml(combo.pinyin) + "</span></td>" +
+        '<td data-label="Meaning" data-vocab-col="meaning"><span class="vocab-list__cell"><strong>' +
+        escapeHtml(combo.english) + "</strong>" +
+        (combo.hindi ? '<small lang="hi">' + escapeHtml(combo.hindi) + "</small>" : "") +
+        "</span></td></tr>"
       );
     });
-    return '<ol class="combo-list">' + rows.join("") + "</ol>";
+    var colBtn = function (key, label) {
+      var hidden = !cols[key];
+      return '<button type="button" data-combo-col-toggle="' + key + '" aria-pressed="' + (hidden ? "true" : "false") + '">' +
+        (hidden ? "Show " : "Hide ") + label + "</button>";
+    };
+    var controls =
+      '<div class="vocab-list-column-controls combo-column-controls" aria-label="Choose visible combination columns">' +
+      '<span class="vocab-list-column-controls__label">Columns</span>' +
+      colBtn("word", "Word") +
+      colBtn("pinyin", "Pinyin") +
+      colBtn("meaning", "Meaning") +
+      colBtn("traditional", "Traditional") +
+      colBtn("simplified", "Simplified") +
+      colBtn("image", "Image") +
+      '<label class="combo-list-sort"><span>Sort</span><select data-combo-list-sort aria-label="Sort combinations">' +
+      '<option value="default"' + (sortMode === "default" ? " selected" : "") + ">Default</option>" +
+      '<option value="pinyin"' + (sortMode === "pinyin" ? " selected" : "") + ">Pinyin A–Z</option>" +
+      '<option value="english"' + (sortMode === "english" ? " selected" : "") + ">Meaning A–Z</option>" +
+      "</select></label></div>";
+    var tableClasses = ["vocab-list", "combo-vocab-list"];
+    if (!cols.word) tableClasses.push("is-col-word-hidden");
+    if (!cols.pinyin) tableClasses.push("is-col-pinyin-hidden");
+    if (!cols.meaning) tableClasses.push("is-col-meaning-hidden");
+    if (!cols.traditional) tableClasses.push("is-col-traditional-hidden");
+    if (!cols.simplified) tableClasses.push("is-col-simplified-hidden");
+    if (!cols.image) tableClasses.push("is-col-image-hidden");
+    return controls +
+      '<div class="vocab-list-wrap"><table class="' + tableClasses.join(" ") + '"><thead><tr>' +
+      '<th scope="col">#</th>' +
+      '<th scope="col" data-vocab-col="word">Word</th>' +
+      '<th scope="col" data-vocab-col="pinyin">Pinyin</th>' +
+      '<th scope="col" data-vocab-col="meaning">Meaning</th>' +
+      "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>";
   };
 
   Controller.prototype.renderStage = function () {
@@ -699,6 +832,8 @@
   };
 
   Controller.prototype.render = function () {
+    showPictures = this.showPictures;
+    this.root.classList.toggle("is-pictures-hidden", !this.showPictures);
     var subtitle = one(this.root, "subtitle");
     if (subtitle) {
       subtitle.textContent = "Pick one of " + formatNumber(payload.characters.length) +
@@ -788,6 +923,29 @@
       }
       var voice = target.closest("[data-combo-speak]");
       if (voice) speak(voice.getAttribute("data-combo-speak"));
+      var colToggle = event.target.closest && event.target.closest("[data-combo-col-toggle]");
+      if (colToggle) {
+        var colKey = colToggle.getAttribute("data-combo-col-toggle");
+        if (!self.listCols) self.listCols = { word: true, pinyin: true, meaning: true, image: true, traditional: true, simplified: false };
+        if (colKey in self.listCols) {
+          var nextVisible = !self.listCols[colKey];
+          var otherScript = colKey === "traditional" ? "simplified" : colKey === "simplified" ? "traditional" : null;
+          // Keep at least one writing system on screen.
+          if (!(otherScript && !nextVisible && !self.listCols[otherScript])) {
+            self.listCols[colKey] = nextVisible;
+          }
+          if (colKey === "image") self.root.classList.toggle("is-combo-images-hidden", !self.listCols.image);
+          self.renderStage();
+        }
+      }
+    });
+
+    this.root.addEventListener("change", function (event) {
+      var sortSelect = event.target.closest && event.target.closest("[data-combo-list-sort]");
+      if (sortSelect) {
+        self.listSort = sortSelect.value || "default";
+        self.renderStage();
+      }
     });
 
     this.root.addEventListener("keydown", function (event) {

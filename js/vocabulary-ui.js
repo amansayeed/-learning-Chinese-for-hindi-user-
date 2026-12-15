@@ -149,12 +149,12 @@
 
   function applyTableColumns() {
     Object.keys(tableColumns).forEach(function (key) {
-      document.querySelectorAll(".vocab-list").forEach(function (table) {
+      document.querySelectorAll(".vocab-list:not(.combo-vocab-list)").forEach(function (table) {
         table.classList.toggle("is-col-" + key + "-hidden", !tableColumns[key]);
       });
     });
     var markup = columnControls();
-    document.querySelectorAll(".vocab-list-column-controls").forEach(function (wrap) {
+    document.querySelectorAll(".vocab-list-column-controls:not(.combo-column-controls)").forEach(function (wrap) {
       wrap.innerHTML = markup;
     });
     document.querySelectorAll("[data-vocab-row]").forEach(function (row) {

@@ -7,12 +7,10 @@
   var PAGE_SIZE = 50;
   var COLUMN_KEY = "chinese-character-table-columns-v1";
   var SCRIPT_KEY = "chinese-vocab-display-v1";
-  var IMAGE_KEY = "chinese-character-image-v1";
   var COLUMN_LABELS = { word: "Word", pinyin: "Pinyin", meaning: "Meaning" };
   var SCRIPT_LABELS = { traditional: "Traditional", simplified: "Simplified" };
   var characterColumns = readCharacterColumns();
   var scriptVisibility = readScriptVisibility();
-  var imageVisible = readImageVisible();
   var revealedCharacterRows = {};
   var controllers = [];
   var byId = {};
@@ -528,10 +526,8 @@
     return "";
   }
 
-  function meaningPictureHtml(text) {
-    var picture = meaningPicture(text);
-    if (!picture) return "";
-    return '<span class="meaning-picture" aria-hidden="true">' + picture + "</span>";
+  function meaningPictureHtml() {
+    return "";
   }
 
   function readCharacterColumns() {
@@ -573,19 +569,6 @@
     document.body.classList.toggle("is-script-simplified-hidden", !scriptVisibility.simplified);
   }
 
-  function readImageVisible() {
-    try { return localStorage.getItem(IMAGE_KEY) !== "false"; } catch (e) { return true; }
-  }
-
-  function applyImageVisibility() {
-    document.body.classList.toggle("is-meaning-picture-hidden", !imageVisible);
-  }
-
-  function saveImageVisible() {
-    try { localStorage.setItem(IMAGE_KEY, imageVisible ? "true" : "false"); } catch (e) {}
-    applyImageVisibility();
-  }
-
   function characterColumnClasses() {
     return Object.keys(COLUMN_LABELS).map(function (key) {
       return characterColumns[key] ? "" : " is-col-" + key + "-hidden";
@@ -610,21 +593,7 @@
           "</button>"
         );
       }).join("") +
-      scriptControlButtons() +
-      imageControlButton();
-  }
-
-  function imageControlButton() {
-    var hidden = !imageVisible;
-    return (
-      '<button type="button" data-character-image-toggle aria-pressed="' +
-      (hidden ? "true" : "false") +
-      '" aria-label="' +
-      (hidden ? "Show" : "Hide") +
-      ' meaning images">' +
-      (hidden ? "Show " : "Hide ") +
-      "Image</button>"
-    );
+      scriptControlButtons();
   }
 
   function scriptControlButtons() {
@@ -686,6 +655,10 @@
 
   function compareMeaning(a, b) {
     return fold(a.english || "").localeCompare(fold(b.english || ""));
+  }
+
+  function relatedCount(item) {
+    return (item.examples && item.examples.length) || 0;
   }
 
   function comparePinyin(a, b) {
@@ -791,12 +764,28 @@
 
   Controller.prototype.sorted = function (list) {
     var mode = this.sort || "related-desc";
+    if (mode === "pinyin-related" || mode === "pinyin-related-asc") {
+      var relatedAscending = mode === "pinyin-related-asc";
+      return list.slice().sort(function (a, b) {
+        var byPinyin = comparePinyin(a, b);
+        if (byPinyin) return byPinyin;
+        var byRelated = relatedCount(a) - relatedCount(b);
+        return relatedAscending ? byRelated : -byRelated;
+      });
+    }
+    if (mode === "related-pinyin") {
+      return list.slice().sort(function (a, b) {
+        var byRelated = relatedCount(b) - relatedCount(a);
+        if (byRelated) return byRelated;
+        return comparePinyin(a, b);
+      });
+    }
     var descending = mode.indexOf("-desc") >= 0;
     var key = mode.split("-")[0];
     return list.slice().sort(function (a, b) {
       var result = 0;
       if (key === "related") {
-        result = ((a.examples && a.examples.length) || 0) - ((b.examples && b.examples.length) || 0);
+        result = relatedCount(a) - relatedCount(b);
       } else if (key === "word") {
         result = compareWord(a, b);
       } else if (key === "meaning") {
@@ -804,13 +793,17 @@
       } else {
         result = comparePinyin(a, b);
       }
+      if (descending) result = -result;
       if (!result) result = comparePinyin(a, b);
-      return descending ? -result : result;
+      return result;
     });
   };
 
   Controller.prototype.sortControl = function () {
     var options = [
+      ["pinyin-related", "Pinyin A–Z + Related ↓"],
+      ["pinyin-related-asc", "Pinyin A–Z + Related ↑"],
+      ["related-pinyin", "Related ↓ + Pinyin A–Z"],
       ["related-desc", "Related ↓"],
       ["related-asc", "Related ↑"],
       ["word-asc", "Word A–Z"],
@@ -1217,13 +1210,6 @@
         setCharacterColumn(columnKey, !characterColumns[columnKey]);
         return;
       }
-      var imageToggle = target.closest("[data-character-image-toggle]");
-      if (imageToggle) {
-        imageVisible = !imageVisible;
-        saveImageVisible();
-        controllers.forEach(function (controller) { controller.renderGrid(); });
-        return;
-      }
       var scriptToggle = target.closest("[data-character-script-toggle]");
       if (scriptToggle) {
         var scriptKey = scriptToggle.getAttribute("data-character-script-toggle");
@@ -1343,7 +1329,6 @@
   };
 
   applyScriptVisibility();
-  applyImageVisibility();
   if (window.speechSynthesis && typeof window.speechSynthesis.getVoices === "function") {
     window.speechSynthesis.getVoices();
   }

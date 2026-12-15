@@ -12,15 +12,15 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGES = ROOT / "pages"
 
 SOURCE_PAGES = [
-    "app.html", "tocfl.html", "tocfl-8000.html", "categories.html", "characters.html", "combinations.html", "character-diff.html", "pronunciation.html", "tones.html",
+    "app.html", "tocfl.html", "tocfl-8000.html", "categories.html", "characters.html", "similar-characters.html", "combinations.html", "measure-words.html", "character-diff.html", "pronunciation.html", "tones.html",
 ]
 ROOT_PAGES = [
     "START.html", "index.html", "chinese.html", "tocfl.html", "tocfl-8000.html", "categories.html", "characters.html",
-    "combinations.html", "character-diff.html", "pronunciation.html", "tones.html",
+    "similar-characters.html", "combinations.html", "measure-words.html", "character-diff.html", "pronunciation.html", "tones.html",
 ]
 MOBILE_PAGES = [
     "START.html", "index.html", "chinese.html",
-    "tocfl.html", "tocfl-8000.html", "categories.html", "characters.html", "combinations.html", "character-diff.html", "pronunciation.html", "tones.html",
+    "tocfl.html", "tocfl-8000.html", "categories.html", "characters.html", "similar-characters.html", "combinations.html", "measure-words.html", "character-diff.html", "pronunciation.html", "tones.html",
 ]
 # The retired table/study pages must stay gone so no link can reach them again.
 REMOVED_PAGES = [
@@ -181,9 +181,9 @@ def main() -> None:
     check(tocfl["meta"]["missingHindi"] == 0, "every TOCFL word has a Hindi meaning")
     check(all(re.search(r"[\u0900-\u097f]", word["hindi"]) for word in tocfl["words"]), "every TOCFL Hindi meaning uses Devanagari")
     requested_taxonomy = tocfl["meta"]["taxonomy"]
-    check(requested_taxonomy["count"] == 61, "TOCFL/CCCC taxonomy contains the split topic categories")
+    check(requested_taxonomy["count"] == 95, "TOCFL/CCCC taxonomy contains the split topic categories")
     labels = [item["label"] for item in requested_taxonomy["categories"]]
-    check(len(labels) == len(set(labels)) == 61, "TOCFL/CCCC category labels are unique")
+    check(len(labels) == len(set(labels)) == 95, "TOCFL/CCCC category labels are unique")
     check(
         cccc["meta"]["taxonomy"] == requested_taxonomy,
         "TOCFL and CCCC use the same ordered category taxonomy",
@@ -237,7 +237,7 @@ def main() -> None:
         # A page can mention a dataset and still ship without it, and the all-in-one
         # file is the only one a phone can open from a content:// share.
         for global_name in (
-            "__VOCAB_MASTER__", "__TOCFL_8000__", "__TOCFL_CCCC__", "__CHARACTERS__",
+            "__VOCAB_MASTER__", "__TOCFL_8000__", "__TOCFL_CCCC__", "__CHARACTERS__", "__SIMILAR_CHARACTERS__",
         ):
             check(
                 re.search(rf"window\.{global_name}\s*=\s*\{{", html) is not None,

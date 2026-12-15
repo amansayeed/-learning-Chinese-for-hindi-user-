@@ -66,7 +66,11 @@
     var search = one(this.root, "search");
     var source = one(this.root, "source");
     var level = one(this.root, "level");
+    var subcat = one(this.root, "subcategory");
+    var sort = one(this.root, "sort");
     var sourceValue = source ? source.value : "all";
+    var subcatValue = subcat ? subcat.value : "all";
+    var sortValue = sort ? sort.value : "priority";
     var words = store.filter({
       category: this.selected.label,
       query: search ? search.value : "",
@@ -79,33 +83,107 @@
           (word.sources || []).indexOf("CCCC") >= 0;
       });
     }
+    if (subcatValue && subcatValue !== "all") {
+      words = words.filter(function (word) {
+        return (word.subcategory || word.category) === subcatValue;
+      });
+    }
+    if (sortValue === "pinyin") {
+      var vocabStore = window.VocabStore;
+      return words.slice().sort(function (a, b) {
+        if (vocabStore && vocabStore.comparePinyin) return vocabStore.comparePinyin(a, b);
+        return text(a.pinyin).localeCompare(text(b.pinyin));
+      });
+    }
+    if (sortValue === "level") {
+      return words.slice().sort(function (a, b) {
+        var rank = (a.priorityRank || 99) - (b.priorityRank || 99);
+        if (rank) return rank;
+        var vocabStore = window.VocabStore;
+        if (vocabStore && vocabStore.comparePinyin) return vocabStore.comparePinyin(a, b);
+        return text(a.pinyin).localeCompare(text(b.pinyin));
+      });
+    }
     return store.priorityOrder(words);
+  };
+
+  Controller.prototype.renderSubcategoryOptions = function () {
+    var wrap = one(this.root, "subcategory-wrap");
+    var select = one(this.root, "subcategory");
+    if (!select || !this.selected) return;
+    var allInCat = store.filter({ category: this.selected.label });
+    var counts = {};
+    allInCat.forEach(function (word) {
+      var sub = word.subcategory || word.category;
+      if (sub) counts[sub] = (counts[sub] || 0) + 1;
+    });
+    var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+    var show = keys.length > 1;
+    if (wrap) wrap.classList.toggle("hidden", !show);
+    select.innerHTML =
+      '<option value="all">All subcategories (' + keys.length + ")</option>" +
+      keys.map(function (key) {
+        return (
+          '<option value="' +
+          escapeHtml(key) +
+          '">' +
+          escapeHtml(key) +
+          " (" +
+          counts[key] +
+          ")</option>"
+        );
+      }).join("");
+    select.value = "all";
   };
 
   Controller.prototype.renderLanding = function () {
     var grid = one(this.root, "grid");
     if (!grid) return;
+    var heading = this.root.querySelector("#categories-landing-title");
     var counts = store.categoryCounts();
-    grid.innerHTML = taxonomy.map(function (category) {
-      var count = counts[category.label] || 0;
-      return (
-        '<button type="button" class="category-card categories-card" data-category-slug="' +
-        escapeHtml(category.slug) +
-        '" aria-label="Open ' +
-        escapeHtml(category.label) +
-        ', ' +
-        count +
-        ' words"><span class="category-card__icon" aria-hidden="true">' +
-        escapeHtml(category.icon) +
-        '</span><span class="category-card__title">' +
-        escapeHtml(category.label) +
-        "</span><strong>" +
-        count +
-        " word" +
-        (count === 1 ? "" : "s") +
-        "</strong></button>"
-      );
-    }).join("");
+    var searchEl = one(this.root, "landing-search");
+    var sortEl = one(this.root, "landing-sort");
+    var query = text(searchEl ? searchEl.value : "").trim().toLowerCase();
+    var sortBy = sortEl ? sortEl.value : "order";
+    var items = taxonomy.filter(function (category) {
+      return !query || category.label.toLowerCase().indexOf(query) >= 0;
+    });
+    if (sortBy === "count") {
+      items = items.slice().sort(function (a, b) {
+        return (counts[b.label] || 0) - (counts[a.label] || 0) || a.order - b.order;
+      });
+    } else if (sortBy === "alpha") {
+      items = items.slice().sort(function (a, b) {
+        return a.label.localeCompare(b.label);
+      });
+    }
+    if (heading) {
+      heading.textContent = query
+        ? items.length + " of " + taxonomy.length + " unified categories"
+        : taxonomy.length + " unified categories";
+    }
+    grid.innerHTML = items.length
+      ? items.map(function (category) {
+          var count = counts[category.label] || 0;
+          return (
+            '<button type="button" class="category-card categories-card" data-category-slug="' +
+            escapeHtml(category.slug) +
+            '" aria-label="Open ' +
+            escapeHtml(category.label) +
+            ", " +
+            count +
+            ' words"><span class="category-card__icon" aria-hidden="true">' +
+            escapeHtml(category.icon) +
+            '</span><span class="category-card__title">' +
+            escapeHtml(category.label) +
+            "</span><strong>" +
+            count +
+            " word" +
+            (count === 1 ? "" : "s") +
+            "</strong></button>"
+          );
+        }).join("")
+      : '<div class="empty-state"><strong>No matching categories</strong><p>Try a different topic keyword.</p></div>';
   };
 
   Controller.prototype.renderLevelOptions = function () {
@@ -205,6 +283,7 @@
     if (detailTitle) detailTitle.textContent = this.selected.label;
     if (detailIcon) detailIcon.textContent = this.selected.icon;
     this.renderLevelOptions();
+    this.renderSubcategoryOptions();
     this.renderResults();
   };
 
@@ -216,10 +295,12 @@
     var search = one(this.root, "search");
     var source = one(this.root, "source");
     var level = one(this.root, "level");
+    var sort = one(this.root, "sort");
     if (!options || !options.preserveFilters) {
       if (search) search.value = "";
       if (source) source.value = "all";
       if (level) level.value = "all";
+      if (sort) sort.value = "priority";
     }
     this.render();
     if (!options || !options.fromRouter) setStandaloneHash(category.slug);
@@ -262,12 +343,19 @@
       if (action === "last") self.page = pages;
       self.renderResults();
     });
-    ["search", "source", "level"].forEach(function (role) {
+    ["search", "source", "level", "subcategory", "sort"].forEach(function (role) {
       var control = one(self.root, role);
       if (!control) return;
       control.addEventListener(role === "search" ? "input" : "change", function () {
         self.page = 1;
         self.renderResults();
+      });
+    });
+    ["landing-search", "landing-sort"].forEach(function (role) {
+      var control = one(self.root, role);
+      if (!control) return;
+      control.addEventListener(role === "landing-search" ? "input" : "change", function () {
+        self.renderLanding();
       });
     });
   };

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Word opposites</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="page-shell">
+  <aside id="sidebar" class="sidebar" aria-label="Site navigation">
+    <div class="sidebar-brand">
+      <span class="sidebar-brand-title">臺灣華語</span>
+      <span class="sidebar-brand-sub">Traditional Chinese · हिन्दी</span>
+    </div>
+    <nav class="sidebar-nav" aria-label="Pages">
+      <a href="./chinese.html#dashboard" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🏠</span>Dashboard</a>
+      <a href="./categories.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🗂️</span>Categories</a>
+      <a href="./chinese.html#hsk" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📚</span>HSK + Category Filters</a>
+      <a href="./chinese.html#learn" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎯</span>Learn</a>
+      <a href="./chinese.html#favorites" class="sidebar-link"><span class="nav-icon" aria-hidden="true">⭐</span>Favorites</a>
+      <a href="./chinese.html#progress" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📈</span>Progress</a>
+      <a href="./tocfl.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📘</span>TOCFL + CCCC</a>
+      <a href="./tocfl-8000.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📗</span>Official TOCFL vocabulary</a>
+      <a href="./characters.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">字</span>Chinese Characters</a>
+      <a href="./similar-characters.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">形</span>Similar Characters (形近字)</a>
+      <a href="./combinations.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎡</span>Character combinations</a>
+      <a href="./measure-words.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">量</span>Chinese Measure Words</a>
+      <a href="./character-diff.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">繁</span>Traditional and Simplified difference</a>
+      <details class="sidebar-dropdown" id="sidebar-hsk-menu">
+        <summary class="sidebar-dropdown__toggle"><span class="nav-icon" aria-hidden="true">🧩</span>HSK · levels 1–6</summary>
+        <div class="sidebar-dropdown__panel">
+          <a href="./chinese.html#hsk1" class="sidebar-link sidebar-link--sub">Level 1</a>
+          <a href="./chinese.html#hsk2" class="sidebar-link sidebar-link--sub">Level 2</a>
+          <a href="./chinese.html#hsk3" class="sidebar-link sidebar-link--sub">Level 3</a>
+          <a href="./chinese.html#hsk4" class="sidebar-link sidebar-link--sub">Level 4</a>
+          <a href="./chinese.html#hsk5" class="sidebar-link sidebar-link--sub">Level 5</a>
+          <a href="./chinese.html#hsk6" class="sidebar-link sidebar-link--sub">Level 6</a>
+          <a href="./chinese.html#hsk-other" class="sidebar-link sidebar-link--sub">Outside HSK</a>
+        </div>
+      </details>
+      <a href="./pronunciation.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🗣️</span>Pronunciation</a>
+      <a href="./opposites.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">⇄</span>Word opposites</a>
+      <a href="./tones.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎵</span>Mandarin · four tones</a>
+    </nav>
+    <div class="sidebar-meta">
+      <label class="sidebar-label" for="theme-toggle">Appearance</label>
+      <button type="button" id="theme-toggle" class="theme-toggle theme-toggle--block" aria-pressed="false">Dark mode</button>
+    </div>
+  </aside>
+  <button type="button" id="sidebar-backdrop" class="sidebar-backdrop" hidden aria-hidden="true" tabindex="-1" aria-label="Close menu"></button>
+
+  <div class="layout-main">
+    <header class="mobile-bar">
+      <button type="button" id="sidebar-open" class="mobile-bar__menu" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+        <span class="mobile-bar__menu-icon" aria-hidden="true"></span>
+      </button>
+      <div class="mobile-bar__text">
+        <span class="mobile-bar__title">Word opposites</span>
+        <span class="mobile-bar__hint">Opposite pairs from TOCFL and CCCC</span>
+      </div>
+    </header>
+
+    <div data-opposites>
+      <header class="header app-header">
+        <div>
+          <p class="eyebrow">Word opposites</p>
+          <h1>Opposite words</h1>
+          <p class="subtitle">Each pair is two words from the TOCFL and CCCC vocabulary. Tap a word to hear it, or tap ⇄ to hear both.</p>
+        </div>
+      </header>
+      <main class="main">
+        <nav class="character-levels" data-opposite-groups aria-label="Opposite groups"></nav>
+        <label class="filter-search character-search">Search this list
+          <input data-opposite-search type="search" placeholder="大, dà, big, बड़ा…" autocomplete="off" />
+        </label>
+        <div class="result-heading">
+          <strong data-opposite-count>Opposite pairs</strong>
+          <span>Tap a character to hear it. Tap ⇄ to hear the pair.</span>
+        </div>
+        <nav class="words-pager" data-opposite-pager aria-label="Opposite pages"></nav>
+        <div data-opposite-list></div>
+        <nav class="words-pager words-pager--bottom" data-opposite-pager aria-label="Opposite pages"></nav>
+        <p class="hint">Each row is one opposite pair from the TOCFL and CCCC lists, checked as pairs taught in Taiwan. Choose 繁體 Traditional or 简体 Simplified. Use Columns to hide a column, and Sort to reorder the pairs.</p>
+      </main>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a href="./chinese.html#home"><span aria-hidden="true">🏠</span>Home</a>
+    <a href="./chinese.html#learn"><span aria-hidden="true">📚</span>Learn</a>
+    <a href="./chinese.html#browse"><span aria-hidden="true">🔎</span>Browse</a>
+    <a href="./chinese.html#progress"><span aria-hidden="true">📊</span>Progress</a>
+    <a href="./tocfl.html"><span aria-hidden="true">📘</span>TOCFL</a>
+    <a href="./characters.html"><span aria-hidden="true">字</span>Characters</a>
+    <a href="./pronunciation.html"><span aria-hidden="true">🗣️</span>Speak</a>
+  </nav>
+
+  <script src="./js/storage-safe.js"></script>
+  <script src="./js/offline.js"></script>
+  <script src="./data/opposites.js"></script>
+  <script src="./js/sidebar.js" defer></script>
+  <script src="./js/opposites-ui.js" defer></script>
+</body>
+</html>

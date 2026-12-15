@@ -27,15 +27,20 @@ PAGE_CONFIG = [
         "js/tocfl-store.js", "js/vocabulary-ui.js", "js/tocfl-ui.js",
     ]),
     ("categories.html", ["categories.html", "mobile/categories.html"], [
-        "js/offline.js", "data/tocfl-8000.js", "data/tocfl-cccc.js", "data/vocabulary-master.js",
+        "js/offline.js", "data/tocfl-8000.js", "data/tocfl-cccc.js", "data/tocfl-extended.js", "data/vocabulary-master.js",
         "js/category-taxonomy.js", "js/sidebar.js", "js/learning-state.js", "js/vocab-store.js",
         "js/tocfl-store.js", "js/vocabulary-ui.js", "js/categories-ui.js",
     ]),
     ("characters.html", ["characters.html", "mobile/characters.html"], [
         "js/offline.js", "data/characters.js", "js/sidebar.js", "js/characters-ui.js",
     ]),
+    ("similar-characters.html", ["similar-characters.html", "mobile/similar-characters.html"], [
+        "js/offline.js", "data/characters.js", "data/similar-characters.js",
+        "js/similar-characters-engine.js", "js/similar-characters-store.js",
+        "js/sidebar.js", "js/similar-characters-ui.js",
+    ]),
     ("combinations.html", ["combinations.html", "mobile/combinations.html"], [
-        "js/offline.js", "data/characters.js", "js/sidebar.js", "js/combinations-ui.js",
+        "js/offline.js", "data/characters.js", "js/sidebar.js", "js/combo-pictures.js", "js/combinations-ui.js",
     ]),
     ("character-diff.html", ["character-diff.html", "mobile/character-diff.html"], [
         "js/offline.js", "data/characters.js", "js/sidebar.js", "js/characters-ui.js",
@@ -43,14 +48,23 @@ PAGE_CONFIG = [
     ("tones.html", ["tones.html", "mobile/tones.html"], [
         "js/offline.js", "data/tone-page.data.js", "js/sidebar.js", "js/tones.js",
     ]),
+    ("opposites.html", ["opposites.html", "mobile/opposites.html"], [
+        "js/offline.js", "data/opposites.js", "js/sidebar.js", "js/opposites-ui.js",
+    ]),
+    ("measure-words.html", ["measure-words.html", "mobile/measure-words.html"], [
+        "js/offline.js", "data/chinese-measure-words.js", "js/measure-words-store.js",
+        "js/sidebar.js", "js/measure-words-ui.js",
+    ]),
 ]
 
 UNIFIED_SCRIPTS = [
     "js/offline.js",
     "data/tocfl-8000.js",
     "data/tocfl-cccc.js",
+    "data/tocfl-extended.js",
     "data/vocabulary-master.js",
     "data/characters.js",
+    "data/similar-characters.js",
     "data/tone-page.data.js",
     "js/category-taxonomy.js",
     "js/sidebar.js",
@@ -61,7 +75,16 @@ UNIFIED_SCRIPTS = [
     "js/categories-ui.js",
     "js/tocfl-ui.js",
     "js/characters-ui.js",
+    "js/similar-characters-engine.js",
+    "js/similar-characters-store.js",
+    "js/similar-characters-ui.js",
+    "js/combo-pictures.js",
     "js/combinations-ui.js",
+    "data/opposites.js",
+    "js/opposites-ui.js",
+    "data/chinese-measure-words.js",
+    "js/measure-words-store.js",
+    "js/measure-words-ui.js",
     "js/tones.js",
     "js/app-router.js",
 ]
@@ -127,7 +150,9 @@ def bundle(source: str, outputs: list[str], scripts: list[str]) -> None:
         '(window.__TOCFL_CCCC__&&window.__TOCFL_CCCC__.words)||'
         '(window.__CHARACTERS__&&window.__CHARACTERS__.characters);'
         'var t=window.__TONE_PAGE_DATA__&&window.__TONE_PAGE_DATA__.quartets;'
-        'if(v||t)return;var m=document.querySelector(".layout-main");if(!m)return;'
+        'var o=window.__OPPOSITES__&&window.__OPPOSITES__.groups;'
+        'var mw=window.__MEASURE_WORDS__&&window.__MEASURE_WORDS__.measureWords;'
+        'if(v||t||o||mw)return;var m=document.querySelector(".layout-main");if(!m)return;'
         'var b=document.createElement("div");b.setAttribute("role","alert");'
         'b.style.cssText="margin:0 0 1rem;padding:.75rem;background:#991b1b;color:#fff;'
         'border-radius:8px;font-size:.9rem;font-weight:600";'
@@ -180,7 +205,10 @@ def write_launchers() -> None:
         ("tocfl-8000.html", "📗", "Official TOCFL vocabulary", "TOCFL 8000, all words arranged by pinyin"),
         ("categories.html", "🗂️", "Categories", "Browse official TOCFL and CCCC words by topic"),
         ("characters.html", "字", "Chinese Characters", "Learn 1,000–3,000 characters by frequency"),
+        ("similar-characters.html", "形", "Similar Characters (形近字)", "Distinguish easily confused Chinese characters across all 3,000"),
         ("combinations.html", "🎡", "Character combinations", "Pick one character and see every word it makes"),
+        ("measure-words.html", "量", "Chinese Measure Words", "Learn 49 TOCFL & CCCC measure words with comparisons & quizzes"),
+        ("opposites.html", "⇄", "Word opposites", "Opposite pairs from the TOCFL and CCCC vocabulary"),
         ("character-diff.html", "繁", "Traditional and Simplified difference", "Characters from the 3,000 list that differ"),
         ("tones.html", "🎵", "Four tones", "Train Mandarin tone recognition"),
     ]

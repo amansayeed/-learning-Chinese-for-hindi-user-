@@ -1727,15 +1727,44 @@ progress {
 }
 
 .categories-grid {
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
 }
 
-.categories-card {
-  min-height: 118px;
+.categories-grid .categories-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.85rem;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.7rem 1rem;
+  text-align: left;
+  border-radius: 12px;
 }
 
-.categories-card .category-card__icon {
-  font-size: 1.9rem;
+.categories-grid .categories-card .category-card__icon {
+  font-size: 1.35rem;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.categories-grid .categories-card .category-card__title {
+  flex: 1;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.categories-grid .categories-card strong {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .category-back {
@@ -3998,9 +4027,9 @@ summary {
 
 .study-field--hidden,
 body.is-script-traditional-hidden .script-block--traditional,
-body.is-script-traditional-hidden .character-list__han--traditional,
+body.is-script-traditional-hidden .character-list:not(.opposite-table) .character-list__han--traditional,
 body.is-script-simplified-hidden .script-block--simplified,
-body.is-script-simplified-hidden .character-list__han--simplified {
+body.is-script-simplified-hidden .character-list:not(.opposite-table) .character-list__han--simplified {
   display: none !important;
 }
 
@@ -4055,8 +4084,8 @@ body.is-script-traditional-hidden.is-script-simplified-hidden {
 
 body.is-script-traditional-hidden .script-pair--list,
 body.is-script-simplified-hidden .script-pair--list,
-body.is-script-traditional-hidden .character-list__scripts,
-body.is-script-simplified-hidden .character-list__scripts {
+body.is-script-traditional-hidden .character-list:not(.opposite-table) .character-list__scripts,
+body.is-script-simplified-hidden .character-list:not(.opposite-table) .character-list__scripts {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -6083,6 +6112,10 @@ html[data-theme="dark"] {
   --combo-hit-active: rgba(255, 255, 255, 0.28);
 }
 
+html[data-theme="dark"] .combo-wheel__plus {
+  fill: #f0d7a4;
+}
+
 .combo-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -6119,7 +6152,8 @@ html[data-theme="dark"] {
 }
 
 .combo-script button,
-.combo-band {
+.combo-band,
+.combo-pictures-toggle {
   border: 2px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
@@ -6129,9 +6163,43 @@ html[data-theme="dark"] {
   cursor: pointer;
 }
 
-.combo-script button {
+.combo-script button,
+.combo-pictures-toggle {
   padding: 0.5rem 0.4rem;
   font-size: 0.85rem;
+}
+
+.combo-pictures-toggle {
+  width: 100%;
+}
+
+[data-combo-browser].is-pictures-hidden .combo-pic,
+[data-combo-browser].is-pictures-hidden .combo-hero__pic,
+[data-combo-browser].is-pictures-hidden .combo-detail__pic,
+[data-combo-browser].is-pictures-hidden .combo-row__pic {
+  display: none;
+}
+
+[data-combo-browser].is-pictures-hidden .combo-row__han {
+  font-size: 2.45rem;
+}
+
+[data-combo-browser].is-pictures-hidden .combo-row__pinyin {
+  font-size: 1.35rem;
+}
+
+[data-combo-browser].is-pictures-hidden .combo-detail__han {
+  font-size: clamp(2.6rem, 7vw, 3.8rem);
+}
+
+[data-combo-browser].is-pictures-hidden .combo-detail__pinyin {
+  font-size: 1.35rem;
+}
+
+[data-combo-browser].is-pictures-hidden .combo-hero__han {
+  width: 6.2rem;
+  height: 6.2rem;
+  font-size: 3.5rem;
 }
 
 .combo-bands {
@@ -6162,6 +6230,8 @@ html[data-theme="dark"] {
 
 .combo-script button:hover,
 .combo-script button.is-active,
+.combo-pictures-toggle:hover,
+.combo-pictures-toggle.is-active,
 .combo-band:hover,
 .combo-band.is-active {
   border-color: var(--accent);
@@ -6359,6 +6429,223 @@ html[data-theme="dark"] {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Full-width Character Combinations view.
+   The sidebar is an off-canvas drawer on every screen size here (it was
+   sticky/in-flow on desktop, which left a 280px gap). The ☰ bar is always
+   shown so the drawer can be opened. */
+body.is-combinations-full .sidebar {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  flex: none !important;
+  width: min(92vw, 300px) !important;
+  max-width: 300px !important;
+  transform: translateX(-102%) !important;
+  pointer-events: none !important;
+  box-shadow: none !important;
+  transition: transform 0.22s ease;
+}
+
+body.is-combinations-full.nav-open .sidebar {
+  transform: translateX(0) !important;
+  pointer-events: auto !important;
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.is-combinations-full.nav-open .sidebar-backdrop {
+  display: block !important;
+  left: min(92vw, 300px);
+}
+
+body.is-combinations-full .mobile-bar {
+  display: flex !important;
+}
+
+body.is-combinations-full .layout-main {
+  margin-left: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 1 1 100%;
+}
+
+body.is-combinations-full #app-view-combinations .header,
+body.is-combinations-full #app-view-combinations .main,
+body.is-combinations-full .combo-main {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-inline: clamp(0.75rem, 1.5vw, 1.5rem) !important;
+}
+
+body.is-combinations-full .combo-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  gap: 1.25rem !important;
+}
+
+body.is-combinations-full .combo-stage {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+body.is-combinations-full .combo-wheel-wrap {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+body.is-combinations-full .combo-wheel {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+body.is-combinations-full .combo-picker {
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: none !important;
+  overflow: visible !important;
+  position: static !important;
+}
+
+body.is-combinations-full .combo-picker__grid {
+  grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)) !important;
+}
+
+.combo-list.is-col-word-hidden .combo-row__han,
+.combo-list.is-col-pinyin-hidden .combo-row__pinyin,
+.combo-list.is-col-meaning-hidden .combo-row__meaning,
+.combo-list.is-col-image-hidden .combo-row__pic,
+.is-combo-images-hidden .combo-wheel .combo-pic,
+.is-combo-images-hidden .combo-row__pic {
+  display: none;
+}
+
+/* Scale up remaining content to fill freed space when columns are hidden */
+.combo-list.is-col-word-hidden .combo-row,
+.combo-list.is-col-pinyin-hidden .combo-row,
+.combo-list.is-col-meaning-hidden .combo-row,
+.combo-list.is-col-image-hidden .combo-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.combo-list.is-col-word-hidden .combo-row__pinyin,
+.combo-list.is-col-word-hidden .combo-row__meaning,
+.combo-list.is-col-pinyin-hidden .combo-row__han,
+.combo-list.is-col-pinyin-hidden .combo-row__meaning,
+.combo-list.is-col-meaning-hidden .combo-row__han,
+.combo-list.is-col-meaning-hidden .combo-row__pinyin {
+  flex: 1 1 auto;
+}
+
+.combo-list.is-col-image-hidden .combo-row__han {
+  font-size: 1.55rem;
+}
+
+.combo-list.is-col-pinyin-hidden .combo-row__han {
+  font-size: 1.65rem;
+}
+
+.combo-list.is-col-pinyin-hidden .combo-row__meaning {
+  font-size: 1.05rem;
+}
+
+.combo-list.is-col-meaning-hidden .combo-row__han {
+  font-size: 1.8rem;
+}
+
+.combo-list.is-col-meaning-hidden .combo-row__pinyin {
+  font-size: 1.2rem;
+}
+
+.combo-list.is-col-pinyin-hidden.is-col-meaning-hidden .combo-row__han {
+  font-size: 2.35rem;
+}
+
+.combo-list.is-col-word-hidden .combo-row__pinyin {
+  font-size: 1.25rem;
+}
+
+.combo-list.is-col-word-hidden .combo-row__meaning {
+  font-size: 1.12rem;
+}
+
+.combo-list.is-col-word-hidden.is-col-pinyin-hidden .combo-row__meaning {
+  font-size: 1.3rem;
+}
+
+.combo-list.is-col-word-hidden.is-col-meaning-hidden .combo-row__pinyin {
+  font-size: 1.55rem;
+}
+
+.is-combo-images-hidden .combo-wheel .combo-wheel__word {
+  font-size: 38px;
+}
+
+.is-combo-images-hidden .combo-wheel .combo-wheel__partner {
+  font-size: 32px;
+}
+
+.is-combo-images-hidden .combo-wheel .combo-wheel__pinyin,
+.is-combo-images-hidden .combo-wheel .combo-wheel__partner-pinyin {
+  font-size: 20px;
+}
+
+.is-combo-images-hidden .combo-wheel .combo-wheel__meaning,
+.is-combo-images-hidden .combo-wheel .combo-wheel__partner-meaning {
+  font-size: 16px;
+}
+
+/* Combination list shares the Browse table look (vocab-list classes). */
+.combo-vocab-list.is-col-traditional-hidden [data-combo-script-col="traditional"],
+.combo-vocab-list.is-col-simplified-hidden [data-combo-script-col="simplified"] {
+  display: none;
+}
+
+.combo-vocab-list.is-col-image-hidden .combo-row__pic {
+  display: none;
+}
+
+.combo-vocab-group td {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  background: rgba(102, 126, 234, 0.08);
+}
+
+.combo-vocab-row.is-active td {
+  background: rgba(102, 126, 234, 0.14);
+}
+
+.combo-row__script-simp {
+  margin-left: 0.35rem;
+  opacity: 0.85;
+}
+
+.combo-list-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.combo-list-sort select {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
 .combo-wheel__rim {
   fill: var(--combo-rim);
 }
@@ -6550,7 +6837,7 @@ html[data-theme="dark"] {
 
 .combo-row {
   display: grid;
-  grid-template-columns: 2rem minmax(5.5rem, 9rem) minmax(5rem, 9rem) minmax(0, 1fr);
+  grid-template-columns: 2rem minmax(8.5rem, 13rem) minmax(5rem, 9rem) minmax(0, 1fr);
   align-items: center;
   gap: 0.6rem;
   width: 100%;
@@ -6577,12 +6864,97 @@ html[data-theme="dark"] {
 }
 
 .combo-row__han {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   font-family: var(--han);
-  font-size: 1.5rem;
+  font-size: 1.85rem;
+  font-weight: 700;
+}
+
+/* Vocabulary-page style list view & progressive Traditional word scaling */
+.combo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  list-style: none;
+}
+
+.combo-list .combo-row {
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.combo-list.is-col-image-hidden .combo-row__han,
+.combo-list.is-col-image-hidden .combo-row__script-trad {
+  font-size: 2.25rem;
+}
+
+.combo-list.is-col-pinyin-hidden .combo-row__han,
+.combo-list.is-col-pinyin-hidden .combo-row__script-trad {
+  font-size: 2.45rem;
+}
+
+.combo-list.is-col-meaning-hidden .combo-row__han,
+.combo-list.is-col-meaning-hidden .combo-row__script-trad {
+  font-size: 2.65rem;
+}
+
+.combo-list.is-col-pinyin-hidden.is-col-meaning-hidden .combo-row__han,
+.combo-list.is-col-pinyin-hidden.is-col-meaning-hidden .combo-row__script-trad {
+  font-size: 3.4rem;
+  line-height: 1.15;
+}
+
+.combo-list.is-col-pinyin-hidden.is-col-meaning-hidden.is-col-image-hidden .combo-row__han,
+.combo-list.is-col-pinyin-hidden.is-col-meaning-hidden.is-col-image-hidden .combo-row__script-trad {
+  font-size: 4rem;
+  line-height: 1.15;
+}
+
+.combo-row__pic,
+.combo-detail__pic,
+.combo-hero__pic,
+.combo-pic-svg {
+  display: block;
+  flex: none;
+}
+
+.combo-row__pic {
+  width: 2.35rem;
+  height: 2.35rem;
+}
+
+.combo-detail__pic {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.combo-hero__pic {
+  width: 4.4rem;
+  height: 4.4rem;
+}
+
+.combo-wheel .combo-pic {
+  pointer-events: none;
+}
+
+.combo-wheel__formula {
+  font-family: var(--han);
+  font-weight: 700;
+}
+
+.combo-wheel__plus {
+  fill: #8a6230;
+  font-family: var(--font);
   font-weight: 700;
 }
 
 .combo-row__pinyin {
+  font-size: 1.12rem;
   font-weight: 700;
 }
 
@@ -6674,6 +7046,2280 @@ html[data-theme="dark"] {
   .combo-row__meaning {
     grid-column: 2 / -1;
   }
+
+  .combo-row__pic {
+    width: 1.85rem;
+    height: 1.85rem;
+  }
+}
+
+[data-opposites] .character-levels {
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+}
+
+[data-opposites] .character-level {
+  min-height: 0;
+  padding: 0.55rem 0.7rem;
+}
+
+.opposite-table .character-list__scripts .character-list__han:only-child {
+  grid-column: 1 / -1;
+}
+
+.opposite-table .opposite-vs {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+
+.opposite-hsk {
+  color: var(--accent-hover);
+  font-weight: 800;
+}
+
+.opposite-meaning {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 9.5rem;
+}
+
+.opposite-script {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-right: 0.35rem;
+}
+
+.opposite-script button {
+  min-height: 32px;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.opposite-script button[aria-pressed="true"] {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.opposite-table {
+  min-width: 64rem;
+}
+
+.opposite-table th:nth-child(2),
+.opposite-table th:nth-child(6) {
+  width: 11rem;
+}
+
+.opposite-table th:nth-child(3),
+.opposite-table th:nth-child(7) {
+  width: 7rem;
+}
+
+.opposite-table .character-list__meaning,
+.opposite-meaning strong,
+.opposite-meaning small {
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+.opposite-table.is-col-word-hidden [data-opposite-col="word"],
+.opposite-table.is-col-pinyin-hidden [data-opposite-col="pinyin"],
+.opposite-table.is-col-meaning-hidden [data-opposite-col="meaning"],
+.opposite-table.is-script-traditional-hidden .character-list__han--traditional,
+.opposite-table.is-script-simplified-hidden .character-list__han--simplified {
+  display: none !important;
+}
+
+.opposite-table.is-script-traditional-hidden .character-list__scripts,
+.opposite-table.is-script-simplified-hidden .character-list__scripts {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.opposite-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.opposite-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.opposite-filter {
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+}
+
+.opposite-filter:hover,
+.opposite-filter.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.opposite-group {
+  margin: 0.4rem 0 0;
+  font-size: 1rem;
+}
+
+.opposite-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.45rem;
+  align-items: stretch;
+  margin-top: 0.45rem;
+}
+
+.opposite-word {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.08rem;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.opposite-word:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.opposite-word__han {
+  font-family: var(--han);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.opposite-word__simp,
+.opposite-word__en,
+.opposite-word__hi {
+  color: var(--muted);
+}
+
+.opposite-word__pinyin {
+  font-weight: 800;
+}
+
+.opposite-word__hi {
+  font-size: 0.92rem;
+}
+
+.opposite-word__hsk {
+  margin-top: 0.2rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.opposite-vs {
+  align-self: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .opposite-word__han {
+    font-size: 1.55rem;
+  }
+
+  .opposite-word {
+    padding: 0.55rem 0.6rem;
+  }
+}
+
+/* ==========================================================================
+   Chinese Measure Words (中文量詞 / 中文量词)
+   ========================================================================== */
+
+.mw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.mw-tabs,
+.mw-script-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.mw-tab,
+.mw-script-btn,
+.mw-cat-chip,
+.mw-btn-primary,
+.mw-btn-secondary,
+.mw-btn-ghost,
+.mw-btn-danger,
+.mw-listen-btn,
+.mw-recent-chip {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.mw-tab {
+  padding: 0.55rem 0.9rem;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.mw-tab.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.mw-script-btn {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.mw-script-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-hover);
+}
+
+.mw-search-row {
+  margin-bottom: 0.85rem;
+}
+
+.mw-search-box {
+  width: 100%;
+  display: block;
+}
+
+.mw-search-box input {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.68rem 0.9rem;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.mw-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.mw-cat-chip {
+  padding: 0.42rem 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.mw-cat-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.mw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.mw-card {
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.mw-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.mw-card.is-learned {
+  border-color: var(--accent-border);
+}
+
+.mw-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem 0.25rem;
+}
+
+.mw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.mw-card__actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.mw-icon-btn {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mw-icon-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.mw-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.5rem 0.9rem 0.9rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mw-card__han {
+  font-family: var(--han);
+  font-size: 2.35rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--trad-color);
+  margin: 0.15rem 0 0.25rem;
+}
+
+.mw-han-sep {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.75em;
+}
+
+.mw-han-simp {
+  color: var(--simp-color);
+}
+
+.mw-card__pinyin {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--pinyin-color);
+  margin-bottom: 0.25rem;
+}
+
+.mw-card__meaning {
+  font-size: 0.93rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.2rem;
+}
+
+.mw-card__hindi {
+  font-size: 0.86rem;
+  color: var(--hi-color);
+  margin-bottom: 0.55rem;
+}
+
+.mw-card__sample {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 0.65rem;
+}
+
+.mw-card__sample span {
+  font-family: var(--han);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.mw-card__foot {
+  width: 100%;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+}
+
+.mw-level-pill {
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.mw-learned-pill {
+  color: var(--accent-hover);
+  font-weight: 800;
+}
+
+.mw-open-hint {
+  color: var(--link-color);
+  font-weight: 700;
+}
+
+/* Detail View */
+.mw-detail-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.mw-detail-nav__right {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.mw-hero {
+  text-align: center;
+  padding: 1.5rem 1.25rem;
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  background: linear-gradient(180deg, var(--study-han-start), var(--study-han-end));
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+}
+
+.mw-hero__chars {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.mw-hero__script {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mw-hero__label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mw-hero__han {
+  font-family: var(--han);
+  font-size: clamp(3rem, 9vw, 4.4rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--trad-color);
+}
+
+.mw-hero__pinyin {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--pinyin-color);
+  margin-top: 0.25rem;
+}
+
+.mw-hero__meaning {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 0.35rem;
+}
+
+.mw-hero__hindi {
+  font-size: 1rem;
+  color: var(--hi-color);
+  margin-top: 0.2rem;
+}
+
+.mw-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0.85rem 0;
+}
+
+.mw-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.mw-section {
+  padding: 1.15rem 1.2rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+}
+
+.mw-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+}
+
+.mw-section h3 {
+  margin: 0.9rem 0 0.5rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.mw-usage-text {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+.mw-noun-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.mw-noun-chip {
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-hover);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.mw-pronounce-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mw-audio-status {
+  margin: 0.65rem 0 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.mw-rec-player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.mw-btn-primary {
+  padding: 0.55rem 1rem;
+  border: 1.5px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.mw-btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.mw-btn-secondary {
+  padding: 0.55rem 0.95rem;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.mw-btn-secondary.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.mw-btn-ghost {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.mw-btn-danger {
+  padding: 0.55rem 1rem;
+  border: 1.5px solid #dc2626;
+  background: #dc2626;
+  color: #fff;
+  font-weight: 700;
+}
+
+.mw-listen-btn {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mw-example-list,
+.mw-sentence-list,
+.mw-mistake-list,
+.mw-incorrect-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.mw-example-item,
+.mw-sentence-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.mw-example-item__main,
+.mw-sentence-item__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.mw-example-num {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.mw-example-han {
+  font-family: var(--han);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--trad-color);
+}
+
+.mw-sentence-han {
+  font-family: var(--han);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.mw-example-py {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--pinyin-color);
+  margin-top: 0.15rem;
+}
+
+.mw-example-en {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+
+.mw-example-hi {
+  font-size: 0.88rem;
+  color: var(--hi-color);
+  margin-top: 0.1rem;
+}
+
+.mw-mistake-item {
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--error-border);
+  background: var(--error-bg);
+}
+
+.mw-mistake-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+}
+
+.mw-mistake-wrong {
+  color: var(--error-text);
+}
+
+.mw-mistake-right {
+  color: var(--accent-hover);
+}
+
+.mw-mistake-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.mw-related-grid,
+.mw-curated-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.8rem;
+}
+
+.mw-related-card,
+.mw-curated-cmp {
+  padding: 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.mw-related-card__head,
+.mw-curated-cmp__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.mw-related-han {
+  font-family: var(--han);
+  font-size: 1.5rem;
+  color: var(--trad-color);
+}
+
+.mw-related-py {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.mw-related-actions {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+
+/* Compare Tab */
+.mw-compare-pickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.mw-compare-pickers label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.mw-compare-pickers select {
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.mw-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 0.9rem;
+}
+
+.mw-compare-col {
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+}
+
+.mw-compare-col__head {
+  text-align: center;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.75rem;
+}
+
+.mw-compare-col__btns {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.mw-compare-row {
+  margin-bottom: 0.55rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.mw-compare-row ul,
+.mw-curated-cmp ul {
+  margin: 0.35rem 0 0 1.1rem;
+  padding: 0;
+}
+
+.mw-curated-cmp h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-family: var(--han);
+}
+
+.mw-curated-cmp__summary {
+  margin: 0.25rem 0 0.45rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* Quiz Tab */
+.mw-quiz-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.mw-quiz-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.mw-quiz-meta select {
+  margin-left: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.mw-score-pill {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+.mw-quiz-card {
+  padding: 1.25rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+}
+
+.mw-quiz-type-badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-size: 0.8rem;
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+}
+
+.mw-quiz-prompt {
+  font-family: var(--han);
+  font-size: clamp(1.35rem, 4vw, 1.85rem);
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+  line-height: 1.45;
+}
+
+.mw-quiz-prompt--warn {
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  border: 1px dashed var(--error-border);
+  background: var(--error-bg);
+}
+
+.mw-quiz-subhan {
+  font-size: 0.82em;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+
+.mw-quiz-hint {
+  margin: 0.25rem 0 0.9rem;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+.mw-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.65rem;
+}
+
+.mw-quiz-opt,
+.mw-match-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.8rem 0.75rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.mw-quiz-opt:hover:not(:disabled),
+.mw-match-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.mw-quiz-opt.is-correct,
+.mw-match-btn.is-matched {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.mw-match-btn.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.mw-match-btn.is-wrong {
+  border-color: #dc2626;
+  background: var(--error-bg);
+}
+
+.mw-quiz-opt__han {
+  font-family: var(--han);
+  font-size: 1.55rem;
+  font-weight: 800;
+}
+
+.mw-quiz-opt__py {
+  font-size: 0.86rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.mw-match-board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.mw-match-col {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.mw-translate-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.mw-translate-form input {
+  flex: 1;
+  min-width: 200px;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.mw-quiz-feedback {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+}
+
+.mw-quiz-feedback.is-correct {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.mw-quiz-feedback.is-wrong {
+  border-color: var(--error-border);
+  background: var(--error-bg);
+}
+
+.mw-quiz-feedback p {
+  margin: 0.4rem 0;
+  font-size: 0.93rem;
+}
+
+.mw-quiz-feedback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.mw-quiz-skip {
+  margin-top: 0.9rem;
+  text-align: right;
+}
+
+/* Progress Tab */
+.mw-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.mw-stat-card {
+  padding: 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.mw-stat-card strong {
+  display: block;
+  font-size: 1.65rem;
+  color: var(--accent-hover);
+}
+
+.mw-stat-card span {
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.mw-recent-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mw-recent-chip {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.mw-incorrect-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.mw-incorrect-meta {
+  font-size: 0.86rem;
+  margin: 0.25rem 0;
+}
+
+.mw-incorrect-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.mw-storage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.mw-muted,
+.mw-empty {
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+.mw-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 2rem 1rem;
+  border-radius: var(--radius);
+  border: 1px dashed var(--border);
+}
+
+.mw-table.is-col-word-hidden [data-mw-col="word"],
+.mw-table.is-col-pinyin-hidden [data-mw-col="pinyin"],
+.mw-table.is-col-meaning-hidden [data-mw-col="meaning"],
+.mw-table.is-col-usage-hidden [data-mw-col="usage"] {
+  display: none;
+}
+
+.mw-table__usage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.mw-table__usage-main {
+  min-width: 0;
+}
+
+.mw-table__example {
+  font-family: var(--han);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mw-table__example-en {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.mw-table__nouns {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+
+.mw-table__row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .mw-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mw-table__usage {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mw-example-item,
+  .mw-sentence-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mw-match-board {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Similar Characters (形近字 / 易混淆字)
+   ========================================================================== */
+
+.sim-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+}
+
+.sim-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sim-stat strong {
+  font-size: 1.45rem;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+.sim-stat--good strong {
+  color: #15803d;
+}
+
+.sim-stat span {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sim-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.sim-mode-tabs,
+.sim-script-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.25rem;
+}
+
+.sim-tab,
+.sim-script-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 0.5rem 0.9rem;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.sim-tab.is-active,
+.sim-script-btn.is-active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.sim-controls,
+.sim-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.1rem;
+  box-shadow: var(--shadow);
+}
+
+.sim-panel h2 {
+  margin-top: 0;
+  margin-bottom: 0.4rem;
+  font-size: 1.2rem;
+}
+
+.sim-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+.sim-chip {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sim-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.sim-filter-bar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.8fr) minmax(180px, 1fr) minmax(150px, 0.8fr);
+  gap: 0.85rem;
+  align-items: end;
+}
+
+.sim-threshold-field,
+.sim-status-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sim-threshold-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.sim-status-field select {
+  padding: 0.55rem 0.7rem;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.sim-tier-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.8rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.sim-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+
+.sim-tier--very { background: #dc2626; color: #fff; }
+.sim-tier--high { background: #d97706; color: #fff; }
+.sim-tier--mod  { background: #0d9488; color: #fff; }
+.sim-tier--rel  { background: #64748b; color: #fff; }
+
+.sim-recent-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.sim-recent-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sim-recent-chip {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.32rem 0.65rem;
+  font-family: var(--han);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sim-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 0.95rem;
+  margin: 0.85rem 0;
+}
+
+.sim-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.95rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.sim-card:hover {
+  border-color: var(--accent);
+}
+
+.sim-card.is-learned {
+  border-color: #15803d;
+}
+
+.sim-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sim-score-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sim-card__actions {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.sim-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sim-icon-btn.is-on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.sim-card__chars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 0.5rem;
+}
+
+.sim-card__char {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.55rem 0.4rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+}
+
+.sim-card__hanzi {
+  font-family: var(--han);
+  font-size: 2.15rem;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--trad-color);
+}
+
+.sim-card__alt {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-family: var(--han);
+}
+
+.sim-card__pinyin {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.sim-card__meaning {
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sim-card__diff {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sim-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.sim-class-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.16rem 0.48rem;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.sim-class-badge--commonly_confused {
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #b91c1c;
+}
+
+.sim-class-badge--same_radical {
+  background: rgba(13, 148, 136, 0.12);
+  border-color: rgba(13, 148, 136, 0.35);
+  color: var(--accent-hover);
+}
+
+.sim-card__foot {
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+.sim-open-btn {
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  border-radius: 9px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.sim-open-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.sim-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 2rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+
+.sim-muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Detail modal */
+.sim-detail-dialog {
+  max-width: 860px;
+  width: min(94vw, 860px);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.sim-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-right: 2.2rem;
+}
+
+.sim-detail-head h2 {
+  margin: 0.15rem 0 0;
+  font-family: var(--han);
+  font-size: 1.65rem;
+}
+
+.sim-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.85rem 0;
+}
+
+.sim-pair-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.sim-detail-visual-compare,
+.sim-live-visuals {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.sim-compare-hero-card,
+.sim-live-glyph,
+.sim-live-diff-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sim-live-diff-box canvas {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sim-hanzi-speak {
+  font-family: var(--han);
+  font-size: 3.1rem;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--trad-color);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+
+.sim-hanzi-speak--xl {
+  font-size: 4.2rem;
+  padding: 0.5rem 1.2rem;
+}
+
+.sim-live-big {
+  font-family: var(--han);
+  font-size: 4rem;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--trad-color);
+}
+
+.sim-legend-dot {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+}
+
+.sim-legend-dot--a {
+  background: rgba(220, 38, 38, 0.14);
+  color: #b91c1c;
+}
+
+.sim-legend-dot--b {
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+}
+
+.sim-detail-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.sim-detail-box h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.98rem;
+}
+
+.sim-detail-box p {
+  margin: 0.35rem 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.sim-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+
+.sim-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.sim-compare-table th,
+.sim-compare-table td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sim-compare-table thead th {
+  background: var(--bg);
+  font-weight: 700;
+}
+
+.sim-tbl-hanzi {
+  font-family: var(--han);
+  font-size: 1.65rem;
+  color: var(--trad-color);
+}
+
+.sim-detail-chars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.75rem;
+}
+
+.sim-detail-char-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sim-detail-char-top {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.sim-detail-pinyin {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.sim-detail-alt,
+.sim-detail-meta-line {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.sim-detail-meaning {
+  font-size: 0.9rem;
+  margin-top: 0.2rem;
+}
+
+.sim-detail-hindi {
+  font-size: 0.88rem;
+  color: var(--hi-color);
+}
+
+.sim-detail-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.55rem;
+}
+
+.sim-examples-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.sim-ex-word {
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.38rem 0.6rem;
+  font-size: 0.84rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.sim-ex-word strong {
+  font-family: var(--han);
+  color: var(--trad-color);
+}
+
+.sim-ex-word em {
+  font-style: normal;
+  color: var(--accent-hover);
+  margin: 0 0.25rem;
+}
+
+/* Compare & Engine tab */
+.sim-compare-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.sim-compare-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sim-compare-inputs input {
+  width: 82px;
+  text-align: center;
+  font-family: var(--han);
+  font-size: 1.8rem;
+  padding: 0.3rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.sim-quick-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.sim-bars {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.75rem 0;
+}
+
+.sim-bar {
+  display: grid;
+  grid-template-columns: 165px 1fr 56px;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.86rem;
+}
+
+.sim-bar progress {
+  width: 100%;
+  height: 10px;
+}
+
+.sim-region-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+}
+
+.sim-region-chips span {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.25rem 0.6rem;
+  font-weight: 600;
+}
+
+.sim-engine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.sim-scan-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+}
+
+.sim-scan-progress progress {
+  width: 100%;
+  height: 12px;
+}
+
+.sim-report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.65rem;
+}
+
+.sim-report-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sim-report-item span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.sim-report-item strong {
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+/* Practice Mode */
+.sim-ex-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.sim-ex-score {
+  font-size: 0.92rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.sim-pinned-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  margin-bottom: 0.85rem;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  font-size: 0.9rem;
+}
+
+.sim-ex-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+}
+
+.sim-ex-prompt {
+  margin: 0 0 0.9rem;
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+
+.sim-ex-hero,
+.sim-ex-pair-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.1rem;
+}
+
+.sim-vs {
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.sim-ex-sentence {
+  text-align: center;
+  margin-bottom: 1.1rem;
+}
+
+.sim-ex-sentence-zh {
+  font-family: var(--han);
+  font-size: 1.65rem;
+  font-weight: 700;
+  margin: 0 0 0.35rem;
+}
+
+.sim-ex-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.65rem;
+}
+
+.sim-ex-options--stack {
+  grid-template-columns: 1fr;
+}
+
+.sim-ex-opt {
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sim-ex-opt--hanzi {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.sim-ex-opt--hanzi strong {
+  font-family: var(--han);
+  font-size: 2.2rem;
+  color: var(--trad-color);
+}
+
+.sim-ex-opt.is-correct {
+  border-color: #15803d;
+  background: rgba(21, 128, 61, 0.14);
+}
+
+.sim-ex-opt.is-wrong {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.sim-match-board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.sim-match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sim-match-btn {
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sim-match-btn--hanzi {
+  font-family: var(--han);
+  font-size: 1.9rem;
+  color: var(--trad-color);
+}
+
+.sim-match-btn.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.sim-match-btn.is-solved {
+  border-color: #15803d;
+  background: rgba(21, 128, 61, 0.14);
+  opacity: 0.72;
+}
+
+.sim-ex-center {
+  text-align: center;
+}
+
+.sim-ex-mem-cards {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.sim-ex-mem-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.95rem;
+}
+
+.sim-ex-mem-card strong {
+  font-family: var(--han);
+  font-size: 1.5rem;
+  color: var(--trad-color);
+  margin-right: 0.35rem;
+}
+
+.sim-ex-rate {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.sim-rate-btn {
+  padding: 0.65rem 1.2rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sim-rate-btn--good {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}
+
+.sim-rate-btn--retry {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.sim-ex-feedback {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.sim-pron-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.65rem 0;
+}
+
+.sim-pron-chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-family: var(--han);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.sim-ex-next-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+
+@media (max-width: 720px) {
+  .sim-filter-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .sim-detail-visual-compare,
+  .sim-live-visuals {
+    grid-template-columns: 1fr;
+  }
+
+  .sim-bar {
+    grid-template-columns: 120px 1fr 48px;
+  }
+
+  .sim-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
 <script>window.__OFFLINE_FILE__=true;window.__MOBILE_PACK__=true;</script>
@@ -6694,7 +9340,9 @@ html[data-theme="dark"] {
       <a href="tocfl.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📘</span>TOCFL + CCCC</a>
       <a href="tocfl-8000.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📗</span>Official TOCFL vocabulary</a>
       <a href="characters.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">字</span>Chinese Characters</a>
+      <a href="similar-characters.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">形</span>Similar Characters (形近字)</a>
       <a href="combinations.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎡</span>Character combinations</a>
+      <a href="measure-words.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">量</span>Chinese Measure Words</a>
       <a href="character-diff.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">繁</span>Traditional and Simplified difference</a>
       <details class="sidebar-dropdown" id="sidebar-hsk-menu">
         <summary class="sidebar-dropdown__toggle"><span class="nav-icon" aria-hidden="true">🧩</span>HSK · levels 1–6</summary>
@@ -6709,6 +9357,7 @@ html[data-theme="dark"] {
         </div>
       </details>
       <a href="pronunciation.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🗣️</span>Pronunciation</a>
+      <a href="opposites.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">⇄</span>Word opposites</a>
       <a href="tones.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎵</span>Mandarin · four tones</a>
     </nav>
     <div class="sidebar-meta">
@@ -6763,7 +9412,7 @@ html[data-theme="dark"] {
             <div data-combo-role="list"></div>
           </section>
         </div>
-        <p class="hint">Inner ring: the other character in each word. Outer ring: the finished word. Tap any slice to hear it. Words come from the HSK, TOCFL and CCCC vocabulary in this app.</p>
+        <p class="hint">Outer ring: the word, with a picture of its meaning. Inner ring: the other character, with a picture of that character. Tap a slice to hear it. Words come from the HSK, TOCFL and CCCC vocabulary in this app.</p>
       </main>
     </div>
   </div>
@@ -7555,6 +10204,2374 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
 
 </script>
 <script>
+/* Poster-style pictures for the combination wheel.
+   Each sticker is a small drawing of a word's meaning. */
+(function () {
+  "use strict";
+
+  function circ(x, y, r, fill) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '"/>';
+  }
+
+  function ell(x, y, rx, ry, fill) {
+    return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '"/>';
+  }
+
+  function rect(x, y, w, h, fill, rx) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx || 0) + '" fill="' + fill + '"/>';
+  }
+
+  function shape(d, fill) {
+    return '<path d="' + d + '" fill="' + fill + '"/>';
+  }
+
+  function stroke(d, color, sw) {
+    return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+
+  function heart(x, y, s, fill) {
+    return '<g transform="translate(' + x + " " + y + ") scale(" + s + ')"><path d="M0 3.4c-3.4-2.4-6.2-4.2-6.2-6.6 0-2 1.6-3.5 3.5-3.5 1.2 0 2.2.6 2.7 1.6.5-1 1.5-1.6 2.7-1.6 1.9 0 3.5 1.5 3.5 3.5 0 2.4-2.8 4.2-6.2 6.6z" fill="' + (fill || "#e25b4a") + '"/></g>';
+  }
+
+  function person(o) {
+    o = o || {};
+    var x = o.x == null ? 32 : o.x;
+    var y = o.y == null ? 40 : o.y;
+    var s = o.s || 1;
+    var skin = o.skin || "#f6c7a4";
+    var hair = o.hair || "#3c2a22";
+    var shirt = o.shirt || "#3d8fd4";
+    var legs = o.legs || "#2e4058";
+    var g = ['<g transform="translate(' + x + " " + y + ") scale(" + s + ')">'];
+    g.push(rect(-7, 9, 5.5, 10, legs, 2));
+    g.push(rect(1.5, 9, 5.5, 10, legs, 2));
+    g.push(ell(-4.2, 19.2, 4, 2.1, "#243044"));
+    g.push(ell(4.2, 19.2, 4, 2.1, "#243044"));
+    g.push(stroke("M-10 1 q-6 5 -3 11", skin, 3.2));
+    g.push(shape("M-11 -1c0 8 4 12 11 12s11-4 11-12c0-6-5-9-11-9s-11 3-11 9z", shirt));
+    g.push(stroke("M10 1 q6 5 3 11", skin, 3.2));
+    if (o.bun) g.push(circ(0, -26, 3.5, hair));
+    g.push(circ(0, -13, 9.2, skin));
+    if (o.bald) g.push(shape("M-7 -16c1-5 3.5-7 7-7s6 2 7 7c-2-3-4-4-7-4s-5 1-7 4z", hair));
+    else g.push(shape("M-9.2 -13c0-8 4-13.5 9.2-13.5s9.2 5.5 9.2 13.5c-1.4-6-4.4-9-9.2-9s-7.8 3-9.2 9z", hair));
+    g.push(circ(-3.3, -13.2, 1.15, "#243044"));
+    g.push(circ(3.3, -13.2, 1.15, "#243044"));
+    g.push(stroke("M-3.6 -9.2c1.3 1.6 5.8 1.6 7.2 0", "#d48474", 1.25));
+    g.push(ell(-6.3, -10.6, 1.6, 0.95, "#f3b0a4"));
+    g.push(ell(6.3, -10.6, 1.6, 0.95, "#f3b0a4"));
+    if (o.glasses) {
+      g.push(stroke("M-6 -13.2a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0", "#243044", 1.15));
+      g.push(stroke("M0.6 -13.2a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0", "#243044", 1.15));
+      g.push(stroke("M-0.6 -13.2h1.2", "#243044", 1.15));
+    }
+    if (o.beard) g.push(shape("M-4.4 -8.4c.3 4.2 2.1 6.4 4.4 6.4s4.1-2.2 4.4-6.4c-1.1 2.2-2.5 3.2-4.4 3.2s-3.3-1-4.4-3.2z", "#e7ebf2"));
+    if (o.hat === "crown") g.push(shape("M-8 -22 l2.6 6 5.4-5 5.4 5 2.6-6 -2.4 1.2-5.6-4.2-5.6 4.2z", "#f5c63a"));
+    else if (o.hat === "sun") {
+      g.push(ell(0, -20, 11, 2.6, "#f0c14a"));
+      g.push(shape("M-6.5 -20c.8-6 3-8.5 6.5-8.5s5.7 2.5 6.5 8.5z", "#f0c14a"));
+    } else if (o.hat === "chef") {
+      g.push(ell(-4, -24, 4, 3.4, "#fff"));
+      g.push(ell(4, -24, 4, 3.4, "#fff"));
+      g.push(ell(0, -26, 4.5, 3.6, "#fff"));
+      g.push(rect(-7, -22, 14, 4, "#fff", 2));
+    } else if (o.hat === "hard") {
+      g.push(shape("M-8 -18c1-6 4-8 8-8s7 2 8 8z", "#f0c14a"));
+      g.push(rect(-9, -18, 18, 3, "#f0c14a", 1));
+    }
+    g.push("</g>");
+    return g.join("");
+  }
+
+  function cane(x, y) {
+    return stroke("M" + x + " " + y + " q7 1 5 20", "#8d5a32", 2.4) + circ(x + 4, y - 2, 2.3, "#8d5a32");
+  }
+
+  function book(x, y) {
+    return rect(x, y, 13, 15, "#f7f1e4", 1.5) +
+      rect(x + 1.2, y + 1.2, 10.6, 12.6, "#fff", 1) +
+      stroke("M" + (x + 6.5) + " " + (y + 1.2) + " v12.6", "#e25b4a", 1.3) +
+      stroke("M" + (x + 3) + " " + (y + 5) + " h3M" + (x + 8) + " " + (y + 5) + " h3M" + (x + 3) + " " + (y + 8) + " h3", "#9bb0c4", 1);
+  }
+
+  function houseBody(x, y, w, wall, roof) {
+    var h = w * 0.72;
+    return shape("M" + (x + w / 2) + " " + (y - h * 0.55) + " L" + (x - 2) + " " + y + " L" + (x + w + 2) + " " + y + " Z", roof) +
+      rect(x, y, w, h, wall, 1.5) +
+      rect(x + w * 0.38, y + h * 0.38, w * 0.24, h * 0.62, "#8d5a32", 1);
+  }
+
+  function treeAt(x, y, s) {
+    return '<g transform="translate(' + x + " " + y + ") scale(" + s + ')">' +
+      rect(-1.5, 2, 3, 8, "#8d5a32", 1) +
+      circ(0, -2, 7, "#3aaa6a") +
+      circ(-5, 1, 5, "#2e9460") +
+      circ(5, 1, 5, "#46b87a") +
+      "</g>";
+  }
+
+  function DRAWINGS() {}
+
+  function idea() {
+    return circ(32, 32, 16, "#fff4cc") +
+      shape("M32 14c-8 0-12 6-12 12 0 5 3 8 6 10v4h12v-4c3-2 6-5 6-10 0-6-4-12-12-12z", "#f6c445") +
+      rect(26, 42, 12, 3, "#f0b429", 1) +
+      stroke("M32 48 v6M22 20 l-6-4M42 20 l6-4M18 32 h-7M46 32 h7", "#f0b429", 2);
+  }
+
+  function very() {
+    return shape("M32 10 l4 12 12 2-9 8 3 12-10-6-10 6 3-12-9-8 12-2z", "#f6c445") +
+      shape("M14 40 l2 6 6 1-4.5 4 1.5 6-5-3-5 3 1.5-6-4.5-4 6-1z", "#f08a24") +
+      shape("M44 38 l2 5 5 1-4 3 1 5-4-2.5-4 2.5 1-5-4-3 5-1z", "#e25b4a");
+  }
+
+  function yes() {
+    return circ(32, 32, 18, "#e5f6ea") +
+      stroke("M20 33 l8 8 16-18", "#2f9e5a", 4.5);
+  }
+
+  function number() {
+    return rect(16, 12, 32, 40, "#fff", 4) +
+      stroke("M16 12h32v40h-32z", "#3d8fd4", 2) +
+      shape("M28 22 h8 l-6 10 h8", "#3d8fd4") +
+      stroke("M24 40 h16", "#3d8fd4", 2);
+  }
+
+  function big() {
+    return stroke("M18 46 V18 H46", "#3d8fd4", 4) +
+      shape("M18 18 l8 6-3 1 8-10-1 8 6-3z", "#f08a24");
+  }
+
+  function small() {
+    return rect(26, 26, 12, 12, "#3d8fd4", 2) +
+      stroke("M18 46 V18 M18 46 H46", "#9bb0c4", 3);
+  }
+
+  function good() {
+    return shape("M30 18c-2-6-12-4-10 2-4 0-8 4-6 8 2 8 8 16 16 20 8-4 14-12 16-20 2-4-2-8-6-8 2-6-8-8-10-2z", "#f6c445") +
+      circ(26, 30, 1.4, "#243044") + circ(36, 30, 1.4, "#243044") +
+      stroke("M26 36c2 3 8 3 10 0", "#243044", 1.6);
+  }
+
+  function bad() {
+    return circ(32, 34, 16, "#f6c445") +
+      circ(26, 30, 1.6, "#243044") + circ(38, 30, 1.6, "#243044") +
+      stroke("M26 40c2-3 8-3 10 0", "#243044", 1.8);
+  }
+
+  function happy() {
+    return circ(32, 34, 16, "#f6c445") +
+      circ(26, 30, 1.6, "#243044") + circ(38, 30, 1.6, "#243044") +
+      shape("M24 36c2 6 12 6 16 0z", "#e25b4a");
+  }
+
+  function sad() {
+    return circ(32, 34, 16, "#9ec9ea") +
+      circ(26, 30, 1.6, "#243044") + circ(38, 30, 1.6, "#243044") +
+      stroke("M25 40c2-3 10-3 14 0", "#243044", 1.8) +
+      circ(24, 34, 1.2, "#3d8fd4");
+  }
+
+  function angry() {
+    return circ(32, 34, 16, "#f0a07a") +
+      stroke("M22 26 l7 3M42 26 l-7 3", "#243044", 1.8) +
+      circ(26, 32, 1.6, "#243044") + circ(38, 32, 1.6, "#243044") +
+      stroke("M26 40 h12", "#243044", 1.8);
+  }
+
+  function love() {
+    return heart(32, 36, 2.3, "#e25b4a") + heart(18, 24, 1.1, "#f3a0b0") + heart(48, 22, 0.9, "#f08a24");
+  }
+
+  function think() {
+    return person({ x: 26, y: 42, s: 0.82, shirt: "#7d6ad4" }) +
+      circ(46, 22, 6, "#fff") + circ(40, 30, 3.5, "#fff") + circ(36, 36, 2, "#fff") +
+      stroke("M44 20 h4M46 18 v4", "#7d6ad4", 1.4);
+  }
+
+  function question() {
+    return circ(32, 32, 18, "#fff4cc") +
+      shape("M24 26c0-6 4-10 8-10s8 3 8 7c0 4-3 5-5 7-1 1-1.5 2-1.5 3h-4c0-2 .5-4 2.2-5.6 1.6-1.4 2.8-2.4 2.8-4.2 0-1.8-1.2-3-3.2-3s-3.2 1-3.4 3z", "#3d8fd4") +
+      circ(30.2, 40, 2, "#3d8fd4");
+  }
+
+  function speak() {
+    return shape("M14 16 h26 a6 6 0 0 1 6 6 v12 a6 6 0 0 1 -6 6 h-14 l-10 8 v-8 h-2 a6 6 0 0 1 -6 -6 v-12 a6 6 0 0 1 6 -6z", "#3d8fd4") +
+      circ(24, 30, 2, "#fff") + circ(32, 30, 2, "#fff") + circ(40, 30, 2, "#fff");
+  }
+
+  function seeIcon() {
+    return shape("M8 32c8-12 40-12 48 0-8 12-40 12-48 0z", "#e7f3fb") +
+      stroke("M8 32c8-12 40-12 48 0-8 12-40 12-48 0z", "#3d8fd4", 2.4) +
+      circ(32, 32, 7, "#3d8fd4") + circ(34, 30, 2.2, "#fff");
+  }
+
+  function hear() {
+    return shape("M32 12c-10 0-16 8-16 16 0 6 3 10 7 12v6c0 3 4 6 9 6s9-3 9-6v-2h-6v2c0 1-1 2-3 2s-3-1-3-2v-8l1-1c5-2 8-6 8-11 0-6-4-10-6-10z", "#f6c7a4") +
+      stroke("M24 28c2-4 6-6 10-4", "#e0a878", 2);
+  }
+
+  function eat() {
+    return ell(30, 40, 14, 8, "#f4f7fb") +
+      shape("M16 40c0-8 6-14 14-14s14 6 14 14z", "#e25b4a") +
+      ell(30, 36, 8, 3, "#f6c445") +
+      stroke("M46 16 v28", "#c0ccd8", 2) +
+      stroke("M42 16 v8M46 16 v10M50 16 v8", "#c0ccd8", 1.6);
+  }
+
+  function drink() {
+    return shape("M22 16 h16 l-2 24c0 4-3 6-6 6s-6-2-6-6z", "#3d8fd4") +
+      stroke("M38 20 h10 v8 c0 6-4 8-8 8", "#8d5a32", 2) +
+      ell(30, 18, 8, 2, "#9fd0f2");
+  }
+
+  function walk() {
+    return person({ x: 30, y: 40, s: 0.9, shirt: "#3aaa6a" }) +
+      stroke("M44 46 h12M48 42 h8", "#3aaa6a", 2);
+  }
+
+  function work() {
+    return rect(14, 26, 36, 22, "#8d5a32", 3) +
+      rect(26, 22, 12, 6, "#8d5a32", 2) +
+      rect(18, 32, 28, 12, "#c48a58", 2) +
+      rect(29, 34, 6, 8, "#f0c14a", 1);
+  }
+
+  function clock() {
+    return circ(32, 32, 18, "#fff") +
+      stroke("M32 14 a18 18 0 1 0 0.1 0", "#3d8fd4", 3) +
+      stroke("M32 32 V22", "#243044", 2.2) +
+      stroke("M32 32 L40 36", "#e25b4a", 2.2) +
+      circ(32, 32, 2, "#243044");
+  }
+
+  function always() {
+    return clock() + stroke("M46 18 a16 16 0 0 1 4 10", "#f08a24", 2.4) + shape("M50 14 l6 4-7 1z", "#f08a24");
+  }
+
+  function calendar() {
+    return rect(14, 16, 36, 34, "#fff", 3) +
+      rect(14, 16, 36, 10, "#e25b4a", 3) +
+      rect(14, 22, 36, 4, "#e25b4a", 0) +
+      stroke("M24 12 v8M40 12 v8", "#8d5a32", 2.4) +
+      rect(20, 32, 6, 5, "#d7e6f5", 1) + rect(29, 32, 6, 5, "#d7e6f5", 1) + rect(38, 32, 6, 5, "#f6c445", 1) +
+      rect(20, 40, 6, 5, "#d7e6f5", 1) + rect(29, 40, 6, 5, "#d7e6f5", 1);
+  }
+
+  function sign() {
+    return rect(30, 30, 4, 20, "#8d5a32", 1) +
+      shape("M12 14 h40 v16 h-40 z", "#f4e2b0") +
+      stroke("M12 14 h40 v16 h-40 z", "#c49a5a", 2) +
+      stroke("M18 20 h16M18 25 h12", "#8d5a32", 1.6);
+  }
+
+  function rock() {
+    return shape("M14 42 l6-16 8-6 10 4 10 6 4 12z", "#9aa8b8") +
+      shape("M20 28 l8 14 h-10z", "#b7c3d0") +
+      ell(26, 26, 3, 2, "#fff");
+  }
+
+  function house() {
+    return houseBody(16, 28, 32, "#f4e2b0", "#e25b4a") + rect(22, 34, 7, 7, "#9fd0f2", 1);
+  }
+
+  function hometown() {
+    return treeAt(14, 36, 1) + houseBody(28, 30, 24, "#f4e2b0", "#e25b4a") + circ(50, 16, 6, "#f6c445");
+  }
+
+  function school() {
+    return rect(10, 28, 44, 20, "#f4e2b0", 2) +
+      shape("M8 28 h48 l-24-14z", "#e25b4a") +
+      rect(27, 34, 10, 14, "#8d5a32", 1) +
+      stroke("M32 14 v-6", "#f0c14a", 2) + circ(32, 8, 2, "#f0c14a");
+  }
+
+  function shop() {
+    return rect(12, 28, 40, 22, "#fff", 2) +
+      shape("M10 28 h44 l-4-10 h-36z", "#e25b4a") +
+      stroke("M20 18 v10M32 18 v10M44 18 v10", "#fff", 2) +
+      rect(18, 34, 10, 16, "#9fd0f2", 1) + rect(34, 36, 12, 8, "#f6c445", 1);
+  }
+
+  function hospital() {
+    return rect(14, 16, 36, 34, "#fff", 3) +
+      shape("M28 24 h8 v6 h6 v8 h-6 v6 h-8 v-6 h-6 v-8 h6z", "#e25b4a");
+  }
+
+  function city() {
+    return rect(10, 30, 14, 20, "#9fd0f2", 1) +
+      rect(26, 18, 16, 32, "#3d8fd4", 1) +
+      rect(44, 26, 12, 24, "#1f6fab", 1) +
+      rect(30, 24, 3, 3, "#fff", 0) + rect(36, 24, 3, 3, "#fff", 0) +
+      rect(30, 32, 3, 3, "#fff", 0) + rect(36, 32, 3, 3, "#fff", 0) +
+      rect(30, 40, 3, 3, "#f6c445", 0);
+  }
+
+  function village() {
+    return shape("M6 42 h52 v6 h-52z", "#8fbf72") +
+      houseBody(8, 30, 16, "#f4e2b0", "#e25b4a") +
+      houseBody(26, 28, 14, "#fff", "#3d8fd4") +
+      houseBody(42, 32, 14, "#f4e2b0", "#f08a24");
+  }
+
+  function temple() {
+    return shape("M8 28 h48 l-6-8 h-36z", "#e25b4a") +
+      shape("M14 20 h36 l-5-7 h-26z", "#c4473a") +
+      rect(16, 28, 32, 18, "#f4e2b0", 1) +
+      rect(28, 32, 8, 14, "#8d5a32", 1) +
+      stroke("M32 8 v6", "#f0c14a", 2);
+  }
+
+  function door() {
+    return rect(18, 10, 28, 42, "#8d5a32", 3) +
+      rect(22, 14, 20, 34, "#c48a58", 2) +
+      circ(38, 32, 2, "#f0c14a");
+  }
+
+  function bridge() {
+    return stroke("M8 36 q12-16 24 0 q12-16 24 0", "#8d5a32", 4) +
+      stroke("M8 40 h48", "#3d8fd4", 4) +
+      shape("M8 44 q12 8 24 0 q12 8 24 0 v6 q-12 8-24 0 q-12 8-24 0z", "#9fd0f2");
+  }
+
+  function factory() {
+    return rect(8, 28, 28, 20, "#9aa8b8", 1) +
+      rect(36, 34, 20, 14, "#7f8c9b", 1) +
+      rect(14, 14, 6, 14, "#e25b4a", 1) + rect(24, 18, 6, 10, "#e25b4a", 1) +
+      shape("M16 14 c2-6 6-6 4 0M26 18 c2-6 6-6 4 0", "#d7dee6");
+  }
+
+  function garden() {
+    return ell(32, 46, 18, 6, "#8fbf72") +
+      treeAt(22, 34, 0.9) + treeAt(40, 36, 0.8) +
+      circ(30, 44, 2, "#e25b4a") + circ(36, 46, 2, "#f6c445") + circ(26, 48, 1.6, "#e36b86");
+  }
+
+  function road() {
+    return shape("M22 8 h20 l8 48 h-36z", "#6b7280") +
+      stroke("M32 14 v6M32 28 v6M32 42 v6", "#f6c445", 3);
+  }
+
+  function windowIcon() {
+    return rect(14, 14, 36, 36, "#9fd0f2", 3) +
+      stroke("M14 32 h36M32 14 v36", "#fff", 3) +
+      stroke("M14 14 h36 v36 h-36 z", "#8d5a32", 3);
+  }
+
+  function bed() {
+    return rect(10, 30, 44, 12, "#3d8fd4", 3) +
+      rect(10, 22, 12, 12, "#fff", 3) +
+      rect(8, 40, 4, 8, "#8d5a32", 1) + rect(50, 40, 4, 8, "#8d5a32", 1);
+  }
+
+  function lamp() {
+    return shape("M22 30 h20 l4-12 h-28z", "#f6c445") +
+      stroke("M32 30 v12", "#8d5a32", 2) +
+      ell(32, 44, 10, 3, "#8d5a32") +
+      stroke("M32 16 v-6M24 18 l-4-4M40 18 l4-4", "#f0b429", 1.6);
+  }
+
+  function sun() {
+    return circ(32, 32, 12, "#f6c445") +
+      stroke("M32 10 v6M32 48 v6M10 32 h6M48 32 h6M16 16 l4 4M44 44 l4 4M16 48 l4-4M44 16 l4 4", "#f0b429", 2.4);
+  }
+
+  function moon() {
+    return shape("M36 12c-10 2-16 12-14 22 2 8 10 14 18 14-8 2-18-2-22-10-6-12 2-26 18-26z", "#f6e7a8");
+  }
+
+  function star() {
+    return shape("M32 8 l5 14 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z", "#f6c445");
+  }
+
+  function cloud() {
+    return ell(26, 36, 12, 9, "#fff") + ell(40, 34, 12, 10, "#fff") + ell(32, 28, 10, 8, "#e7eef5");
+  }
+
+  function rain() {
+    return cloud() + stroke("M22 46 l-3 8M32 46 l-3 8M42 46 l-3 8", "#3d8fd4", 2.2);
+  }
+
+  function snow() {
+    return cloud() +
+      stroke("M22 48 v6M19 51 h6M24 46 l-4 8M26 46 l-4 8M32 48 v6M40 48 v6", "#9fd0f2", 1.6);
+  }
+
+  function wind() {
+    return stroke("M12 24 h28 c6 0 8 6 2 6 h-8M14 34 h32 c6 0 8 6 2 6 h-10M18 44 h20", "#7eb6e0", 3);
+  }
+
+  function mountain() {
+    return shape("M6 50 L24 18 L34 36 L42 24 L58 50 Z", "#7f8c9b") +
+      shape("M24 18 l6 10 4-6z", "#fff");
+  }
+
+  function water() {
+    return stroke("M10 26c6 6 10 6 16 0s10-6 16 0 10 6 16 0", "#3d8fd4", 3) +
+      stroke("M10 38c6 6 10 6 16 0s10-6 16 0 10 6 16 0", "#1f6fab", 3);
+  }
+
+  function fire() {
+    return shape("M32 8c8 10 6 16 2 20 6-2 12 4 12 12 0 10-8 16-14 16s-14-6-14-16c0-6 4-10 6-14-2 4-2 8-2 8 2-8 6-16 10-26z", "#f08a24") +
+      shape("M32 28c4 6 2 10 0 12 3 0 6 3 6 6 0 4-3 6-6 6s-6-3-6-7c0-3 2-5 3-7-1 2-1 4-1 4 1-4 2-8 4-14z", "#f6c445");
+  }
+
+  function tree() {
+    return treeAt(32, 34, 1.7);
+  }
+
+  function flower() {
+    return circ(32, 30, 6, "#f6c445") +
+      circ(32, 16, 6, "#e36b86") + circ(18, 30, 6, "#e36b86") + circ(46, 30, 6, "#e36b86") +
+      circ(22, 20, 6, "#f3a0b0") + circ(42, 20, 6, "#f3a0b0") +
+      stroke("M32 36 v16", "#3aaa6a", 2.4) +
+      shape("M32 44 q-8 2-6 8M32 48 q8 2 8 8", "#3aaa6a");
+  }
+
+  function leaf() {
+    return shape("M18 46c0-18 14-30 32-32-2 18-14 32-32 32z", "#3aaa6a") +
+      stroke("M22 42 C30 34 40 26 48 16", "#2e9460", 1.6);
+  }
+
+  function field() {
+    return ell(32, 40, 20, 10, "#e8c56b") +
+      stroke("M16 40 q4-10 0-16M24 38 q4-12 0-18M32 38 q4-12 0-20M40 38 q4-12 0-18M48 40 q4-10 0-16", "#e2a93b", 2);
+  }
+
+  function lightning() {
+    return shape("M36 6 L18 36 h12 L26 58 L48 26 H34 Z", "#f6c445");
+  }
+
+  function tiger() {
+    return ell(36, 40, 16, 11, "#f08a24") +
+      circ(18, 36, 9, "#f08a24") +
+      shape("M10 30 l6-8 4 6z", "#f08a24") + shape("M18 28 l5-8 3 7z", "#f08a24") +
+      shape("M12 30 l4-4 2 3z", "#f6c7a4") +
+      stroke("M28 34 q5 2 0 7M36 32 q5 3 0 8M44 35 q4 2 0 6", "#243044", 2) +
+      circ(15, 36, 1.2, "#243044") + circ(21, 35, 1.2, "#243044") +
+      ell(14, 39, 3.2, 2, "#fff") + circ(13, 39, 1.1, "#243044") +
+      stroke("M50 34 q10-10 4 6", "#f08a24", 3) +
+      rect(26, 48, 5, 7, "#f08a24", 2) + rect(40, 48, 5, 7, "#f08a24", 2);
+  }
+
+  function mouse() {
+    return ell(34, 40, 14, 11, "#c5ccd6") +
+      circ(20, 36, 8, "#d5dbe3") +
+      ell(14, 26, 5, 6, "#d5dbe3") + ell(24, 25, 5, 6, "#d5dbe3") +
+      ell(14, 26, 2.4, 3.4, "#f3a0b0") + ell(24, 25, 2.4, 3.4, "#f3a0b0") +
+      circ(17, 36, 1.1, "#243044") + circ(23, 35, 1.1, "#243044") +
+      circ(19, 39, 1.2, "#e36b86") +
+      stroke("M46 38 q12 10 2 16", "#c5ccd6", 2.4) +
+      ell(28, 50, 4, 2, "#c5ccd6") + ell(40, 50, 4, 2, "#c5ccd6");
+  }
+
+  function dog() {
+    return ell(36, 40, 15, 11, "#c48a58") +
+      circ(18, 36, 9, "#c48a58") +
+      shape("M10 32 l4-10 6 6z", "#8d5a32") + shape("M20 30 l6-8 2 8z", "#8d5a32") +
+      circ(15, 36, 1.2, "#243044") + circ(21, 35, 1.2, "#243044") +
+      ell(16, 40, 3, 2,2, "#f6c7a4") + circ(15, 40, 1.2, "#243044") +
+      stroke("M48 36 q8 8-2 12", "#c48a58", 3) +
+      rect(26, 48, 5, 7, "#c48a58", 2) + rect(40, 48, 5, 7, "#c48a58", 2);
+  }
+
+  function cat() {
+    return ell(36, 42, 14, 10, "#f0a030") +
+      circ(20, 36, 9, "#f0a030") +
+      shape("M12 30 l4-10 5 7z", "#f0a030") + shape("M22 28 l6-9 2 9z", "#f0a030") +
+      shape("M14 28 l2-4 2 3z", "#f3a0b0") +
+      circ(17, 36, 1.3, "#243044") + circ(23, 35, 1.3, "#243044") +
+      circ(19, 39, 1.1, "#e36b86") +
+      stroke("M14 38 h-4M24 38 h4M16 41 h-3M23 41 h3", "#243044", 1) +
+      stroke("M48 40 q10-2 6 8", "#f0a030", 2.4);
+  }
+
+  function bird() {
+    return shape("M18 36c8-2 14-10 16-18 6 8 16 10 20 8-8 4-10 10-8 16-8-2-16 0-22 6 2-6-2-10-6-12z", "#3d8fd4") +
+      shape("M20 34c6 2 10 8 8 12-6-2-12-2-16 2 2-6 2-10 8-14z", "#1f6fab") +
+      circ(40, 24, 1.3, "#243044") + shape("M44 26 l8 2-8 2z", "#f08a24");
+  }
+
+  function fish() {
+    return ell(30, 34, 16, 9, "#3d8fd4") +
+      shape("M44 34 l12-8 v16z", "#1f6fab") +
+      circ(20, 32, 1.6, "#243044") + circ(21, 31, 0.6, "#fff") +
+      stroke("M24 34 h12", "#9fd0f2", 2) +
+      shape("M28 24 l4 6-6 1z", "#1f6fab");
+  }
+
+  function horse() {
+    return ell(34, 40, 16, 10, "#8d5a32") +
+      shape("M16 38 c0-10 6-16 10-16 c2 4 2 8 0 12z", "#8d5a32") +
+      shape("M18 22 c4-8 10-6 8 2z", "#243044") +
+      circ(20, 32, 1.2, "#243044") +
+      rect(22, 46, 4, 8, "#8d5a32", 1) + rect(30, 46, 4, 8, "#8d5a32", 1) +
+      rect(40, 46, 4, 8, "#6b4426", 1) + rect(46, 46, 4, 8, "#6b4426", 1) +
+      stroke("M50 36 q8 4 4 10", "#243044", 2);
+  }
+
+  function cow() {
+    return ell(34, 40, 16, 12, "#f4f7fb") +
+      ell(16, 36, 8, 7, "#f4f7fb") +
+      shape("M10 30 l3-7 4 4z", "#e7eef5") + shape("M18 28 l5-6 2 6z", "#e7eef5") +
+      circ(13, 36, 1.2, "#243044") + ell(12, 40, 3, 2, "#f3a0b0") +
+      ell(28, 36, 4, 5, "#9aa8b8") + ell(40, 34, 3, 4, "#9aa8b8") +
+      rect(24, 48, 5, 7, "#e7eef5", 1) + rect(40, 48, 5, 7, "#e7eef5", 1);
+  }
+
+  function pig() {
+    return ell(34, 38, 16, 12, "#f3a0b0") +
+      circ(18, 36, 8, "#f3a0b0") +
+      ell(12, 38, 4, 3, "#f7c2cc") + circ(11, 37, 1, "#e36b86") + circ(14, 37, 1, "#e36b86") +
+      circ(16, 34, 1.1, "#243044") +
+      shape("M12 30 l3-5 3 4z", "#e36b86") +
+      stroke("M48 36 q8 6 0 10", "#e36b86", 2) +
+      rect(24, 48, 4, 6, "#f3a0b0", 1) + rect(40, 48, 4, 6, "#f3a0b0", 1);
+  }
+
+  function rabbit() {
+    return ell(34, 42, 13, 10, "#fff") +
+      circ(22, 38, 8, "#fff") +
+      shape("M16 30 l2-16 5 12z", "#fff") + shape("M24 28 l3-16 4 14z", "#fff") +
+      shape("M17 26 l1-8 2 7z", "#f3a0b0") +
+      circ(19, 38, 1.1, "#243044") + circ(25, 37, 1.1, "#243044") +
+      circ(21, 41, 1.2, "#f3a0b0") +
+      circ(46, 44, 4, "#fff");
+  }
+
+  function chicken() {
+    return ell(34, 40, 14, 11, "#f6c445") +
+      circ(18, 36, 8, "#f6c445") +
+      shape("M12 36 l-8 2 8 3z", "#f08a24") +
+      circ(16, 34, 1.2, "#243044") +
+      shape("M14 20 l4 8 4-6 4 6 3-8-7 2z", "#e25b4a") +
+      shape("M30 48 l3 8 4-8z", "#f08a24") + shape("M38 48 l3 8 4-8z", "#f08a24");
+  }
+
+  function snake() {
+    return stroke("M10 40c8-16 12 8 20-2s8 14 18 0 6-8 8-2", "#3aaa6a", 6) +
+      circ(14, 34, 2, "#243044") + stroke("M18 32 q4-4 2 2", "#e25b4a", 1.4);
+  }
+
+  function dragon() {
+    return stroke("M12 42c8-8 8 6 16-2s6 10 14 0 8-14 12-8", "#3aaa6a", 5) +
+      circ(16, 36, 7, "#3aaa6a") +
+      circ(14, 35, 1.2, "#243044") + shape("M20 36 l8 1-8 3z", "#e25b4a") +
+      shape("M12 30 l3-8 4 6z", "#2e9460") +
+      stroke("M40 28 l4-8M48 26 l2-8M44 34 l6-4", "#f08a24", 2);
+  }
+
+  function bear() {
+    return ell(34, 42, 15, 12, "#8d5a32") +
+      circ(22, 32, 10, "#8d5a32") +
+      circ(14, 24, 4, "#8d5a32") + circ(28, 22, 4, "#8d5a32") +
+      circ(14, 24, 2, "#f3a0b0") + circ(28, 22, 2, "#f3a0b0") +
+      ell(20, 34, 4, 3, "#f6c7a4") + circ(20, 34, 1.4, "#243044") +
+      circ(17, 30, 1.2, "#243044") + circ(24, 29, 1.2, "#243044") +
+      ell(30, 48, 5, 3, "#6b4426") + ell(42, 48, 5, 3, "#6b4426");
+  }
+
+  function monkey() {
+    return ell(34, 42, 13, 11, "#c48a58") +
+      circ(22, 32, 9, "#c48a58") +
+      circ(12, 30, 4, "#c48a58") + circ(28, 26, 4, "#c48a58") +
+      ell(20, 34, 5, 4, "#f6c7a4") +
+      circ(18, 32, 1.2, "#243044") + circ(24, 31, 1.2, "#243044") +
+      stroke("M46 30 q10 16-2 20", "#c48a58", 3);
+  }
+
+  function sheep() {
+    return circ(24, 36, 6, "#fff") + circ(32, 34, 7, "#fff") + circ(40, 36, 6, "#fff") +
+      circ(28, 42, 7, "#fff") + circ(38, 42, 6, "#fff") +
+      ell(16, 40, 6, 5, "#f4f7fb") + circ(14, 38, 1, "#243044") +
+      rect(26, 48, 4, 6, "#243044", 1) + rect(38, 48, 4, 6, "#243044", 1);
+  }
+
+  function bug() {
+    return ell(32, 36, 12, 14, "#f6c445") +
+      ell(32, 22, 7, 6, "#243044") +
+      circ(28, 20, 1.2, "#fff") + circ(36, 20, 1.2, "#fff") +
+      stroke("M20 28 l-8-6M18 36 h-10M20 44 l-8 6M44 28 l8-6M46 36 h10M44 44 l8 6", "#243044", 1.8) +
+      stroke("M32 24 v20", "#e2a93b", 1.4);
+  }
+
+  function bookIcon() {
+    return rect(12, 14, 18, 36, "#3d8fd4", 2) + rect(30, 14, 20, 36, "#e25b4a", 2) +
+      stroke("M30 14 v36", "#fff", 2) +
+      stroke("M17 22 h8M17 28 h8M36 22 h8M36 28 h8", "#fff", 1.6);
+  }
+
+  function pen() {
+    return shape("M40 8 l10 10-22 28-12 4 4-14z", "#3d8fd4") +
+      shape("M40 8 l10 10-6 2-6-8z", "#1f6fab") +
+      shape("M16 42 l4 4 4-8z", "#f6c445");
+  }
+
+  function car() {
+    return shape("M10 36 h44 v10 h-44z", "#e25b4a") +
+      shape("M16 36 l6-12 h16 l8 12z", "#e25b4a") +
+      shape("M22 28 h8 v8 h-8z", "#9fd0f2") + shape("M34 26 h10 v10 h-10z", "#9fd0f2") +
+      circ(18, 48, 5, "#243044") + circ(46, 48, 5, "#243044") +
+      circ(18, 48, 2, "#c0ccd8") + circ(46, 48, 2, "#c0ccd8");
+  }
+
+  function bus() {
+    return rect(10, 16, 44, 30, "#f6c445", 4) +
+      rect(16, 22, 8, 8, "#9fd0f2", 1) + rect(28, 22, 8, 8, "#9fd0f2", 1) + rect(40, 22, 8, 8, "#9fd0f2", 1) +
+      circ(20, 48, 4, "#243044") + circ(46, 48, 4, "#243044");
+  }
+
+  function boat() {
+    return shape("M10 36 h40 l-6 12 h-28z", "#3d8fd4") +
+      stroke("M32 36 V16", "#8d5a32", 2) +
+      shape("M32 16 l16 12 h-16z", "#fff");
+  }
+
+  function plane() {
+    return shape("M8 36 l28-8 16-10 4 4-14 8 6 16-6 2-6-14-10 4z", "#9fd0f2") +
+      shape("M36 18 l8 4-10 4z", "#3d8fd4");
+  }
+
+  function phone() {
+    return rect(22, 8, 20, 48, "#243044", 4) +
+      rect(24, 12, 16, 34, "#9fd0f2", 1) +
+      circ(32, 50, 2, "#fff");
+  }
+
+  function computer() {
+    return rect(12, 14, 40, 26, "#3d8fd4", 2) +
+      rect(16, 18, 32, 18, "#e7f3fb", 1) +
+      rect(28, 40, 8, 6, "#9aa8b8", 1) +
+      rect(20, 46, 24, 4, "#9aa8b8", 1);
+  }
+
+  function money() {
+    return ell(32, 34, 18, 14, "#3aaa6a") +
+      ell(32, 34, 12, 12, "#e5f6ea") +
+      stroke("M32 26 v16M28 30c0-2 8-2 8 2s-8 2-8 4 8 2 8 0", "#2e9460", 2);
+  }
+
+  function bowl() {
+    return shape("M12 28 h40 l-4 16c-1 6-8 8-16 8s-15-2-16-8z", "#f4e2b0") +
+      ell(32, 28, 20, 5, "#fff") +
+      ell(32, 28, 12, 3, "#f6c445") +
+      stroke("M26 16 q2 4-1 6M32 14 q2 4-1 6M38 16 q2 4-1 6", "#c0ccd8", 1.4);
+  }
+
+  function tea() {
+    return shape("M18 24 h24 v14c0 8-5 12-12 12s-12-4-12-12z", "#3aaa6a") +
+      stroke("M42 28 h6 v8 c0 4-4 6-6 4", "#8d5a32", 2) +
+      stroke("M24 18 q2 3-1 4M30 16 q2 3-1 4M36 18 q2 3-1 4", "#c0ccd8", 1.4);
+  }
+
+  function cup() {
+    return shape("M20 18 h22 l-2 26c0 4-4 6-9 6s-9-2-9-6z", "#e25b4a") +
+      ell(31, 18, 11, 3, "#ffd0c8") +
+      stroke("M42 24 h6 v6 c0 4-4 6-6 3", "#c4473a", 2);
+  }
+
+  function chair() {
+    return rect(16, 16, 8, 28, "#8d5a32", 2) +
+      rect(14, 26, 34, 7, "#c48a58", 2) +
+      rect(18, 33, 5, 16, "#8d5a32", 1) +
+      rect(38, 33, 5, 16, "#8d5a32", 1);
+  }
+
+  function table() {
+    return rect(8, 24, 48, 8, "#c48a58", 2) +
+      rect(14, 32, 6, 16, "#8d5a32", 1) +
+      rect(44, 32, 6, 16, "#8d5a32", 1);
+  }
+
+  function bottle() {
+    return rect(27, 8, 10, 10, "#b9ddf5", 2) +
+      shape("M22 18 h20 l4 8 v20 c0 5-5 8-14 8s-14-3-14-8 v-20z", "#3d8fd4") +
+      ell(32, 28, 10, 3, "#d7eef8");
+  }
+
+  function chopsticks() {
+    return ell(32, 46, 16, 7, "#f4e2b0") +
+      stroke("M24 12 l6 30M36 10 l8 32", "#8d5a32", 3.2);
+  }
+
+  function sentence() {
+    return rect(12, 12, 40, 40, "#fff", 4) +
+      stroke("M12 12 h40 v40 h-40 z", "#3d8fd4", 2.4) +
+      stroke("M20 24 h24M20 32 h20M20 40 h16", "#7f8c9b", 2.2);
+  }
+
+  function example() {
+    return rect(14, 10, 36, 44, "#fff8dc", 4) +
+      stroke("M22 24 l5 5 10-12", "#2f9e5a", 3) +
+      stroke("M22 40 h18", "#c48a58", 2.4);
+  }
+
+  function height() {
+    return person({ x: 24, y: 46, s: 0.72, shirt: "#3d8fd4" }) +
+      rect(42, 12, 8, 40, "#f4e2b0", 2) +
+      stroke("M42 18 h10M42 28 h7M42 38 h10M42 48 h7", "#8d5a32", 1.6);
+  }
+
+  function appearance() {
+    return ell(32, 34, 16, 20, "#e7f3fb") +
+      stroke("M16 34 a16 20 0 1 0 32 0 a16 20 0 1 0 -32 0", "#8aa0b4", 3) +
+      circ(32, 30, 6, "#f6c7a4") +
+      stroke("M28 34c1.4 2 6 2 8 0", "#d48474", 1.3) +
+      circ(29, 28, 1, "#243044") + circ(35, 28, 1, "#243044");
+  }
+
+  function dumpling() {
+    return shape("M10 36c2-16 10-22 22-22s20 6 22 22c-6 10-14 12-22 12s-16-2-22-12z", "#f6e2b8") +
+      stroke("M22 32 q5 6 0 10M32 30 q5 8 0 12M42 32 q4 6 0 10", "#e2c48a", 1.6) +
+      shape("M30 14 q8-10 12-2 q-8 2-12 2z", "#3aaa6a");
+  }
+
+  function sand() {
+    return shape("M8 26 h48 l-10 26 h-28z", "#e6c98a") +
+      circ(24, 36, 2.2, "#c4a15a") + circ(34, 42, 2.2, "#f3ddaa") + circ(42, 34, 2, "#c4a15a");
+  }
+
+  function seed() {
+    return shape("M34 10c12 10 14 24 6 36-8 6-18 2-22-8-6-14 2-24 16-28z", "#6b8f3a") +
+      stroke("M32 18 c4 8 4 16 0 26", "#2e9460", 2);
+  }
+
+  function courtyard() {
+    return rect(8, 16, 48, 36, "#f4e2b0", 2) +
+      rect(16, 26, 32, 18, "#8fbf72", 2) +
+      rect(28, 36, 8, 16, "#8d5a32", 1) +
+      treeAt(16, 30, 0.5);
+  }
+
+  function plate() {
+    return ell(32, 36, 20, 8, "#f4f7fb") +
+      ell(32, 34, 14, 5, "#d7e6f5") +
+      stroke("M12 36 a20 8 0 1 0 40 0", "#9bb0c4", 2);
+  }
+
+  function box() {
+    return shape("M14 24 l18-10 18 10 v22 l-18 10-18-10z", "#e2b15a") +
+      shape("M14 24 l18 10 18-10-18-10z", "#f0c56e") +
+      stroke("M32 34 v22", "#c48a3a", 2);
+  }
+
+  function wheel() {
+    return circ(32, 32, 16, "#d7dee6") +
+      circ(32, 32, 5, "#8d5a32") +
+      stroke("M32 16 v10M32 38 v10M16 32 h10M38 32 h10M20 20 l7 7M37 37 l7 7M44 20 l-7 7M27 37 l-7 7", "#243044", 2) +
+      stroke("M16 32 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0", "#243044", 3);
+  }
+
+  function scissors() {
+    return circ(22, 44, 6, "#d7dee6") + circ(42, 44, 6, "#d7dee6") +
+      stroke("M22 38 L40 16M42 38 L24 16", "#9aa8b8", 3) +
+      circ(22, 44, 2, "#fff") + circ(42, 44, 2, "#fff");
+  }
+
+  function fork() {
+    return stroke("M32 28 v22", "#9aa8b8", 3) +
+      stroke("M24 12 v12M32 10 v14M40 12 v12", "#9aa8b8", 3) +
+      stroke("M24 22 q8 6 16 0", "#9aa8b8", 3);
+  }
+
+  function spoon() {
+    return ell(32, 20, 10, 12, "#d7dee6") +
+      stroke("M32 30 v22", "#9aa8b8", 3) +
+      ell(32, 20, 5, 6, "#fff");
+  }
+
+  function fan() {
+    return shape("M32 50 L12 24 Q32 8 52 24 Z", "#e25b4a") +
+      stroke("M32 50 L22 26M32 50 L32 16M32 50 L42 26", "#f6c445", 1.6) +
+      circ(32, 50, 3, "#8d5a32");
+  }
+
+  function comb() {
+    return shape("M14 22 h36 v8 h-36z", "#e25b4a") +
+      stroke("M18 30 v16M24 30 v16M30 30 v16M36 30 v16M42 30 v16", "#c4473a", 2);
+  }
+
+  function brush() {
+    return rect(28, 10, 8, 22, "#8d5a32", 2) +
+      shape("M24 32 h16 l-2 16 h-12z", "#3d8fd4") +
+      stroke("M26 44 h12", "#1f6fab", 2);
+  }
+
+  function lion() {
+    return circ(32, 34, 16, "#e2a93b") +
+      circ(32, 34, 10, "#f6c445") +
+      circ(28, 32, 1.4, "#243044") + circ(36, 32, 1.4, "#243044") +
+      shape("M26 38 h12 l-2 4 h-8z", "#fff") +
+      circ(32, 40, 1.6, "#243044");
+  }
+
+  function shadow() {
+    return person({ x: 28, y: 40, s: 0.8, shirt: "#3d8fd4" }) +
+      ell(44, 50, 12, 4, "#9aa8b8");
+  }
+
+  function middle() {
+    return circ(32, 32, 18, "#fde8e8") +
+      circ(32, 32, 11, "#f6c445") +
+      circ(32, 32, 4, "#e25b4a");
+  }
+
+  function blanket() {
+    return rect(10, 28, 44, 18, "#3d8fd4", 4) +
+      rect(10, 22, 16, 12, "#fff", 3) +
+      stroke("M26 34 q6 4 12 0 q6 4 12 0", "#9fd0f2", 2);
+  }
+
+  function belly() {
+    return ell(32, 38, 16, 14, "#f6c7a4") +
+      circ(32, 22, 8, "#f6c7a4") +
+      circ(29, 21, 1.1, "#243044") + circ(35, 21, 1.1, "#243044") +
+      stroke("M29 25c1 1.4 5 1.4 6 0", "#d48474", 1.2) +
+      ell(32, 40, 3, 4, "#f3b0a4");
+  }
+
+  function beard() {
+    return circ(32, 24, 10, "#f6c7a4") +
+      shape("M20 28c2 14 8 20 12 20s10-6 12-20c-4 6-8 8-12 8s-8-2-12-8z", "#3c2a22") +
+      circ(28, 22, 1.2, "#243044") + circ(36, 22, 1.2, "#243044") +
+      stroke("M28 28c1.4 1.6 6 1.6 8 0", "#d48474", 1.2);
+  }
+
+  function nose() {
+    return circ(32, 28, 14, "#f6c7a4") +
+      shape("M32 22 v10 l-5 4 h10 l-5-4z", "#e0a878") +
+      circ(27, 24, 1.3, "#243044") + circ(37, 24, 1.3, "#243044") +
+      stroke("M27 34c2 2 8 2 10 0", "#d48474", 1.3);
+  }
+
+  function bullet() {
+    return shape("M26 14 h12 v8 h-12z", "#f0c14a") +
+      shape("M24 22 h16 v20 c0 4-4 8-8 8s-8-4-8-8z", "#c48a58") +
+      stroke("M24 28 h16M24 34 h16", "#8d5a32", 1.4);
+  }
+
+  function elephant() {
+    return ell(34, 36, 16, 12, "#b7c3d0") +
+      circ(18, 30, 9, "#b7c3d0") +
+      shape("M14 32 q-8 10 0 18", "#9aa8b8") +
+      shape("M12 24 l4-8 5 5z", "#b7c3d0") +
+      circ(16, 28, 1.3, "#243044") +
+      rect(28, 44, 5, 8, "#9aa8b8", 1) + rect(40, 44, 5, 8, "#9aa8b8", 1);
+  }
+
+  function toilet() {
+    return shape("M18 16 h28 v10 h-28z", "#d7dee6") +
+      ell(32, 38, 16, 12, "#f4f7fb") +
+      ell(32, 38, 8, 6, "#9fd0f2") +
+      stroke("M18 16 h28 v10 h-28 z", "#9aa8b8", 2);
+  }
+
+  function glasses() {
+    return stroke("M10 30 h8", "#243044", 2) +
+      stroke("M14 28 h12 v12 h-12 z", "#3d8fd4", 3) +
+      stroke("M38 28 h12 v12 h-12 z", "#3d8fd4", 3) +
+      stroke("M26 32 h12", "#243044", 2) +
+      stroke("M50 30 h6", "#243044", 2);
+  }
+
+  function mirror() {
+    return shape("M20 10 h24 a6 6 0 0 1 6 6 v28 a6 6 0 0 1 -6 6 h-24 a6 6 0 0 1 -6 -6 v-28 a6 6 0 0 1 6 -6z", "#d7eefb") +
+      stroke("M20 10 h24 a6 6 0 0 1 6 6 v28 a6 6 0 0 1 -6 6 h-24 a6 6 0 0 1 -6 -6 v-28 a6 6 0 0 1 6 -6z", "#7eb6d6", 2.4) +
+      stroke("M28 20 q8 8 0 16", "#fff", 3);
+  }
+
+  function watch() {
+    return stroke("M26 14 h12 v8 h-12 z", "#c48a58", 3) +
+      circ(32, 36, 14, "#243044") +
+      circ(32, 36, 11, "#f4f7fb") +
+      stroke("M32 36 V28", "#e25b4a", 2) +
+      stroke("M32 36 L38 40", "#243044", 2) +
+      stroke("M26 48 h12 v6 h-12 z", "#c48a58", 3);
+  }
+
+  function chess() {
+    return rect(10, 42, 44, 8, "#d7b07a", 2) +
+      stroke("M10 42 h44M10 46 h44M18 42 v8M28 42 v8M38 42 v8M48 42 v8", "#c49a5a", 1) +
+      shape("M30 42 v-6 h-8 l6-8 4 3 5-10 5 10 4-3 6 8 h-8 v6z", "#243044");
+  }
+
+  function card() {
+    return rect(14, 10, 36, 44, "#fff", 4) +
+      stroke("M14 10 h36 v44 h-36 z", "#3d8fd4", 2.4) +
+      rect(20, 18, 24, 14, "#f6c445", 2) +
+      stroke("M20 40 h24", "#9bb0c4", 2);
+  }
+
+  function clothes() {
+    return shape("M24 14 l8 6 8-6 10 8-6 4v24 h-24 v-24 l-6-4z", "#3d8fd4") +
+      shape("M30 20 v8 h4 v-8", "#9fd0f2");
+  }
+
+  function shoe() {
+    return shape("M12 36c8-8 16-8 22-2 l12 2 v8 h-36c-2 0-4-2-2-6z", "#e25b4a") +
+      stroke("M28 32 q4 2 8 0", "#c4473a", 1.6);
+  }
+
+  function hat() {
+    return ell(32, 40, 18, 5, "#3d8fd4") +
+      shape("M20 40c2-14 6-20 12-20s10 6 12 20z", "#3d8fd4") +
+      rect(22, 28, 20, 4, "#e25b4a", 1);
+  }
+
+  function key() {
+    return circ(24, 26, 8, "#f0c14a") + circ(24, 26, 3, "#fffaf0") +
+      rect(30, 24, 20, 4, "#f0c14a", 1) + rect(42, 28, 4, 6, "#f0c14a", 1) + rect(36, 28, 4, 4, "#f0c14a", 1);
+  }
+
+  function gift() {
+    return rect(14, 28, 36, 22, "#e25b4a", 2) +
+      rect(14, 22, 36, 8, "#c4473a", 1) +
+      rect(29, 22, 6, 28, "#f6c445", 1) +
+      stroke("M32 22 c-6-10-16-6-8 2M32 22 c6-10 16-6 8 2", "#f6c445", 2);
+  }
+
+  function ball() {
+    return circ(32, 32, 16, "#f4f7fb") +
+      stroke("M16 32 h32M32 16 c-8 8-8 24 0 32M32 16 c8 8 8 24 0 32", "#3d8fd4", 1.6);
+  }
+
+  function music() {
+    return circ(22, 44, 6, "#7d6ad4") + circ(42, 38, 6, "#7d6ad4") +
+      rect(26, 16, 4, 28, "#7d6ad4", 1) + rect(46, 12, 4, 26, "#7d6ad4", 1) +
+      shape("M30 16 h16 v8 h-16z", "#7d6ad4");
+  }
+
+  function letter() {
+    return rect(10, 16, 44, 32, "#fff", 2) +
+      shape("M10 16 l22 18 22-18", "#e25b4a") +
+      stroke("M10 48 l16-14M54 48 l-16-14", "#f4e2b0", 2);
+  }
+
+  function medicine() {
+    return rect(26, 10, 12, 8, "#e25b4a", 2) +
+      rect(18, 18, 28, 32, "#fff", 4) +
+      stroke("M18 18 h28 v32 h-28 z", "#3d8fd4", 2) +
+      shape("M29 30 h6 v4 h4 v6 h-4 v4 h-6 v-4 h-4 v-6 h4z", "#e25b4a");
+  }
+
+  function flag() {
+    return stroke("M16 10 v44", "#8d5a32", 3) +
+      shape("M18 12 h30 l-6 8 6 8 h-30z", "#e25b4a") +
+      circ(30, 20, 3, "#f6c445");
+  }
+
+  function earth() {
+    return circ(32, 32, 18, "#3d8fd4") +
+      shape("M20 24c6 2 8 6 6 10-4 2-2 8 2 10 4-6 10-6 14-2-2 8-10 12-18 10-10-2-16-10-14-20 4 0 6-4 10-8z", "#3aaa6a") +
+      ell(40, 28, 5, 3, "#8fbf72");
+  }
+
+  function bag() {
+    return shape("M18 28 h28 l-3 20 h-22z", "#c48a58") +
+      shape("M18 28 h28 l-2 8 h-24z", "#a56b3c") +
+      stroke("M24 28 c0-10 16-10 16 0", "#8d5a32", 2.6) +
+      circ(32, 38, 2, "#f0c14a");
+  }
+
+  function knife() {
+    return shape("M18 46 L40 14 c4-6 10-4 8 2 L30 46z", "#d7dee6") +
+      rect(16, 44, 16, 8, "#8d5a32", 2);
+  }
+
+  function camera() {
+    return rect(10, 20, 44, 28, "#243044", 4) +
+      shape("M22 20 l4-6 h12 l4 6z", "#243044") +
+      circ(32, 34, 8, "#3d8fd4") + circ(32, 34, 4, "#9fd0f2");
+  }
+
+  function tv() {
+    return rect(10, 14, 44, 30, "#243044", 3) +
+      rect(14, 18, 36, 22, "#9fd0f2", 1) +
+      stroke("M24 48 l8-4M40 48 l-8-4", "#9aa8b8", 2);
+  }
+
+  function light() {
+    return circ(32, 28, 12, "#f6c445") +
+      rect(27, 40, 10, 6, "#c0ccd8", 1) +
+      rect(29, 46, 6, 4, "#9aa8b8", 1) +
+      stroke("M32 10 v4M16 16 l3 3M48 16 l-3 3M12 28 h4M48 28 h4", "#f0b429", 2);
+  }
+
+  function umbrella() {
+    return shape("M10 34c0-14 10-22 22-22s22 8 22 22z", "#e25b4a") +
+      stroke("M32 12 v30", "#243044", 2) +
+      stroke("M32 42 q8 6 8 0", "#243044", 2) +
+      stroke("M20 34 v-8M32 30 v-10M44 34 v-8", "#c4473a", 1.4);
+  }
+
+  function bike() {
+    return circ(18, 42, 10, "none") +
+      stroke("M8 42 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0", "#243044", 2.4) +
+      stroke("M38 42 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0", "#243044", 2.4) +
+      stroke("M18 42 l10-16 h12 l8 16M28 26 l8 16", "#3d8fd4", 2.4);
+  }
+
+  function train() {
+    return rect(14, 16, 30, 32, "#e25b4a", 6) +
+      rect(20, 22, 18, 10, "#9fd0f2", 2) +
+      circ(24, 40, 3, "#f6c445") + circ(34, 40, 3, "#f6c445") +
+      rect(44, 24, 8, 16, "#c4473a", 2) +
+      stroke("M8 50 h48", "#9aa8b8", 3);
+  }
+
+  function tool() {
+    return shape("M40 10c6 6 4 14-2 16l-16 16c-2 2-6 2-8 0s-2-6 0-8l16-16c2-6 10-8 10-8z", "#9aa8b8") +
+      rect(14, 40, 16, 6, "#8d5a32", 1);
+  }
+
+  function egg() {
+    return shape("M32 10c10 0 16 14 16 24s-8 18-16 18-16-8-16-18 6-24 16-24z", "#fff") +
+      stroke("M32 10c10 0 16 14 16 24s-8 18-16 18-16-8-16-18 6-24 16-24z", "#e7d3a8", 2);
+  }
+
+  function fruit() {
+    return circ(28, 36, 12, "#e25b4a") + circ(40, 34, 11, "#3aaa6a") +
+      shape("M34 22 q4-8 2-12", "#2e9460") + ell(36, 16, 5, 2.4, "#3aaa6a");
+  }
+
+  function vegetable() {
+    return shape("M32 20c8 2 14 12 12 24-8 2-20 0-24-8-4-10 4-18 12-16z", "#f08a24") +
+      shape("M30 22c-2-10 4-14 8-12-2 4-2 8 0 12z", "#3aaa6a");
+  }
+
+  function rice() {
+    return bowl() + ell(26, 26, 2, 3, "#fff") + ell(32, 24, 2, 3, "#fff") + ell(38, 26, 2, 3, "#fff");
+  }
+
+  function bread() {
+    return shape("M14 36c0-10 8-16 18-16s18 6 18 16v8h-36z", "#e2a93b") +
+      stroke("M22 30 q4-4 8 0M34 30 q4-4 8 0", "#c48a3a", 1.6);
+  }
+
+  function cake() {
+    return shape("M16 40 h32 l-3 12 h-26z", "#f3a0b0") +
+      shape("M14 34 h36 l-2 6 h-32z", "#f6c445") +
+      rect(30, 22, 4, 12, "#e25b4a", 1) +
+      shape("M32 16 l2 4 -2 1 -2-1z", "#f08a24");
+  }
+
+  function hand() {
+    return shape("M24 36 v-8 a3 3 0 0 1 6 0 v8M30 34 v-14 a3 3 0 0 1 6 0 v16M36 36 v-10 a3 3 0 0 1 6 0 v14c0 8-6 14-14 14 h-6 c-6 0-10-4-10-10 v-8 a3 3 0 0 1 6 0 v6", "#f6c7a4");
+  }
+
+  function eye() {
+    return seeIcon();
+  }
+
+  function ear() {
+    return hear();
+  }
+
+  function mouth() {
+    return shape("M16 28c0-6 32-6 32 0 0 12-6 20-16 20s-16-8-16-20z", "#e25b4a") +
+      shape("M20 30c2 8 22 8 24 0", "#f3a0b0") + rect(22, 36, 20, 4, "#fff", 1);
+  }
+
+  function head() {
+    return person({ x: 32, y: 48, s: 1.15, shirt: "#3d8fd4" });
+  }
+
+  function foot() {
+    return shoe();
+  }
+
+  function map() {
+    return rect(12, 14, 40, 36, "#e7f3fb", 2) +
+      shape("M20 44 l8-20 6 10 8-16 6 8", "#3aaa6a") +
+      circ(42, 26, 3, "#e25b4a");
+  }
+
+  function danger() {
+    return shape("M32 8 l22 40 h-44z", "#f6c445") +
+      stroke("M32 8 l22 40 h-44z", "#e2a93b", 2) +
+      rect(30, 22, 4, 12, "#243044", 1) + circ(32, 40, 2, "#243044");
+  }
+
+  function safe() {
+    return shape("M32 8 l18 6 v14c0 12-8 20-18 24-10-4-18-12-18-24v-14z", "#3aaa6a") +
+      stroke("M22 32 l6 6 12-14", "#fff", 3);
+  }
+
+  function night() {
+    return rect(8, 8, 48, 48, "#1f3b5b", 8) + moon() + circ(16, 18, 1.4, "#fff") + circ(46, 40, 1.2, "#fff");
+  }
+
+  function morning() {
+    return shape("M8 40 h48 v8 h-48z", "#8fbf72") +
+      shape("M8 40c8-16 40-16 48 0z", "#f6c445") +
+      circ(32, 28, 8, "#f6c445");
+  }
+
+  function color() {
+    return circ(24, 28, 8, "#e25b4a") + circ(38, 26, 8, "#f6c445") + circ(30, 40, 8, "#3d8fd4") + circ(42, 38, 7, "#3aaa6a");
+  }
+
+  function gold() {
+    return shape("M32 8 l6 14 14 2-10 9 3 14-13-8-13 8 3-14-10-9 14-2z", "#f0c14a");
+  }
+
+  function open() {
+    return rect(14, 18, 22, 32, "#8d5a32", 2) +
+      shape("M36 18 h12 v32 h-12z", "#c48a58") +
+      circ(32, 34, 2, "#f0c14a");
+  }
+
+  function close() {
+    return door() + stroke("M44 20 l8 8M52 20 l-8 8", "#e25b4a", 2);
+  }
+
+  function up() {
+    return shape("M32 10 l16 18 h-10 v22 h-12 v-22 h-10z", "#3d8fd4");
+  }
+
+  function down() {
+    return shape("M32 54 l-16-18 h10 v-22 h12 v22 h10z", "#3d8fd4");
+  }
+
+  function no() {
+    return circ(32, 32, 16, "#fde8e8") + stroke("M22 22 l20 20M42 22 L22 42", "#e25b4a", 4);
+  }
+
+  function link() {
+    return stroke("M26 38 l-6 6 a8 8 0 0 1-11-11 l8-8", "#3d8fd4", 4) +
+      stroke("M38 26 l6-6 a8 8 0 0 1 11 11 l-8 8", "#3d8fd4", 4);
+  }
+
+  function name() {
+    return rect(12, 18, 40, 28, "#fff", 3) +
+      stroke("M12 18 h40 v28 h-40 z", "#3d8fd4", 2) +
+      circ(24, 30, 5, "#f6c7a4") +
+      stroke("M34 28 h12M34 34 h10M18 42 h28", "#9bb0c4", 1.6);
+  }
+
+  function rest() {
+    return rect(30, 18, 4, 16, "#f6c7a4", 1) +
+      shape("M22 18c8-8 16 0 8 6 8-6 16 2 6 8-2 8-10 10-14 6 2 4 0 8-4 8 2-6-2-10 0-14-6-2-8-8 4-14z", "#f08a24") +
+      ell(32, 48, 10, 3, "#e7eef5");
+  }
+
+  function wave() {
+    return stroke("M8 30c6 6 8 6 14 0s8-6 14 0 8 6 14 0M8 42c6 6 8 6 14 0s8-6 14 0 8 6 14 0", "#3d8fd4", 3);
+  }
+
+  function elder() {
+    return person({ x: 28, y: 40, hair: "#d7dee8", beard: true, shirt: "#4b93d4" }) + cane(44, 30);
+  }
+
+  function elderWoman() {
+    return person({ x: 32, y: 40, hair: "#d7dee8", bun: true, shirt: "#e36b86", legs: "#7a3e55" });
+  }
+
+  function elders() {
+    return person({ x: 22, y: 42, s: 0.78, hair: "#d7dee8", beard: true, shirt: "#4b93d4" }) +
+      person({ x: 43, y: 44, s: 0.7, hair: "#d7dee8", bun: true, shirt: "#e36b86", legs: "#7a3e55" });
+  }
+
+  function man() {
+    return person({ x: 32, y: 40, shirt: "#3d8fd4" });
+  }
+
+  function woman() {
+    return person({ x: 32, y: 40, bun: true, shirt: "#e36b86", legs: "#7a3e55", hair: "#3c2a22" });
+  }
+
+  function child() {
+    return person({ x: 32, y: 44, s: 0.82, shirt: "#f08a24", hair: "#3c2a22" });
+  }
+
+  function baby() {
+    return circ(32, 30, 10, "#f6c7a4") +
+      circ(28, 28, 1.1, "#243044") + circ(36, 28, 1.1, "#243044") +
+      stroke("M28 33c1.4 1.6 6 1.6 8 0", "#d48474", 1.2) +
+      shape("M20 42c0-6 6-8 12-8s12 2 12 8v6h-24z", "#9fd0f2") +
+      circ(18, 24, 3, "#f6c7a4") + circ(46, 24, 3, "#f6c7a4");
+  }
+
+  function teacher() {
+    return person({ x: 27, y: 40, glasses: true, shirt: "#2f8f62", hair: "#3c2a22" }) + book(42, 32);
+  }
+
+  function student() {
+    return rect(16, 30, 10, 12, "#e25b4a", 2) +
+      person({ x: 36, y: 40, shirt: "#3d8fd4", hair: "#3c2a22" }) + book(44, 36);
+  }
+
+  function friend() {
+    return person({ x: 22, y: 42, s: 0.78, shirt: "#3d8fd4" }) +
+      person({ x: 42, y: 42, s: 0.78, shirt: "#f08a24", bun: true, hair: "#3c2a22" });
+  }
+
+  function crowd() {
+    return person({ x: 18, y: 44, s: 0.62, shirt: "#3d8fd4" }) +
+      person({ x: 32, y: 42, s: 0.7, shirt: "#e25b4a" }) +
+      person({ x: 46, y: 44, s: 0.62, shirt: "#2f8f62", bun: true });
+  }
+
+  function family() {
+    return person({ x: 16, y: 44, s: 0.62, shirt: "#3d8fd4" }) +
+      person({ x: 34, y: 42, s: 0.62, shirt: "#e36b86", bun: true }) +
+      person({ x: 50, y: 48, s: 0.48, shirt: "#f08a24" });
+  }
+
+  function boss() {
+    return person({ x: 28, y: 40, s: 0.86, shirt: "#243044", hair: "#3c2a22" }) +
+      rect(40, 30, 16, 12, "#f4e2b0", 2) +
+      stroke("M43 34 h10M43 38 h7", "#8d5a32", 1.3);
+  }
+
+  function foreign() {
+    return rect(16, 32, 10, 12, "#e07a3d", 2) +
+      person({ x: 36, y: 40, hat: "sun", shirt: "#3d8fd4" });
+  }
+
+  function husband() {
+    return person({ x: 26, y: 42, s: 0.88, shirt: "#3d8fd4" }) + heart(48, 20, 1.55);
+  }
+
+  function wife() {
+    return person({ x: 26, y: 42, s: 0.88, bun: true, shirt: "#e36b86", legs: "#7a3e55" }) + heart(48, 20, 1.55);
+  }
+
+  function honest() {
+    return person({ x: 26, y: 40, s: 0.86, shirt: "#3d8fd4" }) +
+      circ(48, 28, 8, "#e5f6ea") +
+      stroke("M43 28 l3 3 6-7", "#2f9e5a", 2);
+  }
+
+  function care() {
+    return person({ x: 22, y: 44, s: 0.62, hair: "#d7dee8", beard: true, shirt: "#9aa8b8" }) +
+      person({ x: 42, y: 42, s: 0.78, shirt: "#3aaa6a" }) +
+      heart(34, 18, 0.9);
+  }
+
+  function doctor() {
+    return person({ x: 30, y: 40, shirt: "#fff", hair: "#3c2a22" }) +
+      shape("M40 30 h6 v4 h4 v6 h-4 v4 h-6 v-4 h-4 v-6 h4z", "#e25b4a");
+  }
+
+  function farmer() {
+    return person({ x: 28, y: 40, hat: "sun", shirt: "#3aaa6a" }) +
+      stroke("M46 28 q2-8 1-14M42 30 q0-8 2-12M50 30 q2-8 0-12", "#e2a93b", 1.8);
+  }
+
+  function cook() {
+    return person({ x: 24, y: 40, hat: "chef", shirt: "#f4f7fb" }) +
+      shape("M40 36 h16 l-2 10 h-12z", "#e25b4a") + ell(48, 36, 8, 2.2, "#ffd0c8");
+  }
+
+  function worker() {
+    return person({ x: 32, y: 40, hat: "hard", shirt: "#f08a24" });
+  }
+
+  function police() {
+    return person({ x: 32, y: 40, shirt: "#1f4f8a", hair: "#3c2a22" }) +
+      circ(44, 30, 5, "#f0c14a") + shape("M44 27 l1.2 3 h2", "#fff");
+  }
+
+  function king() {
+    return person({ x: 32, y: 42, hat: "crown", shirt: "#7d3fa0", legs: "#4a2468" });
+  }
+
+  function townsman() {
+    return houseBody(8, 34, 16, "#f4e2b0", "#e25b4a") +
+      person({ x: 44, y: 42, s: 0.72, shirt: "#3d8fd4" });
+  }
+
+  function dad() {
+    return person({ x: 30, y: 40, shirt: "#3d8fd4" }) + person({ x: 48, y: 48, s: 0.45, shirt: "#f08a24" });
+  }
+
+  function mom() {
+    return person({ x: 30, y: 40, bun: true, shirt: "#e36b86", legs: "#7a3e55" }) +
+      person({ x: 48, y: 48, s: 0.45, shirt: "#f6c445" });
+  }
+
+  var DRAW = {
+    idea: idea, very: very, yes: yes, number: number, big: big, small: small, good: good, bad: bad,
+    happy: happy, sad: sad, angry: angry, love: love, heart: love, think: think, question: question,
+    speak: speak, see: seeIcon, hear: hear, eat: eat, drink: drink, walk: walk, work: work,
+    clock: clock, always: always, calendar: calendar, sign: sign, rock: rock, house: house,
+    hometown: hometown, school: school, shop: shop, hospital: hospital, city: city, village: village,
+    temple: temple, door: door, bridge: bridge, factory: factory, garden: garden, road: road,
+    window: windowIcon, bed: bed, lamp: lamp, sun: sun, moon: moon, star: star, cloud: cloud,
+    rain: rain, snow: snow, wind: wind, mountain: mountain, water: water, fire: fire, tree: tree,
+    flower: flower, leaf: leaf, field: field, lightning: lightning, tiger: tiger, mouse: mouse,
+    dog: dog, cat: cat, bird: bird, fish: fish, horse: horse, cow: cow, pig: pig, rabbit: rabbit,
+    chicken: chicken, snake: snake, dragon: dragon, bear: bear, monkey: monkey, sheep: sheep, bug: bug,
+    book: bookIcon, pen: pen, car: car, bus: bus, boat: boat, plane: plane, phone: phone,
+    computer: computer, money: money, bowl: bowl, tea: tea, cup: cup, chair: chair, table: table,
+    bottle: bottle, chopsticks: chopsticks, sentence: sentence, example: example, height: height,
+    appearance: appearance, dumpling: dumpling, sand: sand, seed: seed, courtyard: courtyard,
+    chess: chess, card: card, plate: plate, box: box, wheel: wheel, scissors: scissors,
+    fork: fork, spoon: spoon, fan: fan, comb: comb, brush: brush, lion: lion,
+    shadow: shadow, middle: middle, blanket: blanket, belly: belly, beard: beard,
+    nose: nose, bullet: bullet, elephant: elephant, toilet: toilet, glasses: glasses, mirror: mirror,
+    watch: watch, clothes: clothes, shoe: shoe,
+    hat: hat, key: key, gift: gift, ball: ball, music: music, letter: letter, medicine: medicine,
+    flag: flag, earth: earth, bag: bag, knife: knife, camera: camera, tv: tv, light: light,
+    umbrella: umbrella, bike: bike, train: train, tool: tool, egg: egg, fruit: fruit, cake: cake,
+    vegetable: vegetable, rice: rice, bread: bread, hand: hand, eye: eye, ear: ear, mouth: mouth,
+    head: head, foot: foot, map: map, danger: danger, safe: safe, night: night, morning: morning,
+    color: color, gold: gold, open: open, close: close, up: up, down: down, link: link, name: name,
+    rest: rest, wave: wave, no: no, elder: elder, elderWoman: elderWoman, elders: elders, man: man,
+    woman: woman, child: child, baby: baby, teacher: teacher, student: student, friend: friend,
+    crowd: crowd, family: family, boss: boss, foreign: foreign, husband: husband, wife: wife,
+    honest: honest, care: care, doctor: doctor, farmer: farmer, cook: cook, worker: worker,
+    police: police, king: king, townsman: townsman, dad: dad, mom: mom, person: man,
+    elderMan: elder, study: bookIcon, read: bookIcon, write: pen, run: walk, fast: walk,
+    new: star, hot: fire, cold: snow, time: clock, sleep: bed
+  };
+
+  var CHAR = {};
+
+  function assign(chars, name) {
+    for (var i = 0; i < chars.length; i++) CHAR[chars.charAt(i)] = name;
+  }
+
+  assign("老", "elder");
+  assign("人", "person");
+  assign("師师", "teacher");
+  assign("年", "calendar");
+  assign("是", "yes");
+  assign("友朋", "friend");
+  assign("板", "sign");
+  assign("太", "very");
+  assign("百千萬万", "number");
+  assign("姓", "name");
+  assign("頭头", "head");
+  assign("兒儿", "child");
+  assign("公", "elder");
+  assign("婆", "elderWoman");
+  assign("家房屋", "house");
+  assign("實实", "rock");
+  assign("古", "temple");
+  assign("鄉乡", "village");
+  assign("養养", "bowl");
+  assign("虎", "tiger");
+  assign("鼠", "mouse");
+  assign("外", "foreign");
+  assign("國国", "flag");
+  assign("民", "crowd");
+  assign("男女", "person");
+  assign("女", "woman");
+  assign("男", "man");
+  assign("子孩", "child");
+  assign("爸父", "dad");
+  assign("媽妈母", "mom");
+  assign("哥弟", "man");
+  assign("姐妹", "woman");
+  assign("夫妻", "love");
+  assign("夫", "husband");
+  assign("妻", "wife");
+  assign("水河湖海冰", "water");
+  assign("火", "fire");
+  assign("山", "mountain");
+  assign("日", "sun");
+  assign("月", "moon");
+  assign("星", "star");
+  assign("木林森樹树", "tree");
+  assign("花", "flower");
+  assign("草", "leaf");
+  assign("天", "sun");
+  assign("雨", "rain");
+  assign("雪", "snow");
+  assign("風风", "wind");
+  assign("雲云", "cloud");
+  assign("電电", "lightning");
+  assign("車车", "car");
+  assign("馬马", "horse");
+  assign("鳥鸟", "bird");
+  assign("魚鱼", "fish");
+  assign("狗", "dog");
+  assign("貓猫", "cat");
+  assign("牛", "cow");
+  assign("羊", "sheep");
+  assign("豬猪", "pig");
+  assign("雞鸡", "chicken");
+  assign("龍龙", "dragon");
+  assign("虫", "bug");
+  assign("蛇", "snake");
+  assign("兔", "rabbit");
+  assign("熊", "bear");
+  assign("猴", "monkey");
+  assign("門门", "door");
+  assign("窗", "window");
+  assign("書书", "book");
+  assign("筆笔", "pen");
+  assign("學学", "school");
+  assign("校", "school");
+  assign("習习", "study");
+  assign("生", "student");
+  assign("吃", "eat");
+  assign("喝", "drink");
+  assign("飯饭", "bowl");
+  assign("茶", "tea");
+  assign("酒", "cup");
+  assign("肉菜", "bowl");
+  assign("果", "fruit");
+  assign("米", "rice");
+  assign("麵面", "bowl");
+  assign("衣", "clothes");
+  assign("服", "clothes");
+  assign("鞋", "shoe");
+  assign("帽", "hat");
+  assign("手", "hand");
+  assign("足", "foot");
+  assign("口", "mouth");
+  assign("目", "eye");
+  assign("耳", "ear");
+  assign("走", "walk");
+  assign("跑", "run");
+  assign("飛飞", "bird");
+  assign("船", "boat");
+  assign("機机", "tool");
+  assign("錢钱", "money");
+  assign("金", "gold");
+  assign("店", "shop");
+  assign("醫医", "doctor");
+  assign("院", "courtyard");
+  assign("病", "medicine");
+  assign("藥药", "medicine");
+  assign("工", "work");
+  assign("廠厂", "factory");
+  assign("城", "city");
+  assign("市", "city");
+  assign("村", "village");
+  assign("王皇", "king");
+  assign("時时", "clock");
+  assign("間间", "clock");
+  assign("鐘钟", "clock");
+  assign("早", "morning");
+  assign("晚夜", "night");
+  assign("春", "flower");
+  assign("夏", "sun");
+  assign("秋", "leaf");
+  assign("冬", "snow");
+  assign("熱热", "hot");
+  assign("冷", "cold");
+  assign("大", "big");
+  assign("小", "small");
+  assign("多", "number");
+  assign("少", "small");
+  assign("好", "good");
+  assign("壞坏", "bad");
+  assign("新", "new");
+  assign("高", "mountain");
+  assign("快", "fast");
+  assign("慢", "walk");
+  assign("紅红白黑黃黄藍蓝綠绿色", "color");
+  assign("光", "light");
+  assign("明", "light");
+  assign("路", "road");
+  assign("道", "road");
+  assign("站", "train");
+  assign("橋桥", "bridge");
+  assign("田", "field");
+  assign("農农", "farmer");
+  assign("食", "eat");
+  assign("刀", "knife");
+  assign("球", "ball");
+  assign("樂乐", "music");
+  assign("歌", "music");
+  assign("舞", "music");
+  assign("畫画", "pen");
+  assign("影", "shadow");
+  assign("視视", "tv");
+  assign("網网", "computer");
+  assign("信", "letter");
+  assign("報报", "letter");
+  assign("紙纸", "letter");
+  assign("床", "bed");
+  assign("桌", "table");
+  assign("椅", "chair");
+  assign("杯", "cup");
+  assign("瓶", "bottle");
+  assign("筷", "chopsticks");
+  assign("句", "sentence");
+  assign("例", "example");
+  assign("樣样", "appearance");
+  assign("棋", "chess");
+  assign("餃饺", "dumpling");
+  assign("沙", "sand");
+  assign("種种籽", "seed");
+  assign("尺", "height");
+  assign("個个", "person");
+  assign("本", "book");
+  assign("牌", "sign");
+  assign("蟲", "bug");
+  assign("騙骗", "bad");
+  assign("肚", "belly");
+  assign("鬍胡须鬚", "beard");
+  assign("鼻", "nose");
+  assign("彈弹", "bullet");
+  assign("柿桔橘椰橙莓蘋苹", "fruit");
+  assign("鏡镜", "glasses");
+  assign("燈灯", "lamp");
+  assign("開开", "open");
+  assign("關关", "close");
+  assign("上", "up");
+  assign("下", "down");
+  assign("中", "middle");
+  assign("心", "heart");
+  assign("愛爱", "love");
+  assign("想", "think");
+  assign("問问", "question");
+  assign("見见", "see");
+  assign("聽听", "hear");
+  assign("說说話话语", "speak");
+  assign("讀读", "read");
+  assign("寫写", "write");
+  assign("安", "safe");
+  assign("危", "danger");
+  assign("喜笑", "happy");
+  assign("哭", "sad");
+  assign("怒", "angry");
+  assign("怕", "sad");
+  assign("死", "rest");
+  assign("名", "name");
+  assign("文", "book");
+  assign("字", "pen");
+  assign("力", "work");
+  assign("動动", "walk");
+  assign("聲声音", "music");
+  assign("氣气", "wind");
+  assign("石", "rock");
+  assign("土", "field");
+  assign("車", "car");
+  assign("腦脑", "head");
+  assign("一二三四五六七八九十", "number");
+  assign("的", "link");
+  assign("了", "yes");
+  assign("闆", "sign");
+  assign("不", "no");
+  assign("出", "door");
+  assign("地", "earth");
+  assign("利", "money");
+  assign("分", "clock");
+  assign("有", "yes");
+  assign("前", "walk");
+  assign("打", "hand");
+  assign("來", "walk");
+  assign("事", "work");
+  assign("縣", "city");
+  assign("主", "person");
+  assign("後", "clock");
+  assign("亞", "earth");
+  assign("會", "friend");
+  assign("發", "letter");
+  assign("成", "yes");
+  assign("加", "number");
+  assign("以", "link");
+  assign("得", "yes");
+  assign("作", "work");
+  assign("期", "calendar");
+  assign("合", "link");
+  assign("體", "person");
+  assign("無", "no");
+  assign("回", "always");
+  assign("西", "map");
+  assign("自", "person");
+  assign("性", "heart");
+  assign("克", "good");
+  assign("可", "yes");
+  assign("平", "safe");
+  assign("之", "link");
+  assign("特", "star");
+  assign("到", "walk");
+  assign("反", "no");
+  assign("物", "bag");
+  assign("包", "bag");
+  assign("南", "map");
+  assign("場", "field");
+  assign("然", "yes");
+  assign("全", "good");
+  assign("員", "person");
+  assign("區", "city");
+  assign("法", "book");
+  assign("意", "think");
+  assign("行", "walk");
+  assign("方", "map");
+  assign("於", "link");
+  assign("交", "road");
+  assign("們", "crowd");
+  assign("買", "money");
+  assign("賣", "shop");
+  assign("東", "sun");
+  assign("北", "moon");
+  assign("長", "road");
+  assign("面", "head");
+  assign("裡裏", "house");
+  assign("過", "road");
+  assign("從", "walk");
+  assign("把", "hand");
+  assign("請", "speak");
+  assign("謝", "happy");
+  assign("課題", "book");
+  assign("園", "garden");
+  assign("務", "work");
+  assign("運", "ball");
+  assign("館", "house");
+  assign("點", "star");
+  assign("現", "see");
+  assign("當", "clock");
+  assign("應", "yes");
+  assign("經", "book");
+  assign("認", "think");
+  assign("識", "book");
+  assign("護", "safe");
+  assign("變", "lightning");
+  assign("葉叶", "leaf");
+  assign("鴨鸭", "bird");
+  assign("獅狮", "lion");
+  assign("蚊", "bug");
+  assign("鏡镜", "mirror");
+  assign("鼻", "nose");
+  assign("孫孙", "child");
+  assign("裙褲裤襪袜", "clothes");
+  assign("靴", "shoe");
+  assign("盤盘", "plate");
+  assign("箱盒櫃柜", "box");
+  assign("輪轮", "wheel");
+  assign("盆", "bowl");
+  assign("剪", "scissors");
+  assign("錶", "watch");
+  assign("套", "clothes");
+  assign("槽池", "water");
+  assign("假", "calendar");
+  assign("髮发", "head");
+  assign("泥", "rock");
+  assign("墨", "pen");
+  assign("庫库", "house");
+  assign("汽", "water");
+  assign("汙污", "water");
+  assign("涼凉", "cold");
+  assign("術术", "tool");
+  assign("兇凶", "danger");
+  assign("叉", "fork");
+  assign("勺", "spoon");
+  assign("扇", "fan");
+  assign("梳", "comb");
+  assign("刷", "brush");
+  assign("爐炉", "fire");
+  assign("罐", "bottle");
+  assign("竹", "tree");
+  assign("被", "blanket");
+
+  var RULES = [
+    ["old lady", "elderWoman"],
+    ["old man", "elderMan"],
+    ["old fellow", "elderMan"],
+    ["old friend", "friend"],
+    ["ordinary people", "crowd"],
+    ["common people", "crowd"],
+    ["hometown", "hometown"],
+    ["home town", "hometown"],
+    ["home state", "hometown"],
+    ["grandmother", "elderWoman"],
+    ["grandfather", "elderMan"],
+    ["grandma", "elderWoman"],
+    ["grandpa", "elderMan"],
+    ["middle aged", "person"],
+    ["orange color", "color"],
+    ["blanket", "blanket"],
+    ["quilt", "blanket"],
+    ["skirt", "clothes"],
+    ["pants", "clothes"],
+    ["trousers", "clothes"],
+    ["socks", "clothes"],
+    ["sock", "clothes"],
+    ["brush", "brush"],
+    ["grandson", "child"],
+    ["granddaughter", "child"],
+    ["plate", "plate"],
+    ["dish", "plate"],
+    ["cupboard", "box"],
+    ["cabinet", "box"],
+    ["chest", "box"],
+    ["box", "box"],
+    ["belly", "person"],
+    ["stomach", "person"],
+    ["leaf", "leaf"],
+    ["leaves", "leaf"],
+    ["wheel", "wheel"],
+    ["mirror", "mirror"],
+    ["scissors", "scissors"],
+    ["shears", "scissors"],
+    ["clippers", "scissors"],
+    ["fork", "fork"],
+    ["bullet", "bullet"],
+    ["fan", "fan"],
+    ["pond", "water"],
+    ["pool", "water"],
+    ["bamboo", "tree"],
+    ["mustache", "beard"],
+    ["beard", "elder"],
+    ["duck", "bird"],
+    ["nose", "nose"],
+    ["pillar", "house"],
+    ["manuscript", "pen"],
+    ["draft", "pen"],
+    ["eggplant", "vegetable"],
+    ["spoon", "spoon"],
+    ["apricot", "fruit"],
+    ["pomelo", "fruit"],
+    ["persimmon", "fruit"],
+    ["tangerine", "fruit"],
+    ["jujube", "fruit"],
+    ["coconut", "fruit"],
+    ["raspberry", "fruit"],
+    ["orange", "fruit"],
+    ["plum", "fruit"],
+    ["comb", "comb"],
+    ["stove", "fire"],
+    ["lion", "lion"],
+    ["mosquito", "bug"],
+    ["boots", "shoe"],
+    ["boot", "shoe"],
+    ["jar", "bottle"],
+    ["pitcher", "bottle"],
+    ["shadow", "shadow"],
+    ["brain", "head"],
+    ["movie", "camera"],
+    ["cinema", "camera"],
+    ["film", "camera"],
+    ["lifetime", "calendar"],
+    ["fraud", "bad"],
+    ["cheater", "bad"],
+    ["swindler", "bad"],
+    ["chopstick", "chopsticks"],
+    ["chopsticks", "chopsticks"],
+    ["courtyard", "courtyard"],
+    ["yard", "courtyard"],
+    ["dumpling", "dumpling"],
+    ["dumplings", "dumpling"],
+    ["stuffed bun", "dumpling"],
+    ["steamed bun", "dumpling"],
+    ["bun", "dumpling"],
+    ["chair", "chair"],
+    ["stool", "chair"],
+    ["table", "table"],
+    ["desk", "table"],
+    ["bottle", "bottle"],
+    ["cup", "cup"],
+    ["mug", "cup"],
+    ["glass", "cup"],
+    ["sentence", "sentence"],
+    ["phrase", "sentence"],
+    ["example", "example"],
+    ["height", "height"],
+    ["days", "sun"],
+    ["daytime", "sun"],
+    ["appearance", "appearance"],
+    ["manner", "appearance"],
+    ["chess", "chess"],
+    ["sand", "sand"],
+    ["grit", "sand"],
+    ["seed", "seed"],
+    ["notebook", "book"],
+    ["trademark", "sign"],
+    ["brand", "sign"],
+    ["ice cream", "bowl"],
+    ["hot dog", "bowl"],
+    ["cell phone", "phone"],
+    ["mobile phone", "phone"],
+    ["telephone", "phone"],
+    ["airplane", "plane"],
+    ["railway", "train"],
+    ["post office", "letter"],
+    ["high school", "school"],
+    ["primary school", "school"],
+    ["husband", "husband"],
+    ["wife", "wife"],
+    ["teacher", "teacher"],
+    ["professor", "teacher"],
+    ["student", "student"],
+    ["tiger", "tiger"],
+    ["mouse", "mouse"],
+    ["rat", "mouse"],
+    ["boss", "boss"],
+    ["proprietor", "boss"],
+    ["manager", "boss"],
+    ["honest", "honest"],
+    ["naive", "honest"],
+    ["frank", "honest"],
+    ["elderly", "elders"],
+    ["pension", "care"],
+    ["provide for", "care"],
+    ["villager", "townsman"],
+    ["townsman", "townsman"],
+    ["townsmen", "townsman"],
+    ["fellow villager", "townsman"],
+    ["ancient", "temple"],
+    ["age old", "temple"],
+    ["always", "always"],
+    ["constantly", "always"],
+    ["foreigner", "foreign"],
+    ["foreign", "foreign"],
+    ["laos", "flag"],
+    ["doctor", "doctor"],
+    ["nurse", "doctor"],
+    ["hospital", "hospital"],
+    ["medicine", "medicine"],
+    ["police", "police"],
+    ["soldier", "police"],
+    ["farmer", "farmer"],
+    ["factory", "factory"],
+    ["worker", "worker"],
+    ["king", "king"],
+    ["emperor", "king"],
+    ["queen", "king"],
+    ["friend", "friend"],
+    ["family", "family"],
+    ["father", "dad"],
+    ["mother", "mom"],
+    ["parent", "family"],
+    ["baby", "baby"],
+    ["infant", "baby"],
+    ["child", "child"],
+    ["boy", "child"],
+    ["girl", "child"],
+    ["lady", "elderWoman"],
+    ["gentleman", "elderMan"],
+    ["woman", "woman"],
+    ["man", "man"],
+    ["people", "crowd"],
+    ["person", "person"],
+    ["dog", "dog"],
+    ["cat", "cat"],
+    ["horse", "horse"],
+    ["cow", "cow"],
+    ["ox", "cow"],
+    ["pig", "pig"],
+    ["sheep", "sheep"],
+    ["chicken", "chicken"],
+    ["bird", "bird"],
+    ["fish", "fish"],
+    ["snake", "snake"],
+    ["dragon", "dragon"],
+    ["rabbit", "rabbit"],
+    ["monkey", "monkey"],
+    ["bear", "bear"],
+    ["bee", "bug"],
+    ["insect", "bug"],
+    ["school", "school"],
+    ["study", "study"],
+    ["learn", "study"],
+    ["exam", "study"],
+    ["book", "book"],
+    ["read", "read"],
+    ["write", "write"],
+    ["letter", "letter"],
+    ["phone", "phone"],
+    ["computer", "computer"],
+    ["internet", "computer"],
+    ["television", "tv"],
+    ["movie", "camera"],
+    ["camera", "camera"],
+    ["photo", "camera"],
+    ["music", "music"],
+    ["song", "music"],
+    ["sing", "music"],
+    ["car", "car"],
+    ["bus", "bus"],
+    ["train", "train"],
+    ["bicycle", "bike"],
+    ["bike", "bike"],
+    ["boat", "boat"],
+    ["ship", "boat"],
+    ["plane", "plane"],
+    ["road", "road"],
+    ["street", "road"],
+    ["bridge", "bridge"],
+    ["house", "house"],
+    ["home", "house"],
+    ["room", "house"],
+    ["door", "door"],
+    ["window", "window"],
+    ["bed", "bed"],
+    ["sleep", "bed"],
+    ["city", "city"],
+    ["county", "city"],
+    ["capital", "city"],
+    ["village", "village"],
+    ["town", "village"],
+    ["country", "flag"],
+    ["nation", "flag"],
+    ["china", "flag"],
+    ["chinese", "flag"],
+    ["taiwan", "flag"],
+    ["mountain", "mountain"],
+    ["river", "water"],
+    ["sea", "water"],
+    ["lake", "water"],
+    ["water", "water"],
+    ["fire", "fire"],
+    ["rain", "rain"],
+    ["snow", "snow"],
+    ["wind", "wind"],
+    ["cloud", "cloud"],
+    ["sun", "sun"],
+    ["moon", "moon"],
+    ["star", "star"],
+    ["tree", "tree"],
+    ["flower", "flower"],
+    ["rice", "rice"],
+    ["tea", "tea"],
+    ["food", "bowl"],
+    ["meal", "bowl"],
+    ["eat", "eat"],
+    ["drink", "drink"],
+    ["fruit", "fruit"],
+    ["money", "money"],
+    ["gold", "gold"],
+    ["shop", "shop"],
+    ["store", "shop"],
+    ["market", "shop"],
+    ["work", "work"],
+    ["job", "work"],
+    ["clock", "clock"],
+    ["hour", "clock"],
+    ["year", "calendar"],
+    ["month", "calendar"],
+    ["today", "calendar"],
+    ["time", "time"],
+    ["morning", "morning"],
+    ["night", "night"],
+    ["evening", "night"],
+    ["heart", "heart"],
+    ["love", "love"],
+    ["happy", "happy"],
+    ["sad", "sad"],
+    ["cry", "sad"],
+    ["angry", "angry"],
+    ["think", "think"],
+    ["question", "question"],
+    ["speak", "speak"],
+    ["say", "speak"],
+    ["talk", "speak"],
+    ["listen", "hear"],
+    ["hear", "hear"],
+    ["see", "see"],
+    ["look", "see"],
+    ["walk", "walk"],
+    ["run", "run"],
+    ["hand", "hand"],
+    ["head", "head"],
+    ["eye", "eye"],
+    ["ear", "ear"],
+    ["mouth", "mouth"],
+    ["book", "book"],
+    ["pen", "pen"],
+    ["clothes", "clothes"],
+    ["shoe", "shoe"],
+    ["hat", "hat"],
+    ["bag", "bag"],
+    ["gift", "gift"],
+    ["key", "key"],
+    ["ball", "ball"],
+    ["sport", "ball"],
+    ["game", "ball"],
+    ["music", "music"],
+    ["medicine", "medicine"],
+    ["sick", "medicine"],
+    ["hospital", "hospital"],
+    ["danger", "danger"],
+    ["safe", "safe"],
+    ["death", "rest"],
+    ["dead", "rest"],
+    ["die", "rest"],
+    ["name", "name"],
+    ["number", "number"],
+    ["color", "color"],
+    ["red", "color"],
+    ["blue", "color"],
+    ["green", "color"],
+    ["white", "color"],
+    ["black", "color"],
+    ["big", "big"],
+    ["small", "small"],
+    ["good", "good"],
+    ["bad", "bad"],
+    ["new", "new"],
+    ["hot", "hot"],
+    ["cold", "cold"],
+    ["fast", "fast"],
+    ["open", "open"],
+    ["close", "close"],
+    ["up", "up"],
+    ["down", "down"],
+    ["king", "king"],
+    ["light", "light"],
+    ["lamp", "lamp"],
+    ["map", "map"],
+    ["world", "earth"],
+    ["earth", "earth"],
+    ["flag", "flag"],
+    ["sign", "sign"],
+    ["board", "sign"],
+    ["rock", "rock"],
+    ["stone", "rock"],
+    ["solid", "rock"],
+    ["real", "rock"],
+    ["temple", "temple"],
+    ["church", "temple"],
+    ["god", "temple"],
+    ["cook", "cook"],
+    ["kitchen", "cook"],
+    ["farm", "field"],
+    ["field", "field"],
+    ["garden", "garden"],
+    ["umbrella", "umbrella"],
+    ["knife", "knife"],
+    ["tool", "tool"],
+    ["egg", "egg"],
+    ["bread", "bread"],
+    ["cake", "cake"],
+    ["birthday", "cake"],
+    ["wrist watch", "watch"],
+    ["moisture", "water"],
+    ["canada", "flag"],
+    ["italy", "flag"],
+    ["australia", "flag"],
+    ["taiwan", "flag"],
+    ["egypt", "flag"],
+    ["generous", "good"],
+    ["confidence", "heart"],
+    ["nature", "tree"],
+    ["master", "teacher"],
+    ["break up", "sad"],
+    ["tank top", "clothes"],
+    ["light refreshments", "dumpling"],
+    ["don t worry", "safe"],
+    ["reservoir", "water"],
+    ["washbasin", "water"],
+    ["wash basin", "water"],
+    ["aunt", "mom"],
+    ["most", "number"],
+    ["airport", "plane"],
+    ["daily journal", "letter"],
+    ["newspaper", "letter"],
+    ["vegetable", "vegetable"],
+    ["train", "train"],
+    ["station", "train"],
+    ["bike", "bike"],
+    ["plane", "plane"],
+    ["boat", "boat"],
+    ["car", "car"],
+    ["phone", "phone"],
+    ["computer", "computer"],
+    ["television", "tv"],
+    ["camera", "camera"],
+    ["letter", "letter"],
+    ["money", "money"],
+    ["gold", "gold"],
+    ["tree", "tree"],
+    ["flower", "flower"],
+    ["mountain", "mountain"],
+    ["rain", "rain"],
+    ["snow", "snow"],
+    ["sun", "sun"],
+    ["moon", "moon"],
+    ["star", "star"],
+    ["fire", "fire"],
+    ["water", "water"],
+    ["wind", "wind"],
+    ["cloud", "cloud"],
+    ["house", "house"],
+    ["school", "school"],
+    ["shop", "shop"],
+    ["city", "city"],
+    ["village", "village"],
+    ["door", "door"],
+    ["road", "road"],
+    ["bridge", "bridge"],
+    ["happy", "happy"],
+    ["love", "love"],
+    ["heart", "heart"],
+    ["friend", "friend"],
+    ["family", "family"],
+    ["child", "child"],
+    ["baby", "baby"],
+    ["woman", "woman"],
+    ["people", "crowd"],
+    ["person", "person"],
+    ["old", "elder"],
+    ["aged", "elders"],
+    ["venerable", "elder"]
+  ];
+
+  function normalize(value) {
+    return String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function has(text, phrase) {
+    return (" " + text + " ").indexOf(" " + phrase + " ") !== -1;
+  }
+
+  var EXTRA = {
+    go: "walk", come: "walk", went: "walk", going: "walk", leave: "walk", arrive: "walk",
+    enter: "door", exit: "door", return: "always", back: "always", turn: "always",
+    take: "hand", give: "hand", get: "hand", put: "hand", hold: "hand", bring: "hand",
+    make: "tool", build: "tool", use: "tool", fix: "tool", equipment: "tool", tool: "tool",
+    form: "pen", model: "appearance", type: "pen", pattern: "appearance", style: "appearance",
+    test: "study", exam: "study", practice: "study", training: "study", train: "study", learn: "study",
+    plan: "calendar", schedule: "calendar", date: "calendar", week: "calendar", today: "calendar",
+    rest: "bed", sleep: "bed", dream: "night", tired: "bed",
+    message: "letter", news: "letter", information: "letter", note: "letter", mail: "letter",
+    coffee: "cup", milk: "cup", juice: "cup", soup: "bowl", noodle: "bowl", noodles: "bowl",
+    bread: "bread", cake: "bread", egg: "egg", fruit: "fruit", apple: "fruit", vegetable: "vegetable",
+    system: "computer", program: "computer", software: "computer", data: "computer", network: "computer",
+    change: "lightning", electricity: "lightning", power: "lightning", energy: "fire",
+    disaster: "danger", accident: "danger", war: "danger", attack: "danger", problem: "question",
+    record: "pen", write: "pen", writing: "pen", draw: "pen", picture: "camera", photo: "camera",
+    series: "number", list: "number", count: "number", amount: "number", price: "money", cost: "money",
+    pay: "money", bank: "money", buy: "money", sell: "shop", cheap: "money", expensive: "money",
+    clean: "water", wash: "water", bath: "water", swim: "water", swimming: "water", sea: "water",
+    firm: "rock", strong: "good", hard: "rock", heavy: "rock", soft: "cloud", light: "light",
+    praise: "happy", celebrate: "happy", party: "happy", smile: "happy", laugh: "happy", fun: "happy",
+    free: "bird", fly: "bird", bird: "bird", air: "wind", sky: "cloud", weather: "cloud",
+    reason: "think", idea: "think", concept: "think", think: "think", know: "think", knowledge: "book",
+    feel: "heart", feeling: "heart", emotion: "heart", hope: "heart", wish: "heart",
+    contact: "phone", call: "phone", talk: "speak", discuss: "speak", say: "speak", tell: "speak",
+    ask: "question", answer: "yes", question: "question", why: "question", how: "question",
+    what: "question", where: "map", when: "clock", who: "person", which: "question",
+    simple: "light", clear: "light", easy: "good", difficult: "think", important: "star", special: "star",
+    volunteer: "person", person: "person", people: "crowd", group: "crowd", team: "crowd",
+    common: "crowd", public: "crowd", society: "crowd", each: "number", every: "number", all: "number",
+    first: "up", last: "down", next: "walk", previous: "walk", original: "book", quality: "good",
+    both: "friend", together: "friend", meet: "friend", meeting: "friend", friend: "friend",
+    around: "always", still: "clock", again: "always", always: "always", often: "clock",
+    very: "very", really: "yes", yes: "yes", no: "no", not: "no", none: "no",
+    be: "yes", is: "yes", are: "yes", am: "yes", was: "yes", were: "yes", been: "yes",
+    have: "yes", has: "yes", had: "yes", can: "yes", able: "yes",
+    me: "person", my: "person", you: "person", your: "person", we: "crowd", they: "crowd",
+    he: "man", she: "woman", him: "man", her: "woman", man: "man", woman: "woman", child: "child",
+    boy: "child", girl: "child", baby: "baby", son: "child", daughter: "child",
+    this: "card", that: "card", these: "card", those: "card", it: "card", its: "card",
+    to: "link", of: "link", in: "link", on: "link", at: "link", for: "link", with: "link",
+    from: "link", by: "link", as: "link", and: "link", or: "link", if: "link", so: "link",
+    the: "card", a: "card", an: "card", lit: "book",
+    play: "ball", game: "ball", sport: "ball", ball: "ball", music: "music", song: "music",
+    food: "bowl", eat: "eat", drink: "drink", tea: "tea", water: "water", fire: "fire",
+    house: "house", home: "house", room: "house", door: "door", window: "window",
+    school: "school", student: "student", teacher: "teacher", book: "book", study: "study",
+    work: "work", job: "work", company: "city", office: "work", factory: "factory",
+    car: "car", bus: "bus", train: "train", bike: "bike", boat: "boat", plane: "plane", road: "road",
+    city: "city", village: "village", country: "flag", china: "flag", chinese: "flag",
+    mountain: "mountain", river: "water", tree: "tree", flower: "flower", sun: "sun", moon: "moon",
+    rain: "rain", snow: "snow", wind: "wind", hot: "hot", cold: "cold", day: "sun", night: "night",
+    year: "calendar", time: "clock", clock: "clock", morning: "morning", evening: "night",
+    money: "money", gold: "gold", shop: "shop", hospital: "hospital", doctor: "doctor",
+    love: "love", happy: "happy", sad: "sad", angry: "angry", heart: "heart",
+    big: "big", small: "small", good: "good", bad: "bad", new: "new", old: "elder",
+    open: "open", close: "close", up: "up", down: "down", fast: "fast", slow: "walk",
+    see: "see", look: "see", watch: "see", listen: "hear", hear: "hear",
+    hand: "hand", head: "head", eye: "eye", ear: "ear", mouth: "mouth", foot: "foot",
+    clothes: "clothes", shoe: "shoe", hat: "hat", bag: "bag", key: "key", gift: "gift",
+    phone: "phone", computer: "computer", letter: "letter", map: "map", flag: "flag",
+    animal: "dog", dog: "dog", cat: "cat", fish: "fish", horse: "horse", bird: "bird",
+    tiger: "tiger", mouse: "mouse", dragon: "dragon",
+    king: "king", police: "police", farmer: "farmer", family: "family", father: "dad", mother: "mom",
+    husband: "husband", wife: "wife", friend: "friend", foreign: "foreign", boss: "boss",
+    body: "person", life: "heart", health: "doctor", sick: "medicine", medicine: "medicine",
+    language: "speak", word: "sentence", words: "sentence", speech: "speak", story: "book",
+    paper: "letter", page: "book", class: "school", lesson: "book", question: "question",
+    number: "number", color: "color", red: "color", blue: "color", green: "color",
+    white: "color", black: "color", world: "earth", earth: "earth", place: "map", area: "map",
+    side: "map", part: "card", kind: "card", way: "road", thing: "bag", things: "bag",
+    start: "up", stop: "down", end: "down", begin: "up", finish: "yes", help: "care",
+    need: "question", want: "heart", like: "heart", please: "speak", thank: "happy", thanks: "happy",
+    sorry: "sad", hello: "speak", goodbye: "walk", name: "name", age: "calendar",
+    today: "sun", tomorrow: "sun", yesterday: "moon", now: "clock", then: "clock",
+    here: "map", there: "map", inside: "house", outside: "door", left: "walk", right: "walk",
+    long: "road", short: "small", high: "mountain", low: "down", far: "road", near: "house",
+    many: "number", much: "number", few: "small", more: "up", less: "down", some: "number",
+    same: "yes", different: "question", other: "card", another: "card", only: "number", one: "number",
+    two: "number", three: "number", four: "number", five: "number",
+    young: "child", elder: "elder", elderly: "elders", aged: "elders",
+    care: "care", society: "crowd", accountant: "money", international: "earth",
+    domestic: "house", internal: "house", rent: "house", times: "clock", meanwhile: "clock",
+    timely: "clock", possible: "question", probable: "question", reliable: "yes",
+    dissatisfied: "sad", except: "no", misunderstanding: "question", individual: "person",
+    whole: "earth", altogether: "number", forget: "think", inherent: "person",
+    among: "crowd", wrong: "bad", soon: "clock",
+    face: "head", sound: "music", law: "book", army: "police", business: "shop",
+    customer: "person", product: "shop", weight: "rock", poet: "pen", author: "pen",
+    written: "pen", copy: "pen", official: "person", minister: "person", director: "person",
+    politician: "person", screen: "tv", crime: "danger", evil: "danger", force: "work",
+    wait: "clock", keep: "safe", send: "letter", choose: "yes", win: "good", lose: "sad",
+    point: "hand", order: "number", after: "clock", state: "flag", increase: "up",
+    fall: "down", collapse: "down", pass: "walk", research: "study", examination: "study",
+    quiet: "night", guide: "map", agreement: "letter", develop: "up", expand: "up",
+    spread: "up", extend: "up", promote: "up", suffer: "sad", elegant: "flower",
+    fierce: "angry", ceremony: "gift", tear: "sad", exchange: "money", rely: "friend",
+    situation: "map", general: "person", project: "work", value: "money", cause: "think",
+    treat: "doctor", out: "door", over: "up", away: "walk", off: "close", well: "good",
+    into: "door", also: "link", half: "number", useful: "tool", wrong: "bad", soon: "clock",
+    noon: "sun", everything: "earth", certainly: "yes", surely: "yes", exactly: "yes",
+    commonly: "crowd", repeatedly: "always", however: "question", whether: "question",
+    existence: "earth", businessperson: "shop", greatly: "big", lots: "number",
+    intermediate: "middle", within: "house", else: "card", other: "card",
+    elephant: "elephant", toilet: "toilet", bathroom: "toilet", restroom: "toilet",
+    watch: "watch", wristwatch: "watch", clock: "clock", glasses: "glasses", spectacles: "glasses",
+    beard: "beard", mustache: "beard", moustache: "beard", nose: "nose", belly: "belly", stomach: "belly",
+    bullet: "bullet", fat: "person", fatty: "person", brain: "head",
+    persimmon: "fruit", tangerine: "fruit", coconut: "fruit", orange: "fruit", raspberry: "fruit",
+    plum: "fruit", apricot: "fruit", pomelo: "fruit", jujube: "fruit", eggplant: "vegetable",
+    japan: "flag", japanese: "flag", festival: "happy", holiday: "sun", diary: "book",
+    balcony: "house", stair: "up", stairs: "up", step: "up", steps: "up", supermarket: "shop",
+    bride: "woman", shampoo: "bottle", salary: "money", wage: "money", sink: "water", basin: "water",
+    glove: "clothes", gloves: "clothes", finger: "hand", handshake: "hand", calendar: "calendar",
+    building: "city", hall: "house", mirror: "mirror", email: "computer", fraud: "bad", cheat: "bad",
+    swindler: "bad", cheater: "bad", crowd: "crowd", throng: "crowd", adult: "person", grownup: "person",
+    human: "person", acquaintance: "friend", enemy: "danger", poet: "pen", actor: "person", artist: "person",
+    tourist: "walk", visitor: "walk", blind: "glasses", operation: "hospital", surgery: "hospital",
+    opponent: "person", player: "ball", murderer: "danger", metro: "train", subway: "train",
+    afternoon: "sun", score: "number", remember: "think", development: "up", experience: "book",
+    warm: "hot", mild: "sun", investment: "money", travel: "plane", trip: "plane", journey: "plane",
+    popular: "happy", already: "clock", once: "clock", finally: "yes", discover: "see", find: "see",
+    notice: "see", society: "crowd", complete: "yes", become: "yes", achievement: "good",
+    mood: "heart", worry: "sad", patience: "clock", loyalty: "heart", psychology: "think",
+    vest: "clothes", continent: "earth", mainland: "earth", elephant: "elephant",
+    glue: "tool", cement: "rock", flood: "water", diving: "water", dive: "water",
+    soda: "cup", tear: "sad", teardrop: "sad", sewage: "water", mineral: "water",
+    book: "book", notebook: "book", root: "tree", stem: "tree", origin: "book",
+    bamboo: "tree", pond: "water", pool: "water", stove: "fire", cupboard: "box", cabinet: "box",
+    chest: "box", jar: "bottle", pot: "bowl", pitcher: "cup", skirt: "clothes", pants: "clothes",
+    socks: "clothes", boots: "shoe", shoe: "shoe", hat: "hat", fan: "fan", comb: "comb",
+    brush: "brush", plate: "plate", wheel: "wheel", scissors: "scissors", fork: "fork", spoon: "spoon",
+    lion: "lion", mosquito: "bug", insect: "bug", worm: "bug", duck: "bird", rabbit: "rabbit",
+    monkey: "monkey", knife: "knife", window: "window", shadow: "shadow", ruler: "height",
+    blanket: "blanket", quilt: "blanket", wife: "wife", husband: "husband", grandson: "child",
+    prince: "king", manuscript: "pen", draft: "pen", eggplant: "vegetable",
+    pillar: "house", post: "house", nose: "nose", brain: "head", prestige: "head",
+    fraud: "bad", beard: "beard", leaf: "leaf", bug: "bug", socks: "clothes",
+    email: "letter", sudden: "lightning", lifetime: "calendar", electronic: "lightning",
+    edition: "book", raspberry: "fruit", height: "height", chair: "chair", table: "table",
+    bottle: "bottle", cup: "cup", sentence: "sentence", example: "example", dumpling: "dumpling",
+    sand: "sand", seed: "seed", courtyard: "courtyard", yard: "courtyard",
+    cake: "cake", birthday: "cake", moisture: "water", moist: "water",
+    canada: "flag", italy: "flag", australia: "flag", taiwan: "flag", egypt: "flag",
+    generous: "good", confidence: "heart", nature: "tree", master: "teacher", grandmaster: "teacher",
+    reservoir: "water", aunt: "mom", sir: "person", kilogram: "number", kg: "number",
+    kilometre: "road", kilometer: "road", recharge: "lightning", below: "down", under: "down",
+    daily: "sun", colleague: "person", journalist: "pen", reporter: "pen", patient: "medicine",
+    resident: "house", residents: "house", headmaster: "teacher", sushi: "bowl", dollar: "money",
+    driver: "car", chauffeur: "car", mall: "shop", theater: "music", theatre: "music",
+    beautiful: "flower", art: "color", arts: "color", society: "crowd", socioty: "crowd",
+    direction: "map", square: "city", ink: "pen", airport: "plane", contest: "ball",
+    diving: "water", vest: "clothes", glove: "clothes"
+  };
+
+  var SKIP = { to: 1, a: 1, an: 1, the: 1, of: 1, in: 1, on: 1, at: 1, for: 1, with: 1, from: 1, by: 1, as: 1, and: 1, or: 1, lit: 1, sb: 1, sth: 1 };
+  var WEAK = { this: 1, that: 1, these: 1, those: 1, it: 1, its: 1, else: 1, one: 1, ones: 1 };
+
+  (function copyRules() {
+    var i, phrase;
+    for (i = 0; i < RULES.length; i++) {
+      phrase = RULES[i][0];
+      if (phrase.indexOf(" ") < 0 && !EXTRA[phrase]) EXTRA[phrase] = RULES[i][1];
+    }
+  })();
+
+  function stem(token) {
+    if (token.length > 4 && token.slice(-3) === "ies") return token.slice(0, -3) + "y";
+    if (token.length > 3 && token.slice(-1) === "s" && token.slice(-2) !== "ss") return token.slice(0, -1);
+    return token;
+  }
+
+  function fromEnglish(english) {
+    var text = normalize(english);
+    if (!text) return "";
+    if (has(text, "old man") && has(text, "woman")) return "elders";
+    var padded = " " + text + " ";
+    var best = "";
+    var bestPos = 9999;
+    var bestLen = 0;
+    var i;
+    for (i = 0; i < RULES.length; i++) {
+      var pos = padded.indexOf(" " + RULES[i][0] + " ");
+      if (pos < 0) continue;
+      if (pos < bestPos || (pos === bestPos && RULES[i][0].length > bestLen)) {
+        best = RULES[i][1];
+        bestPos = pos;
+        bestLen = RULES[i][0].length;
+      }
+    }
+    return best;
+  }
+
+  function fromCharacters(hanzi) {
+    var chars = String(hanzi || "");
+    var i;
+    for (i = 0; i < chars.length; i++) {
+      if (CHAR[chars.charAt(i)]) return CHAR[chars.charAt(i)];
+    }
+    return "";
+  }
+
+  function fromTokens(english) {
+    var tokens = normalize(english).split(" ").filter(Boolean);
+    var i, token, hit;
+    for (i = 0; i < tokens.length; i++) {
+      token = tokens[i];
+      if (SKIP[token] || WEAK[token]) continue;
+      hit = EXTRA[token] || EXTRA[stem(token)];
+      if (hit && hit !== "card" && hit !== "idea") return hit;
+    }
+    return "";
+  }
+
+  function match(english, hanzi, preferCharacter) {
+    var picked;
+    if (preferCharacter) {
+      picked = fromCharacters(hanzi);
+      if (picked && picked !== "card" && picked !== "idea") return picked;
+    }
+    return fromEnglish(english) || fromTokens(english) || fromCharacters(hanzi) || "card";
+  }
+
+  function draw(name) {
+    var fn = DRAW[name] || DRAW.idea;
+    return fn();
+  }
+
+  function badge() {
+    return '<circle class="combo-pic__badge" cx="32" cy="32" r="31" fill="#fffaf0" stroke="#efdcb0" stroke-width="2"/>';
+  }
+
+  function group(name, x, y, size) {
+    var scale = Math.round((size / 64) * 1000) / 1000;
+    var left = Math.round((x - size / 2) * 10) / 10;
+    var top = Math.round((y - size / 2) * 10) / 10;
+    return '<g class="combo-pic" aria-hidden="true" transform="translate(' + left + " " + top + ") scale(" + scale + ')">' +
+      badge() + draw(name) + "</g>";
+  }
+
+  function html(name, size, className) {
+    return '<svg class="' + (className || "combo-pic-svg") + '" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' +
+      badge() + draw(name) + "</svg>";
+  }
+
+  window.ComboPictures = {
+    match: match,
+    group: group,
+    html: html
+  };
+})();
+
+</script>
+<script>
 (function () {
   "use strict";
 
@@ -7567,9 +12584,9 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
   var DEFAULT_CHARACTER = "老";
   var HAN_ONLY = /^[\u3400-\u9fff\u3007\uf900-\ufaff]+$/;
   var CENTER = 500;
-  var R_CORE = 120;
-  var R_INNER = 310;
-  var R_OUTER = 490;
+  var R_CORE = 126;
+  var R_INNER = 292;
+  var R_OUTER = 492;
   var CHARACTER_BANDS = [
     { id: "all", label: "All characters", from: 0, to: 3000 },
     { id: "1", label: "Basic Reading", from: 0, to: 1000 },
@@ -7578,6 +12595,7 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
   ];
 
   var controllers = [];
+  var showPictures = true;
   var byTraditional = {};
   var bySimplified = {};
   var byId = {};
@@ -7858,47 +12876,117 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
     }).join("");
   }
 
+  function pictures() {
+    return window.ComboPictures || null;
+  }
+
+  function pictureOf(english, hanzi, preferCharacter) {
+    var lib = pictures();
+    if (!lib) return "";
+    var name = lib.match(english, hanzi, !!preferCharacter);
+    if (name && name !== "card" && name !== "idea") return name;
+    var chars = splitChars(hanzi);
+    var i, entry, next;
+    for (i = 0; i < chars.length; i++) {
+      entry = lookup(chars[i]);
+      if (!entry) continue;
+      next = lib.match(entry.english || "", entry.traditional, false);
+      if (next && next !== "card" && next !== "idea") return next;
+    }
+    return name || "card";
+  }
+
+  function pictureAt(name, x, y, size) {
+    if (!showPictures) return "";
+    var lib = pictures();
+    return lib && name ? lib.group(name, x, y, size) : "";
+  }
+
+  function pictureHtml(name, size, className) {
+    if (!showPictures) return "";
+    var lib = pictures();
+    return lib && name ? lib.html(name, size, className) : "";
+  }
+
+  function formulaSvg(combo, script) {
+    return scriptChars(combo, script).map(function (character, index) {
+      var piece = combo.centers.indexOf(index) >= 0
+        ? '<tspan class="combo-hl">' + escapeHtml(character) + "</tspan>"
+        : escapeHtml(character);
+      return index ? '<tspan class="combo-wheel__plus"> + </tspan>' + piece : piece;
+    }).join("");
+  }
+
   function coreMarkup(item, script) {
-    var meaning = wrapLines(shortMeaning(item.english, 18), 16, 2);
+    var roomy = !showPictures;
+    var meaning = wrapLines(shortMeaning(item.english, roomy ? 22 : 18), roomy ? 18 : 16, 1);
+    var name = pictureOf(item.english, scriptCharacter(item, script), true);
+    var nudge = roomy ? 0 : 14;
+    var hanSize = roomy ? 104 : 84;
+    var pinSize = roomy ? 32 : 26;
+    var meanSize = roomy ? 22 : 18;
     return (
       '<g class="combo-core" data-combo-center="' + escapeHtml(item.id) + '" role="button" tabindex="0" aria-label="Listen to ' +
       escapeHtml(item.traditional) + '">' +
       '<circle class="combo-wheel__core" cx="' + CENTER + '" cy="' + CENTER + '" r="' + R_CORE + '"/>' +
-      svgText("combo-wheel__core-han", CENTER, CENTER - 4, 104, escapeHtml(scriptCharacter(item, script))) +
-      svgText("combo-wheel__core-pinyin", CENTER, CENTER + 32, 32, escapeHtml(charPinyin(item))) +
-      meaningLines("combo-wheel__core-meaning", CENTER, CENTER + 58, 21, meaning, 24) +
+      pictureAt(name, CENTER + 58, CENTER - 52, 50) +
+      svgText("combo-wheel__core-han", CENTER - nudge, CENTER + (roomy ? 8 : 12), hanSize, escapeHtml(scriptCharacter(item, script))) +
+      svgText("combo-wheel__core-pinyin", CENTER - (roomy ? 0 : 10), CENTER + (roomy ? 58 : 48), pinSize, escapeHtml(charPinyin(item))) +
+      meaningLines("combo-wheel__core-meaning", CENTER - (roomy ? 0 : 10), CENTER + (roomy ? 92 : 74), meanSize, meaning, roomy ? 24 : 20) +
       "</g>"
     );
   }
 
   function sectorMarkup(combo, from, to, script, active) {
+    var roomy = !showPictures;
     var middle = (from + to) / 2;
-    var wordAt = polar((R_INNER + R_OUTER) / 2, middle);
-    var partnerAt = polar((R_CORE + R_INNER) / 2, middle);
-    var wordSize = Math.max(24, Math.min(64, Math.floor(166 / combo.tradChars.length)));
-    var pinyinSize = combo.pinyin.length <= 9 ? 32 : combo.pinyin.length <= 13 ? 26 : 21;
-    var meaning = wrapLines(shortMeaning(combo.english, 22), 15, 2);
-    var blockHeight = wordSize + 36 + meaning.length * 25;
+    var wordAt = polar(roomy ? 400 : 340, middle);
+    var wordPicAt = polar(462, middle + 10);
+    var partnerAt = polar(roomy ? 240 : 228, middle);
+    var partnerPicAt = polar(166, middle - 8);
+    var wordSize = roomy
+      ? Math.max(32, Math.min(60, Math.floor(168 / Math.max(combo.tradChars.length, 1))))
+      : Math.max(24, Math.min(44, Math.floor(128 / Math.max(combo.tradChars.length, 1))));
+    var pinyinSize = combo.pinyin.length <= 8 ? (roomy ? 26 : 22) : combo.pinyin.length <= 12 ? (roomy ? 22 : 18) : (roomy ? 18 : 15);
+    var meaningSize = roomy ? 20 : 16;
+    var meaningGap = roomy ? 24 : 18;
+    var formulaSize = roomy ? 18 : 15;
+    var meaning = wrapLines(shortMeaning(combo.english, roomy ? 18 : 14), roomy ? 16 : 12, 1);
+    var wordGap = roomy ? 32 : 22;
+    var blockHeight = wordSize + wordGap + pinyinSize + meaning.length * meaningGap + formulaSize;
     var top = wordAt[1] - blockHeight / 2;
 
     var partner = scriptPartner(combo, script);
-    var partnerCount = splitChars(partner).length;
-    var partnerSize = Math.max(26, Math.min(56, Math.floor(104 / partnerCount)));
-    var partnerLines = combo.partnerMeaning ? wrapLines(combo.partnerMeaning, 9, 2) : [];
-    var partnerHeight = partnerSize + 28 + partnerLines.length * 21;
+    var partnerCount = Math.max(1, splitChars(partner).length);
+    var partnerSize = roomy
+      ? Math.max(28, Math.min(50, Math.floor(100 / partnerCount)))
+      : Math.max(24, Math.min(38, Math.floor(76 / partnerCount)));
+    var partnerLines = combo.partnerMeaning ? wrapLines(combo.partnerMeaning, roomy ? 12 : 10, 1) : [];
+    var partnerPinyinSize = partner.length > 2 ? (roomy ? 18 : 15) : (roomy ? 22 : 18);
+    var partnerMeaningSize = roomy ? 17 : 15;
+    var partnerMeaningGap = roomy ? 20 : 16;
+    var partnerGap = roomy ? 24 : 18;
+    var partnerHeight = partnerSize + partnerGap + partnerPinyinSize + partnerLines.length * partnerMeaningGap;
     var partnerTop = partnerAt[1] - partnerHeight / 2;
+    var partnerHan = combo.partnerTrad.join("");
+    var wordName = pictureOf(combo.english, partnerHan, false);
+    var partnerName = pictureOf(combo.partnerMeaning, partnerHan, true);
+    var meaningTop = top + wordSize + wordGap + 8;
 
     var label = scriptWord(combo, script) + ", " + combo.pinyin + ", " + shortMeaning(combo.english, 40);
     return (
       '<g class="combo-sector' + (active ? " is-active" : "") + '" data-combo-word="' + combo.index +
       '" role="button" tabindex="0" aria-label="' + escapeHtml(label) + '">' +
       '<path class="combo-sector__hit" d="' + sectorPath(R_CORE, R_OUTER, from, to) + '"/>' +
-      svgText("combo-wheel__partner", partnerAt[0], partnerTop + partnerSize * 0.86, partnerSize, escapeHtml(partner)) +
-      svgText("combo-wheel__partner-pinyin", partnerAt[0], partnerTop + partnerSize + 22, partner.length > 1 ? 21 : 24, escapeHtml(combo.partnerPinyin)) +
-      meaningLines("combo-wheel__partner-meaning", partnerAt[0], partnerTop + partnerSize + 44, 19, partnerLines, 21) +
-      svgText("combo-wheel__word", wordAt[0], top + wordSize * 0.86, wordSize, highlightWord(combo, script, "tspan")) +
-      svgText("combo-wheel__pinyin", wordAt[0], top + wordSize + 28, pinyinSize, escapeHtml(combo.pinyin)) +
-      meaningLines("combo-wheel__meaning", wordAt[0], top + wordSize + 54, 23, meaning, 25) +
+      pictureAt(partnerName, partnerPicAt[0], partnerPicAt[1], 46) +
+      pictureAt(wordName, wordPicAt[0], wordPicAt[1], 54) +
+      svgText("combo-wheel__partner", partnerAt[0], partnerTop + partnerSize * 0.82, partnerSize, escapeHtml(partner)) +
+      svgText("combo-wheel__partner-pinyin", partnerAt[0], partnerTop + partnerSize + partnerGap, partnerPinyinSize, escapeHtml(combo.partnerPinyin)) +
+      meaningLines("combo-wheel__partner-meaning", partnerAt[0], partnerTop + partnerSize + partnerGap + partnerPinyinSize + 4, partnerMeaningSize, partnerLines, partnerMeaningGap) +
+      svgText("combo-wheel__word", wordAt[0], top + wordSize * 0.82, wordSize, highlightWord(combo, script, "tspan")) +
+      svgText("combo-wheel__pinyin", wordAt[0], top + wordSize + wordGap, pinyinSize, escapeHtml(combo.pinyin)) +
+      meaningLines("combo-wheel__meaning", wordAt[0], meaningTop + pinyinSize, meaningSize, meaning, meaningGap) +
+      svgText("combo-wheel__formula", wordAt[0], meaningTop + pinyinSize + meaning.length * meaningGap, formulaSize, formulaSvg(combo, script)) +
       "</g>"
     );
   }
@@ -7975,6 +13063,8 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
     var saved = readState();
     this.root = root;
     this.script = saved.script === "simplified" ? "simplified" : "traditional";
+    this.showPictures = true;
+    showPictures = true;
     this.band = CHARACTER_BANDS.some(function (band) { return band.id === saved.band; }) ? saved.band : "all";
     this.query = "";
     this.pickerPage = 1;
@@ -8150,6 +13240,7 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
     return (
       '<div class="combo-hero__main"><button type="button" class="combo-hero__han" data-combo-center="' + escapeHtml(item.id) +
       '" aria-label="Listen to ' + escapeHtml(item.traditional) + '">' + escapeHtml(scriptCharacter(item, this.script)) + "</button>" +
+      pictureHtml(pictureOf(item.english, item.traditional, true), 68, "combo-hero__pic") +
       '<div class="combo-hero__text"><p class="eyebrow">Most used #' + formatNumber(item.rank) + " of " +
       formatNumber(payload.characters.length) + " · " + escapeHtml(item.learningBand || "") + "</p>" +
       '<h2 id="combo-hero-title">' + escapeHtml(charPinyin(item)) + " · " + escapeHtml(shortMeaning(item.english, 30)) + "</h2>" +
@@ -8172,7 +13263,9 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
     var meta = [];
     if (other && other !== scriptWord(combo, script)) meta.push(otherLabel + " " + other);
     if (combo.hsk) meta.push("HSK " + combo.hsk);
+    var picture = pictureHtml(pictureOf(combo.english, combo.partnerTrad.join(""), false), 72, "combo-detail__pic");
     return (
+      picture +
       '<button type="button" class="combo-detail__han" data-combo-speak="' + escapeHtml(combo.traditional) +
       '" aria-label="Listen to ' + escapeHtml(combo.traditional) + '">' + highlightWord(combo, script, "span") + "</button>" +
       '<div class="combo-detail__body"><p class="combo-detail__pinyin">' + escapeHtml(combo.pinyin) + "</p>" +
@@ -8187,24 +13280,81 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
 
   Controller.prototype.listMarkup = function (combos) {
     var self = this;
-    var script = this.script;
-    var pairs = combos.filter(function (combo) { return combo.tradChars.length === 2; }).length;
+    if (!this.listCols) this.listCols = { word: true, pinyin: true, meaning: true, image: true, traditional: true, simplified: false };
+    if (!this.listSort) this.listSort = "default";
+    var cols = this.listCols;
+    var sortMode = this.listSort;
+    var ordered = combos.slice();
+    if (sortMode === "pinyin") {
+      ordered.sort(function (a, b) { return String(a.pinyin || "").localeCompare(String(b.pinyin || "")); });
+    } else if (sortMode === "english") {
+      ordered.sort(function (a, b) { return String(a.english || "").localeCompare(String(b.english || "")); });
+    }
+    var pairs = ordered.filter(function (combo) { return combo.tradChars.length === 2; }).length;
+    var groupRow = function (text) {
+      return '<tr class="combo-vocab-group"><td colspan="4">' + escapeHtml(text) + "</td></tr>";
+    };
     var rows = [];
-    combos.forEach(function (combo) {
-      if (combo.index === 0 && pairs) rows.push('<li class="combo-list__group">Two-character combinations · ' + pairs + "</li>");
-      if (combo.index === pairs && combo.index < combos.length) {
-        rows.push('<li class="combo-list__group">Longer words and expressions · ' + (combos.length - pairs) + "</li>");
+    ordered.forEach(function (combo, idx) {
+      if (sortMode === "default") {
+        if (idx === 0 && pairs) rows.push(groupRow("Two-character combinations · " + pairs));
+        if (idx === pairs && idx < ordered.length) {
+          rows.push(groupRow("Longer words and expressions · " + (ordered.length - pairs)));
+        }
       }
       rows.push(
-        '<li><button type="button" class="combo-row' + (combo.index === self.active ? " is-active" : "") +
-        '" data-combo-word="' + combo.index + '"><span class="combo-row__num">' + (combo.index + 1) +
-        '</span><span class="combo-row__han">' + highlightWord(combo, script, "span") +
-        '</span><span class="combo-row__pinyin">' + escapeHtml(combo.pinyin) +
-        '</span><span class="combo-row__meaning"><strong>' + escapeHtml(combo.english) + "</strong>" +
-        (combo.hindi ? '<small lang="hi">' + escapeHtml(combo.hindi) + "</small>" : "") + "</span></button></li>"
+        '<tr class="vocab-list__row combo-vocab-row' + (combo.index === self.active ? " is-active" : "") +
+        '" data-combo-word="' + combo.index + '">' +
+        '<td class="vocab-list__serial" data-label="No."><span class="vocab-list__serial-num">' + (idx + 1) + "</span></td>" +
+        '<td data-label="Word" data-vocab-col="word"><div class="vocab-list__word-cell">' +
+        pictureHtml(pictureOf(combo.english, combo.partnerTrad.join(""), false), 40, "combo-row__pic") +
+        '<div class="script-pair script-pair--list">' +
+        '<span class="combo-script-block" data-combo-script-col="traditional"><span class="vocab-list__word">' +
+        highlightWord(combo, "traditional", "span") + "</span></span>" +
+        '<span class="combo-script-block" data-combo-script-col="simplified"><span class="vocab-list__word">' +
+        highlightWord(combo, "simplified", "span") + "</span></span>" +
+        "</div></div></td>" +
+        '<td class="vocab-list__pinyin" data-label="Pinyin" data-vocab-col="pinyin"><span class="vocab-list__cell">' +
+        escapeHtml(combo.pinyin) + "</span></td>" +
+        '<td data-label="Meaning" data-vocab-col="meaning"><span class="vocab-list__cell"><strong>' +
+        escapeHtml(combo.english) + "</strong>" +
+        (combo.hindi ? '<small lang="hi">' + escapeHtml(combo.hindi) + "</small>" : "") +
+        "</span></td></tr>"
       );
     });
-    return '<ol class="combo-list">' + rows.join("") + "</ol>";
+    var colBtn = function (key, label) {
+      var hidden = !cols[key];
+      return '<button type="button" data-combo-col-toggle="' + key + '" aria-pressed="' + (hidden ? "true" : "false") + '">' +
+        (hidden ? "Show " : "Hide ") + label + "</button>";
+    };
+    var controls =
+      '<div class="vocab-list-column-controls combo-column-controls" aria-label="Choose visible combination columns">' +
+      '<span class="vocab-list-column-controls__label">Columns</span>' +
+      colBtn("word", "Word") +
+      colBtn("pinyin", "Pinyin") +
+      colBtn("meaning", "Meaning") +
+      colBtn("traditional", "Traditional") +
+      colBtn("simplified", "Simplified") +
+      colBtn("image", "Image") +
+      '<label class="combo-list-sort"><span>Sort</span><select data-combo-list-sort aria-label="Sort combinations">' +
+      '<option value="default"' + (sortMode === "default" ? " selected" : "") + ">Default</option>" +
+      '<option value="pinyin"' + (sortMode === "pinyin" ? " selected" : "") + ">Pinyin A–Z</option>" +
+      '<option value="english"' + (sortMode === "english" ? " selected" : "") + ">Meaning A–Z</option>" +
+      "</select></label></div>";
+    var tableClasses = ["vocab-list", "combo-vocab-list"];
+    if (!cols.word) tableClasses.push("is-col-word-hidden");
+    if (!cols.pinyin) tableClasses.push("is-col-pinyin-hidden");
+    if (!cols.meaning) tableClasses.push("is-col-meaning-hidden");
+    if (!cols.traditional) tableClasses.push("is-col-traditional-hidden");
+    if (!cols.simplified) tableClasses.push("is-col-simplified-hidden");
+    if (!cols.image) tableClasses.push("is-col-image-hidden");
+    return controls +
+      '<div class="vocab-list-wrap"><table class="' + tableClasses.join(" ") + '"><thead><tr>' +
+      '<th scope="col">#</th>' +
+      '<th scope="col" data-vocab-col="word">Word</th>' +
+      '<th scope="col" data-vocab-col="pinyin">Pinyin</th>' +
+      '<th scope="col" data-vocab-col="meaning">Meaning</th>' +
+      "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>";
   };
 
   Controller.prototype.renderStage = function () {
@@ -8256,6 +13406,8 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
   };
 
   Controller.prototype.render = function () {
+    showPictures = this.showPictures;
+    this.root.classList.toggle("is-pictures-hidden", !this.showPictures);
     var subtitle = one(this.root, "subtitle");
     if (subtitle) {
       subtitle.textContent = "Pick one of " + formatNumber(payload.characters.length) +
@@ -8345,6 +13497,29 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
       }
       var voice = target.closest("[data-combo-speak]");
       if (voice) speak(voice.getAttribute("data-combo-speak"));
+      var colToggle = event.target.closest && event.target.closest("[data-combo-col-toggle]");
+      if (colToggle) {
+        var colKey = colToggle.getAttribute("data-combo-col-toggle");
+        if (!self.listCols) self.listCols = { word: true, pinyin: true, meaning: true, image: true, traditional: true, simplified: false };
+        if (colKey in self.listCols) {
+          var nextVisible = !self.listCols[colKey];
+          var otherScript = colKey === "traditional" ? "simplified" : colKey === "simplified" ? "traditional" : null;
+          // Keep at least one writing system on screen.
+          if (!(otherScript && !nextVisible && !self.listCols[otherScript])) {
+            self.listCols[colKey] = nextVisible;
+          }
+          if (colKey === "image") self.root.classList.toggle("is-combo-images-hidden", !self.listCols.image);
+          self.renderStage();
+        }
+      }
+    });
+
+    this.root.addEventListener("change", function (event) {
+      var sortSelect = event.target.closest && event.target.closest("[data-combo-list-sort]");
+      if (sortSelect) {
+        self.listSort = sortSelect.value || "default";
+        self.renderStage();
+      }
     });
 
     this.root.addEventListener("keydown", function (event) {
@@ -8398,6 +13573,6 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
 })();
 
 </script>
-<script>(function(){var v=(window.__VOCAB_MASTER__&&window.__VOCAB_MASTER__.words)||(window.__TOCFL_8000__&&window.__TOCFL_8000__.words)||(window.__TOCFL_CCCC__&&window.__TOCFL_CCCC__.words)||(window.__CHARACTERS__&&window.__CHARACTERS__.characters);var t=window.__TONE_PAGE_DATA__&&window.__TONE_PAGE_DATA__.quartets;if(v||t)return;var m=document.querySelector(".layout-main");if(!m)return;var b=document.createElement("div");b.setAttribute("role","alert");b.style.cssText="margin:0 0 1rem;padding:.75rem;background:#991b1b;color:#fff;border-radius:8px;font-size:.9rem;font-weight:600";b.textContent="Word data did not load. Download this HTML again from git (large file, not a few KB).";m.insertBefore(b,m.firstChild);})();</script>
+<script>(function(){var v=(window.__VOCAB_MASTER__&&window.__VOCAB_MASTER__.words)||(window.__TOCFL_8000__&&window.__TOCFL_8000__.words)||(window.__TOCFL_CCCC__&&window.__TOCFL_CCCC__.words)||(window.__CHARACTERS__&&window.__CHARACTERS__.characters);var t=window.__TONE_PAGE_DATA__&&window.__TONE_PAGE_DATA__.quartets;var o=window.__OPPOSITES__&&window.__OPPOSITES__.groups;var mw=window.__MEASURE_WORDS__&&window.__MEASURE_WORDS__.measureWords;if(v||t||o||mw)return;var m=document.querySelector(".layout-main");if(!m)return;var b=document.createElement("div");b.setAttribute("role","alert");b.style.cssText="margin:0 0 1rem;padding:.75rem;background:#991b1b;color:#fff;border-radius:8px;font-size:.9rem;font-weight:600";b.textContent="Word data did not load. Download this HTML again from git (large file, not a few KB).";m.insertBefore(b,m.firstChild);})();</script>
 </body>
 </html>

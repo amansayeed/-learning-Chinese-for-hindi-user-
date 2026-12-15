@@ -35,7 +35,10 @@
     "tocfl",
     "tocfl8000",
     "characters",
+    "similar-characters",
     "combinations",
+    "measure-words",
+    "opposites",
     "script-diff",
     "pronounce",
     "tones",
@@ -68,7 +71,10 @@
     if (view === "tocfl") return "app-view-tocfl";
     if (view === "tocfl8000") return "app-view-tocfl8000";
     if (view === "characters") return "app-view-characters";
+    if (view === "similar-characters") return "app-view-similar-characters";
     if (view === "combinations") return "app-view-combinations";
+    if (view === "measure-words") return "app-view-measure-words";
+    if (view === "opposites") return "app-view-opposites";
     if (view === "script-diff") return "app-view-script-diff";
     if (view === "pronounce") return "app-view-pronounce";
     if (view === "tones") return "app-view-tones";
@@ -88,7 +94,10 @@
       tocfl: ["TOCFL + CCCC", "Seven official levels grouped by category"],
       tocfl8000: ["Official TOCFL vocabulary", "TOCFL 8000 · arranged by pinyin"],
       characters: ["Chinese Characters", "Learn 1,000–3,000 characters by frequency"],
+      "similar-characters": ["Similar Characters (形近字)", "Distinguish easily confused characters"],
       combinations: ["Character combinations", "Pick a character, see every word it makes"],
+      "measure-words": ["Chinese Measure Words (量詞)", "Browse, compare, pronounce & quiz"],
+      opposites: ["Word opposites", "Opposite pairs from TOCFL and CCCC"],
       "script-diff": ["Traditional and Simplified difference", "Characters from the 3,000 list that differ"],
       pronounce: ["Pronunciation", "Hear and practise each word"],
       tones: ["Four tones", "Mandarin tone practice"],
@@ -194,6 +203,13 @@
     showPanel(view);
     markNavActive(view);
     updateMobileTitle(view);
+    if (document.body) {
+      document.body.classList.toggle("is-combinations-full", view === "combinations");
+    }
+    if (view === "combinations") {
+      var shell = document.querySelector(".page-shell");
+      if (shell) shell.classList.remove("nav-open");
+    }
 
     if (window.TocflUI && (view === "tocfl" || view === "tocfl8000" || view === "pronounce")) {
       window.TocflUI.refresh(view === "pronounce" ? "pronunciation" : view === "tocfl8000" ? "tocfl8000" : "browser");
@@ -201,8 +217,14 @@
     if ((view === "characters" || view === "script-diff") && window.CharactersUI) {
       window.CharactersUI.refresh();
     }
+    if (view === "similar-characters" && window.SimilarCharactersUI) {
+      window.SimilarCharactersUI.refresh();
+    }
     if (view === "combinations" && window.CombinationsUI) {
       window.CombinationsUI.refresh();
+    }
+    if (view === "measure-words" && window.MeasureWordsUI) {
+      window.MeasureWordsUI.refresh();
     }
     if (view === "categories" && window.CategoriesUI) {
       if (route.slug) window.CategoriesUI.open(route.slug, { fromRouter: true });

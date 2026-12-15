@@ -1,0 +1,29 @@
+{
+  "totalSourceCharacters": 3000,
+  "successfullyAnalyzedCharacters": 3000,
+  "charactersMissingMetadata": 2616,
+  "charactersWithVerifiedRadicalAndStrokes": 384,
+  "charactersCoveredInSimilarGroups": 2982,
+  "totalPossiblePairs": 4498500,
+  "totalCandidatePairs": 76249,
+  "validatedSimilarGroups": 2849,
+  "curatedGroups": 55,
+  "algorithmDetectedGroups": 2794,
+  "totalCharacterPairs": 7743,
+  "duplicateGroupsRemoved": 0,
+  "processingErrors": 0,
+  "categoryCounts": {
+    "very_similar": 383,
+    "trad_simp_diff": 1424,
+    "commonly_confused": 55,
+    "similar_radicals": 1684,
+    "similar_components": 2669,
+    "one_stroke_diff": 1183
+  },
+  "similarityTiers": {
+    "verySimilar90Plus": 376,
+    "similar80to89": 2174,
+    "moderatelySimilar70to79": 297,
+    "relatedBelow70": 2
+  }
+}

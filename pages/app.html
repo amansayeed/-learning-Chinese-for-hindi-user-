@@ -49,7 +49,10 @@
       <a href="#tocfl" class="sidebar-link" data-app-view="tocfl"><span class="nav-icon" aria-hidden="true">📘</span>TOCFL + CCCC</a>
       <a href="#tocfl8000" class="sidebar-link" data-app-view="tocfl8000"><span class="nav-icon" aria-hidden="true">📗</span>Official TOCFL vocabulary</a>
       <a href="#characters" class="sidebar-link" data-app-view="characters"><span class="nav-icon" aria-hidden="true">字</span>Chinese Characters</a>
+      <a href="#similar-characters" class="sidebar-link" data-app-view="similar-characters"><span class="nav-icon" aria-hidden="true">形</span>Similar Characters (形近字)</a>
       <a href="#combinations" class="sidebar-link" data-app-view="combinations"><span class="nav-icon" aria-hidden="true">🎡</span>Character combinations</a>
+      <a href="#measure-words" class="sidebar-link" data-app-view="measure-words"><span class="nav-icon" aria-hidden="true">量</span>Chinese Measure Words</a>
+      <a href="#opposites" class="sidebar-link" data-app-view="opposites"><span class="nav-icon" aria-hidden="true">⇄</span>Word opposites</a>
       <a href="#script-diff" class="sidebar-link" data-app-view="script-diff"><span class="nav-icon" aria-hidden="true">繁</span>Traditional and Simplified difference</a>
       <a href="#pronounce" class="sidebar-link" data-app-view="pronounce"><span class="nav-icon" aria-hidden="true">🗣️</span>Pronunciation</a>
       <a href="#progress" class="sidebar-link" data-app-view="progress"><span class="nav-icon" aria-hidden="true">📊</span>Progress</a>
@@ -69,6 +72,7 @@
         <summary class="sidebar-dropdown__toggle"><span class="nav-icon" aria-hidden="true">⭐</span>My words &amp; tools</summary>
         <div class="sidebar-dropdown__panel">
           <a href="#favorites" class="sidebar-link sidebar-link--sub" data-app-view="favorites">Favorite words</a>
+          <a href="#opposites" class="sidebar-link sidebar-link--sub" data-app-view="opposites">Word opposites</a>
           <a href="#tones" class="sidebar-link sidebar-link--sub" data-app-view="tones">Four tones</a>
         </div>
       </details>
@@ -149,6 +153,8 @@
           <div>
             <a href="#pronounce" data-app-view="pronounce">🗣️ Pronunciation practice</a>
             <a href="#tones" data-app-view="tones">🎵 Four-tone practice</a>
+            <a href="#measure-words" data-app-view="measure-words">量 Chinese Measure Words</a>
+            <a href="#opposites" data-app-view="opposites">⇄ Word opposites</a>
           </div>
         </details>
         <div class="browse-content-tabs" role="group" aria-label="Choose learning content">
@@ -224,9 +230,21 @@
             <div class="section-heading">
               <div>
                 <p class="eyebrow">Choose a learning topic</p>
-                <h2 id="categories-landing-title">48 unified categories</h2>
+                <h2 id="categories-landing-title">95 unified categories</h2>
               </div>
             </div>
+            <section class="filter-panel categories-filter-panel" aria-label="Filter categories">
+              <label class="filter-search">Search categories
+                <input data-categories-role="landing-search" type="search" placeholder="Filter topics by name…" autocomplete="off" />
+              </label>
+              <label>Sort categories
+                <select data-categories-role="landing-sort">
+                  <option value="order">Topic order</option>
+                  <option value="count">Most words</option>
+                  <option value="alpha">A–Z</option>
+                </select>
+              </label>
+            </section>
             <div class="category-grid categories-grid" data-categories-role="grid"></div>
           </section>
           <section class="hidden" data-categories-role="detail" aria-labelledby="category-detail-title">
@@ -252,6 +270,16 @@
               </label>
               <label>Official level
                 <select data-categories-role="level"></select>
+              </label>
+              <label class="hidden" data-categories-role="subcategory-wrap">Subcategory
+                <select data-categories-role="subcategory"></select>
+              </label>
+              <label>Sort words
+                <select data-categories-role="sort">
+                  <option value="priority">Official learning priority</option>
+                  <option value="pinyin">Pinyin A–Z</option>
+                  <option value="level">Level (Beginner → Advanced)</option>
+                </select>
               </label>
             </section>
             <div class="result-heading">
@@ -393,6 +421,21 @@
       </div>
     </div>
 
+    <div id="app-view-similar-characters" class="app-view hidden">
+      <div data-similar-characters>
+        <header class="header app-header">
+          <div>
+            <p class="eyebrow">形近字 · 易混淆字 · All 3,000 MOE Characters</p>
+            <h1>Similar Characters (形近字)</h1>
+            <p class="subtitle">Learn to recognize Chinese characters that look almost identical.</p>
+          </div>
+        </header>
+        <main class="main">
+          <div data-similar-host></div>
+        </main>
+      </div>
+    </div>
+
     <div id="app-view-combinations" class="app-view hidden">
       <div data-combo-browser>
         <header class="header app-header">
@@ -428,7 +471,48 @@
               <div data-combo-role="list"></div>
             </section>
           </div>
-          <p class="hint">Inner ring: the other character in each word. Outer ring: the finished word. Tap any slice to hear it. Words come from the HSK, TOCFL and CCCC vocabulary in this app.</p>
+          <p class="hint">Outer ring: the word, with a picture of its meaning. Inner ring: the other character, with a picture of that character. Tap a slice to hear it. Words come from the HSK, TOCFL and CCCC vocabulary in this app.</p>
+        </main>
+      </div>
+    </div>
+
+    <div id="app-view-measure-words" class="app-view hidden">
+      <div data-measure-words>
+        <header class="header app-header">
+          <div>
+            <p class="eyebrow">中文量詞 · 中文量词</p>
+            <h1>Chinese Measure Words (量詞 / 量词)</h1>
+            <p class="subtitle">Master essential Mandarin measure words from TOCFL &amp; CCCC with Traditional &amp; Simplified Chinese, Pinyin tone marks, English, Hindi, comparisons, pronunciation practice, and quizzes.</p>
+          </div>
+        </header>
+        <main class="main">
+          <div data-mw-host></div>
+        </main>
+      </div>
+    </div>
+
+    <div id="app-view-opposites" class="app-view hidden">
+      <div data-opposites>
+        <header class="header app-header">
+          <div>
+            <p class="eyebrow">Word opposites</p>
+            <h1>Opposite words</h1>
+            <p class="subtitle">Each pair is two words from the TOCFL and CCCC vocabulary. Tap a word to hear it, or tap ⇄ to hear both.</p>
+          </div>
+        </header>
+        <main class="main">
+          <nav class="character-levels" data-opposite-groups aria-label="Opposite groups"></nav>
+          <label class="filter-search character-search">Search this list
+            <input data-opposite-search type="search" placeholder="大, dà, big, बड़ा…" autocomplete="off" />
+          </label>
+          <div class="result-heading">
+            <strong data-opposite-count>Opposite pairs</strong>
+            <span>Tap a character to hear it. Tap ⇄ to hear the pair.</span>
+          </div>
+          <nav class="words-pager" data-opposite-pager aria-label="Opposite pages"></nav>
+          <div data-opposite-list></div>
+          <nav class="words-pager words-pager--bottom" data-opposite-pager aria-label="Opposite pages"></nav>
+          <p class="hint">Each row is one opposite pair from the TOCFL and CCCC lists, checked as pairs taught in Taiwan. Choose 繁體 Traditional or 简体 Simplified. Use Columns to hide a column, and Sort to reorder the pairs.</p>
         </main>
       </div>
     </div>
@@ -612,8 +696,10 @@
   <script src="../js/offline.js"></script>
   <script src="../data/tocfl-8000.js"></script>
   <script src="../data/tocfl-cccc.js"></script>
+  <script src="../data/tocfl-extended.js"></script>
   <script src="../data/vocabulary-master.js"></script>
   <script src="../data/characters.js"></script>
+  <script src="../data/similar-characters.js"></script>
   <script src="../data/tone-page.data.js"></script>
   <script src="../js/category-taxonomy.js"></script>
   <script src="../js/sidebar.js" defer></script>
@@ -624,7 +710,16 @@
   <script src="../js/categories-ui.js" defer></script>
   <script src="../js/tocfl-ui.js" defer></script>
   <script src="../js/characters-ui.js" defer></script>
+  <script src="../js/similar-characters-engine.js" defer></script>
+  <script src="../js/similar-characters-store.js" defer></script>
+  <script src="../js/similar-characters-ui.js" defer></script>
+  <script src="../js/combo-pictures.js" defer></script>
   <script src="../js/combinations-ui.js" defer></script>
+  <script src="../data/opposites.js"></script>
+  <script src="../js/opposites-ui.js" defer></script>
+  <script src="../data/chinese-measure-words.js"></script>
+  <script src="../js/measure-words-store.js"></script>
+  <script src="../js/measure-words-ui.js" defer></script>
   <script src="../js/tones.js" defer></script>
   <script src="../js/app-router.js" defer></script>
 </body>

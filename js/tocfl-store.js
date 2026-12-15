@@ -5,6 +5,7 @@
   var datasets = [
     { name: "TOCFL", payload: window.__TOCFL_8000__ },
     { name: "CCCC", payload: window.__TOCFL_CCCC__ },
+    { name: "TOCFL", payload: window.__TOCFL_EXTENDED__ },
   ].filter(function (item) {
     return item.payload && Array.isArray(item.payload.words);
   });
@@ -17,9 +18,11 @@
     "level-3": 5,
     "level-4": 6,
     "level-5": 7,
-    sprouting: 8,
-    growing: 9,
-    thriving: 10,
+    "level-6": 8,
+    "level-7": 9,
+    sprouting: 10,
+    growing: 11,
+    thriving: 12,
   };
   var SOURCE_ORDER = { TOCFL: 1, CCCC: 2 };
   var DISPLAY_RANK = {
@@ -33,6 +36,8 @@
     "level-3": 3,
     "level-4": 4,
     "level-5": 5,
+    "level-6": 6,
+    "level-7": 7,
   };
   /* Confirmed same learner word. Tone sandhi, neutral tone, optional
      characters, and spacing differ. Different readings stay separate. */
@@ -90,6 +95,12 @@
     ["tocfl8k-novice-2-00249", "cccc-thriving-0942"],
     ["tocfl8k-level-1-00413", "cccc-thriving-1008"],
     ["tocfl8k-level-1-00710", "cccc-thriving-1032"],
+    ["tocfl8k-novice-1-00107", "cccc-sprouting-0448"],
+    ["tocfl8k-novice-2-00336", "cccc-sprouting-0187"],
+    ["tocfl8k-level-1-00586", "cccc-sprouting-0463"],
+    ["tocfl8k-level-1-00608", "cccc-thriving-1197"],
+    ["tocfl8k-level-1-00709", "cccc-growing-0531"],
+    ["tocfl8k-level-4-04183", "cccc-thriving-1137"],
   ];
   var levelMeta = {};
   var rows = [];
@@ -123,11 +134,25 @@
     return result;
   }
 
-  function keys(word) {
-    var reading = normalizePinyin(word.pinyin);
-    return forms(word).map(function (form) {
-      return form + "\u001f" + reading;
+  function readings(word) {
+    var result = [];
+    text(word.pinyin).split(/[/／]/).forEach(function (part) {
+      part = normalizePinyin(part);
+      if (part && result.indexOf(part) < 0) result.push(part);
     });
+    return result.length ? result : [""];
+  }
+
+  function keys(word) {
+    var result = [];
+    var wordForms = forms(word);
+    var wordReadings = readings(word);
+    wordForms.forEach(function (form) {
+      wordReadings.forEach(function (reading) {
+        result.push(form + "\u001f" + reading);
+      });
+    });
+    return result;
   }
 
   datasets.forEach(function (dataset) {
@@ -363,7 +388,7 @@
     duplicateCount: rows.length - words.length,
     rawCount: rows.length,
     sourceCounts: datasets.reduce(function (result, item) {
-      result[item.name] = item.payload.words.length;
+      result[item.name] = (result[item.name] || 0) + item.payload.words.length;
       return result;
     }, {}),
   };

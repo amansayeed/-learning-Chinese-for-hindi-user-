@@ -23,7 +23,9 @@
       <a href="./tocfl.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📘</span>TOCFL + CCCC</a>
       <a href="./tocfl-8000.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📗</span>Official TOCFL vocabulary</a>
       <a href="./characters.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">字</span>Chinese Characters</a>
+      <a href="./similar-characters.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">形</span>Similar Characters (形近字)</a>
       <a href="./combinations.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎡</span>Character combinations</a>
+      <a href="./measure-words.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">量</span>Chinese Measure Words</a>
       <a href="./character-diff.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">繁</span>Traditional and Simplified difference</a>
       <details class="sidebar-dropdown" id="sidebar-hsk-menu">
         <summary class="sidebar-dropdown__toggle"><span class="nav-icon" aria-hidden="true">🧩</span>HSK · levels 1–6</summary>
@@ -38,6 +40,7 @@
         </div>
       </details>
       <a href="./pronunciation.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🗣️</span>Pronunciation</a>
+      <a href="./opposites.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">⇄</span>Word opposites</a>
       <a href="./tones.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎵</span>Mandarin · four tones</a>
     </nav>
     <div class="sidebar-meta">
@@ -69,8 +72,20 @@
       <main class="main">
         <section data-categories-role="landing" aria-labelledby="categories-landing-title">
           <div class="section-heading">
-            <div><p class="eyebrow">Choose a learning topic</p><h2 id="categories-landing-title">48 unified categories</h2></div>
+            <div><p class="eyebrow">Choose a learning topic</p><h2 id="categories-landing-title">95 unified categories</h2></div>
           </div>
+          <section class="filter-panel categories-filter-panel" aria-label="Filter categories">
+            <label class="filter-search">Search categories
+              <input data-categories-role="landing-search" type="search" placeholder="Filter topics by name…" autocomplete="off" />
+            </label>
+            <label>Sort categories
+              <select data-categories-role="landing-sort">
+                <option value="order">Topic order</option>
+                <option value="count">Most words</option>
+                <option value="alpha">A–Z</option>
+              </select>
+            </label>
+          </section>
           <div class="category-grid categories-grid" data-categories-role="grid"></div>
         </section>
         <section class="hidden" data-categories-role="detail" aria-labelledby="category-detail-title">
@@ -93,6 +108,16 @@
             </label>
             <label>Official level
               <select data-categories-role="level"></select>
+            </label>
+            <label class="hidden" data-categories-role="subcategory-wrap">Subcategory
+              <select data-categories-role="subcategory"></select>
+            </label>
+            <label>Sort words
+              <select data-categories-role="sort">
+                <option value="priority">Official learning priority</option>
+                <option value="pinyin">Pinyin A–Z</option>
+                <option value="level">Level (Beginner → Advanced)</option>
+              </select>
             </label>
           </section>
           <div class="result-heading">
@@ -120,6 +145,7 @@
   <script src="./js/offline.js"></script>
   <script src="./data/tocfl-8000.js"></script>
   <script src="./data/tocfl-cccc.js"></script>
+  <script src="./data/tocfl-extended.js"></script>
   <script src="./data/vocabulary-master.js"></script>
   <script src="./js/category-taxonomy.js"></script>
   <script src="./js/sidebar.js" defer></script>
