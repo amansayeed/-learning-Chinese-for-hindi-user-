@@ -39,6 +39,7 @@
     "combinations",
     "measure-words",
     "opposites",
+    "numbers",
     "script-diff",
     "pronounce",
     "tones",
@@ -75,6 +76,7 @@
     if (view === "combinations") return "app-view-combinations";
     if (view === "measure-words") return "app-view-measure-words";
     if (view === "opposites") return "app-view-opposites";
+    if (view === "numbers") return "app-view-numbers";
     if (view === "script-diff") return "app-view-script-diff";
     if (view === "pronounce") return "app-view-pronounce";
     if (view === "tones") return "app-view-tones";
@@ -98,6 +100,7 @@
       combinations: ["Character combinations", "Pick a character, see every word it makes"],
       "measure-words": ["Chinese Measure Words (量詞)", "Browse, compare, pronounce & quiz"],
       opposites: ["Word opposites", "Opposite pairs from TOCFL and CCCC"],
+      numbers: ["Numbers", "Count from 0 to 100"],
       "script-diff": ["Traditional and Simplified difference", "Characters from the 3,000 list that differ"],
       pronounce: ["Pronunciation", "Hear and practise each word"],
       tones: ["Four tones", "Mandarin tone practice"],
@@ -199,6 +202,9 @@
     var route = parseRoute(view);
     view = route.view;
     if (VIEWS.indexOf(view) < 0) view = "home";
+
+    /* Counting aloud runs on a timer, so it must not keep talking once the reader leaves. */
+    if (view !== "numbers" && window.NumbersUI) window.NumbersUI.stop();
 
     showPanel(view);
     markNavActive(view);

@@ -53,6 +53,7 @@
       <a href="#combinations" class="sidebar-link" data-app-view="combinations"><span class="nav-icon" aria-hidden="true">🎡</span>Character combinations</a>
       <a href="#measure-words" class="sidebar-link" data-app-view="measure-words"><span class="nav-icon" aria-hidden="true">量</span>Chinese Measure Words</a>
       <a href="#opposites" class="sidebar-link" data-app-view="opposites"><span class="nav-icon" aria-hidden="true">⇄</span>Word opposites</a>
+      <a href="#numbers" class="sidebar-link" data-app-view="numbers"><span class="nav-icon" aria-hidden="true">數</span>Numbers 0–100</a>
       <a href="#script-diff" class="sidebar-link" data-app-view="script-diff"><span class="nav-icon" aria-hidden="true">繁</span>Traditional and Simplified difference</a>
       <a href="#pronounce" class="sidebar-link" data-app-view="pronounce"><span class="nav-icon" aria-hidden="true">🗣️</span>Pronunciation</a>
       <a href="#progress" class="sidebar-link" data-app-view="progress"><span class="nav-icon" aria-hidden="true">📊</span>Progress</a>
@@ -73,6 +74,7 @@
         <div class="sidebar-dropdown__panel">
           <a href="#favorites" class="sidebar-link sidebar-link--sub" data-app-view="favorites">Favorite words</a>
           <a href="#opposites" class="sidebar-link sidebar-link--sub" data-app-view="opposites">Word opposites</a>
+          <a href="#numbers" class="sidebar-link sidebar-link--sub" data-app-view="numbers">Numbers 0–100</a>
           <a href="#tones" class="sidebar-link sidebar-link--sub" data-app-view="tones">Four tones</a>
         </div>
       </details>
@@ -155,6 +157,7 @@
             <a href="#tones" data-app-view="tones">🎵 Four-tone practice</a>
             <a href="#measure-words" data-app-view="measure-words">量 Chinese Measure Words</a>
             <a href="#opposites" data-app-view="opposites">⇄ Word opposites</a>
+            <a href="#numbers" data-app-view="numbers">數 Numbers 0–100</a>
           </div>
         </details>
         <div class="browse-content-tabs" role="group" aria-label="Choose learning content">
@@ -517,6 +520,33 @@
       </div>
     </div>
 
+    <div id="app-view-numbers" class="app-view hidden">
+      <div data-numbers>
+        <header class="header app-header">
+          <div>
+            <p class="eyebrow">Numbers 數字</p>
+            <h1>Numbers 0–100</h1>
+            <p class="subtitle">Learn to count in Chinese from 0 to 100 with pinyin, English and Hindi. Tap a number to hear it, or use Count aloud to hear the whole range. Big units (十, 百, 千, 萬, 億) are listed below the list.</p>
+          </div>
+        </header>
+        <main class="main">
+          <nav class="character-levels" data-number-ranges aria-label="Number ranges"></nav>
+          <label class="filter-search character-search">Search this list
+            <input data-number-search type="search" placeholder="25, 二十五, èrshíwǔ, twenty-five, पच्चीस…" autocomplete="off" />
+          </label>
+          <div class="result-heading">
+            <strong data-number-count>Numbers</strong>
+            <span>Tap a Chinese number to hear it.</span>
+          </div>
+          <nav class="words-pager" data-number-pager aria-label="Number pages"></nav>
+          <div data-number-list></div>
+          <nav class="words-pager words-pager--bottom" data-number-pager aria-label="Number pages"></nav>
+          <section class="number-big-reference" data-number-big aria-label="Big number units"></section>
+          <p class="hint">Counting pattern: 1–10 are single words (一 … 十). 11–19 are 十 plus a digit (十一 = 11). 20–99 are the tens digit, 十, then the ones digit (二十五 = 2 × 10 + 5 = 25). 100 is 一百. Use Step to count by 2s, 5s or 10s, and Columns to hide a column and test yourself.</p>
+        </main>
+      </div>
+    </div>
+
     <div id="app-view-script-diff" class="app-view hidden">
       <div data-character-diff>
         <header class="header app-header">
@@ -717,6 +747,7 @@
   <script src="../js/combinations-ui.js" defer></script>
   <script src="../data/opposites.js"></script>
   <script src="../js/opposites-ui.js" defer></script>
+  <script src="../js/numbers-ui.js" defer></script>
   <script src="../data/chinese-measure-words.js"></script>
   <script src="../js/measure-words-store.js"></script>
   <script src="../js/measure-words-ui.js" defer></script>

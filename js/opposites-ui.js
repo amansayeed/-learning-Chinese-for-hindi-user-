@@ -7,6 +7,13 @@
   var PAGE_SIZE = 20;
   var VIEW_KEY = "chinese-opposites-view-v1";
   var COLUMN_LABELS = { word: "Word", pinyin: "Pinyin", meaning: "Meaning" };
+  var LEVEL_META = [
+    { id: "1", label: "入門級 · Level 1" },
+    { id: "2", label: "基礎級 · Level 2" },
+    { id: "3", label: "進階級 · Level 3" },
+    { id: "4", label: "高階級 · Level 4" },
+    { id: "5", label: "流利級 · Level 5" },
+  ];
 
   function escapeHtml(value) {
     return String(value == null ? "" : value)
@@ -69,6 +76,7 @@
       '<div class="opposite-meaning"><div>' +
       "<strong>" + escapeHtml(word.english) + "</strong>" +
       (word.hindi ? '<small lang="hi">' + escapeHtml(word.hindi) + "</small>" : "") +
+      (word.levelLabel ? '<span class="level-badge">' + escapeHtml(word.levelLabel) + "</span>" : "") +
       "</div></div>"
     );
   }
@@ -90,6 +98,7 @@
     this.root = root;
     this.query = "";
     this.group = "all";
+    this.level = "all";
     this.page = 1;
     this.columns = view.columns;
     this.script = view.script;
@@ -111,10 +120,12 @@
   Controller.prototype.rows = function () {
     var query = fold(this.query.trim());
     var groupName = this.group;
+    var levelId = this.level;
     var rows = [];
     payload.groups.forEach(function (group) {
       if (groupName !== "all" && group.name !== groupName) return;
       group.pairs.forEach(function (pair) {
+        if (levelId !== "all" && String(pair.level || "") !== String(levelId)) return;
         if (query && fold(group.name + " " + wordText(pair.a) + " " + wordText(pair.b)).indexOf(query) < 0) return;
         rows.push({ group: group.name, pair: pair });
       });
@@ -126,6 +137,13 @@
       rows.sort(function (left, right) {
         var a;
         var b;
+        if (key === "level") {
+          a = Number(left.pair.level || 9);
+          b = Number(right.pair.level || 9);
+          var diff = a - b;
+          if (!diff) diff = String(left.pair.a.traditional).localeCompare(String(right.pair.a.traditional), "zh");
+          return descending ? -diff : diff;
+        }
         if (key === "meaning") {
           a = fold(left.pair.a.english);
           b = fold(right.pair.a.english);
@@ -159,6 +177,8 @@
       "</div>";
     var options = [
       ["group", "Group order"],
+      ["level-asc", "TOCFL Level 1 → 5"],
+      ["level-desc", "TOCFL Level 5 → 1"],
       ["word-asc", "Word A–Z"],
       ["word-desc", "Word Z–A"],
       ["pinyin-asc", "Pinyin A–Z"],
@@ -191,6 +211,43 @@
   Controller.prototype.render = function () {
     var self = this;
     var filters = this.root.querySelector("[data-opposite-groups]");
+    var levelFilters = this.root.querySelector("[data-opposite-levels]");
+    if (!levelFilters && filters && filters.parentNode) {
+      levelFilters = document.createElement("nav");
+      levelFilters.className = "character-levels";
+      levelFilters.setAttribute("data-opposite-levels", "");
+      levelFilters.setAttribute("aria-label", "TOCFL levels");
+      filters.parentNode.insertBefore(levelFilters, filters);
+    }
+    if (levelFilters) {
+      var countsByLevel = {};
+      var totalPairs = 0;
+      payload.groups.forEach(function (group) {
+        if (self.group !== "all" && group.name !== self.group) return;
+        group.pairs.forEach(function (pair) {
+          totalPairs += 1;
+          var key = String(pair.level || "");
+          countsByLevel[key] = (countsByLevel[key] || 0) + 1;
+        });
+      });
+      var lvlButtons = [{ id: "all", label: "All TOCFL levels", detail: totalPairs + " pairs" }].concat(
+        LEVEL_META.map(function (meta) {
+          return {
+            id: meta.id,
+            label: meta.label,
+            detail: (countsByLevel[meta.id] || 0) + " pairs",
+          };
+        })
+      );
+      levelFilters.innerHTML = lvlButtons.map(function (button) {
+        var on = String(button.id) === String(self.level);
+        return (
+          '<button type="button" class="character-level' + (on ? " is-active" : "") +
+          '" data-opposite-level="' + escapeHtml(button.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+          "<strong>" + escapeHtml(button.label) + "</strong><span>" + escapeHtml(button.detail) + "</span></button>"
+        );
+      }).join("");
+    }
     if (filters) {
       var buttons = [{ id: "all", label: "All pairs", detail: "Every opposite" }].concat(
         payload.groups.map(function (group) {
@@ -279,6 +336,13 @@
         var key = toggle.getAttribute("data-opposite-toggle");
         if (Object.prototype.hasOwnProperty.call(self.columns, key)) self.columns[key] = !self.columns[key];
         self.save();
+        self.render();
+        return;
+      }
+      var levelBtn = event.target.closest("[data-opposite-level]");
+      if (levelBtn) {
+        self.level = levelBtn.getAttribute("data-opposite-level") || "all";
+        self.page = 1;
         self.render();
         return;
       }

@@ -17,7 +17,7 @@ PAGE_CONFIG = [
         "js/tocfl-store.js", "js/vocabulary-ui.js", "js/tocfl-ui.js",
     ]),
     ("tocfl.html", ["tocfl.html", "mobile/tocfl.html"], [
-        "js/offline.js", "data/tocfl-8000.js", "data/tocfl-cccc.js", "data/vocabulary-master.js",
+        "js/offline.js", "data/tocfl-8000.js", "data/tocfl-cccc.js", "data/tocfl-extended.js", "data/vocabulary-master.js",
         "js/category-taxonomy.js", "js/sidebar.js", "js/learning-state.js", "js/vocab-store.js",
         "js/tocfl-store.js", "js/vocabulary-ui.js", "js/tocfl-ui.js",
     ]),
@@ -51,6 +51,9 @@ PAGE_CONFIG = [
     ("opposites.html", ["opposites.html", "mobile/opposites.html"], [
         "js/offline.js", "data/opposites.js", "js/sidebar.js", "js/opposites-ui.js",
     ]),
+    ("numbers.html", ["numbers.html", "mobile/numbers.html"], [
+        "js/offline.js", "js/sidebar.js", "js/numbers-ui.js",
+    ]),
     ("measure-words.html", ["measure-words.html", "mobile/measure-words.html"], [
         "js/offline.js", "data/chinese-measure-words.js", "js/measure-words-store.js",
         "js/sidebar.js", "js/measure-words-ui.js",
@@ -82,6 +85,7 @@ UNIFIED_SCRIPTS = [
     "js/combinations-ui.js",
     "data/opposites.js",
     "js/opposites-ui.js",
+    "js/numbers-ui.js",
     "data/chinese-measure-words.js",
     "js/measure-words-store.js",
     "js/measure-words-ui.js",
@@ -152,7 +156,8 @@ def bundle(source: str, outputs: list[str], scripts: list[str]) -> None:
         'var t=window.__TONE_PAGE_DATA__&&window.__TONE_PAGE_DATA__.quartets;'
         'var o=window.__OPPOSITES__&&window.__OPPOSITES__.groups;'
         'var mw=window.__MEASURE_WORDS__&&window.__MEASURE_WORDS__.measureWords;'
-        'if(v||t||o||mw)return;var m=document.querySelector(".layout-main");if(!m)return;'
+        'var nm=window.NumbersUI&&window.NumbersUI.rows;'
+        'if(v||t||o||mw||nm)return;var m=document.querySelector(".layout-main");if(!m)return;'
         'var b=document.createElement("div");b.setAttribute("role","alert");'
         'b.style.cssText="margin:0 0 1rem;padding:.75rem;background:#991b1b;color:#fff;'
         'border-radius:8px;font-size:.9rem;font-weight:600";'
@@ -209,6 +214,7 @@ def write_launchers() -> None:
         ("combinations.html", "🎡", "Character combinations", "Pick one character and see every word it makes"),
         ("measure-words.html", "量", "Chinese Measure Words", "Learn 49 TOCFL & CCCC measure words with comparisons & quizzes"),
         ("opposites.html", "⇄", "Word opposites", "Opposite pairs from the TOCFL and CCCC vocabulary"),
+        ("numbers.html", "數", "Numbers 0–100", "Count from 0 to 100 with pinyin, English, Hindi and counting practice"),
         ("character-diff.html", "繁", "Traditional and Simplified difference", "Characters from the 3,000 list that differ"),
         ("tones.html", "🎵", "Four tones", "Train Mandarin tone recognition"),
     ]

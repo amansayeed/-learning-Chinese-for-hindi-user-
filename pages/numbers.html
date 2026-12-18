@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Numbers 0–100</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="page-shell">
+  <aside id="sidebar" class="sidebar" aria-label="Site navigation">
+    <div class="sidebar-brand">
+      <span class="sidebar-brand-title">臺灣華語</span>
+      <span class="sidebar-brand-sub">Traditional Chinese · हिन्दी</span>
+    </div>
+    <nav class="sidebar-nav" aria-label="Pages">
+      <a href="./chinese.html#dashboard" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🏠</span>Dashboard</a>
+      <a href="./categories.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🗂️</span>Categories</a>
+      <a href="./chinese.html#hsk" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📚</span>HSK + Category Filters</a>
+      <a href="./chinese.html#learn" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎯</span>Learn</a>
+      <a href="./chinese.html#favorites" class="sidebar-link"><span class="nav-icon" aria-hidden="true">⭐</span>Favorites</a>
+      <a href="./chinese.html#progress" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📈</span>Progress</a>
+      <a href="./tocfl.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📘</span>TOCFL + CCCC</a>
+      <a href="./tocfl-8000.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">📗</span>Official TOCFL vocabulary</a>
+      <a href="./characters.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">字</span>Chinese Characters</a>
+      <a href="./similar-characters.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">形</span>Similar Characters (形近字)</a>
+      <a href="./combinations.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎡</span>Character combinations</a>
+      <a href="./measure-words.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">量</span>Chinese Measure Words</a>
+      <a href="./character-diff.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">繁</span>Traditional and Simplified difference</a>
+      <details class="sidebar-dropdown" id="sidebar-hsk-menu">
+        <summary class="sidebar-dropdown__toggle"><span class="nav-icon" aria-hidden="true">🧩</span>HSK · levels 1–6</summary>
+        <div class="sidebar-dropdown__panel">
+          <a href="./chinese.html#hsk1" class="sidebar-link sidebar-link--sub">Level 1</a>
+          <a href="./chinese.html#hsk2" class="sidebar-link sidebar-link--sub">Level 2</a>
+          <a href="./chinese.html#hsk3" class="sidebar-link sidebar-link--sub">Level 3</a>
+          <a href="./chinese.html#hsk4" class="sidebar-link sidebar-link--sub">Level 4</a>
+          <a href="./chinese.html#hsk5" class="sidebar-link sidebar-link--sub">Level 5</a>
+          <a href="./chinese.html#hsk6" class="sidebar-link sidebar-link--sub">Level 6</a>
+          <a href="./chinese.html#hsk-other" class="sidebar-link sidebar-link--sub">Outside HSK</a>
+        </div>
+      </details>
+      <a href="./pronunciation.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🗣️</span>Pronunciation</a>
+      <a href="./opposites.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">⇄</span>Word opposites</a>
+      <a href="./numbers.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">數</span>Numbers 0–100</a>
+      <a href="./tones.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎵</span>Mandarin · four tones</a>
+    </nav>
+    <div class="sidebar-meta">
+      <label class="sidebar-label" for="theme-toggle">Appearance</label>
+      <button type="button" id="theme-toggle" class="theme-toggle theme-toggle--block" aria-pressed="false">Dark mode</button>
+    </div>
+  </aside>
+  <button type="button" id="sidebar-backdrop" class="sidebar-backdrop" hidden aria-hidden="true" tabindex="-1" aria-label="Close menu"></button>
+
+  <div class="layout-main">
+    <header class="mobile-bar">
+      <button type="button" id="sidebar-open" class="mobile-bar__menu" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+        <span class="mobile-bar__menu-icon" aria-hidden="true"></span>
+      </button>
+      <div class="mobile-bar__text">
+        <span class="mobile-bar__title">Numbers</span>
+        <span class="mobile-bar__hint">Count from 0 to 100</span>
+      </div>
+    </header>
+
+    <div data-numbers>
+      <header class="header app-header">
+        <div>
+          <p class="eyebrow">Numbers 數字</p>
+          <h1>Numbers 0–100</h1>
+          <p class="subtitle">Learn to count in Chinese from 0 to 100 with pinyin, English and Hindi. Tap a number to hear it, or use Count aloud to hear the whole range. Big units (十, 百, 千, 萬, 億) are listed below the list.</p>
+        </div>
+      </header>
+      <main class="main">
+        <nav class="character-levels" data-number-ranges aria-label="Number ranges"></nav>
+        <label class="filter-search character-search">Search this list
+          <input data-number-search type="search" placeholder="25, 二十五, èrshíwǔ, twenty-five, पच्चीस…" autocomplete="off" />
+        </label>
+        <div class="result-heading">
+          <strong data-number-count>Numbers</strong>
+          <span>Tap a Chinese number to hear it.</span>
+        </div>
+        <nav class="words-pager" data-number-pager aria-label="Number pages"></nav>
+        <div data-number-list></div>
+        <nav class="words-pager words-pager--bottom" data-number-pager aria-label="Number pages"></nav>
+        <section class="number-big-reference" data-number-big aria-label="Big number units"></section>
+        <p class="hint">Counting pattern: 1–10 are single words (一 … 十). 11–19 are 十 plus a digit (十一 = 11). 20–99 are the tens digit, 十, then the ones digit (二十五 = 2 × 10 + 5 = 25). 100 is 一百. Use Step to count by 2s, 5s or 10s, and Columns to hide a column and test yourself.</p>
+      </main>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a href="./chinese.html#home"><span aria-hidden="true">🏠</span>Home</a>
+    <a href="./chinese.html#learn"><span aria-hidden="true">📚</span>Learn</a>
+    <a href="./chinese.html#browse"><span aria-hidden="true">🔎</span>Browse</a>
+    <a href="./chinese.html#progress"><span aria-hidden="true">📊</span>Progress</a>
+    <a href="./tocfl.html"><span aria-hidden="true">📘</span>TOCFL</a>
+    <a href="./characters.html"><span aria-hidden="true">字</span>Characters</a>
+    <a href="./pronunciation.html"><span aria-hidden="true">🗣️</span>Speak</a>
+  </nav>
+
+  <script src="./js/storage-safe.js"></script>
+  <script src="./js/offline.js"></script>
+  <script src="./js/sidebar.js" defer></script>
+  <script src="./js/numbers-ui.js" defer></script>
+</body>
+</html>

@@ -9321,6 +9321,111 @@ body.is-combinations-full .combo-picker__grid {
     grid-template-columns: 1fr;
   }
 }
+/* Numbers 0-100 page: reuses the character list table, chips and pager. */
+[data-numbers] .character-levels {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+[data-numbers] .character-level {
+  min-height: 0;
+  padding: 0.55rem 0.7rem;
+}
+
+.number-table th:nth-child(2) {
+  width: 6.5rem;
+}
+
+.number-table th:nth-child(3) {
+  width: 14rem;
+}
+
+.number-table th:nth-child(4) {
+  width: 13rem;
+}
+
+.number-digit {
+  color: var(--text);
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.number-han {
+  width: 100%;
+  border-color: rgba(102, 126, 234, 0.38);
+  background: rgba(102, 126, 234, 0.12);
+  color: #5269c7;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .number-han {
+  color: #9aabff;
+}
+
+.number-table .character-list__meaning,
+.number-table .character-list__pinyin {
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+.number-table tbody tr.is-counting,
+.number-table tbody tr.is-counting:nth-child(even) {
+  background: var(--accent-soft);
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.number-count-controls {
+  margin-top: 0.5rem;
+}
+
+.number-count-status {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .number-digit {
+    font-size: 2rem;
+  }
+
+  .number-table tbody tr.is-counting,
+  .number-table tbody tr.is-counting:nth-child(even) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+}
+/* Big-number reference under the 0-100 list. */
+.number-big-reference {
+  margin-top: 1.5rem;
+}
+
+.number-big-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+.number-big-note {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.number-big-table th:nth-child(1) {
+  width: 9.5rem;
+}
+
+.number-big-table th:nth-child(2) {
+  width: 15rem;
+}
+
+.number-big-table th:nth-child(3) {
+  width: 14rem;
+}
+
+.number-big-table th:nth-child(4) {
+  width: auto;
+}
 </style>
 <script>window.__OFFLINE_FILE__=true;window.__MOBILE_PACK__=true;</script>
 </head>
@@ -9358,6 +9463,7 @@ body.is-combinations-full .combo-picker__grid {
       </details>
       <a href="pronunciation.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🗣️</span>Pronunciation</a>
       <a href="opposites.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">⇄</span>Word opposites</a>
+      <a href="numbers.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">數</span>Numbers 0–100</a>
       <a href="tones.html" class="sidebar-link"><span class="nav-icon" aria-hidden="true">🎵</span>Mandarin · four tones</a>
     </nav>
     <div class="sidebar-meta">
@@ -13573,6 +13679,6 @@ window.__CHARACTERS__ = {"meta":{"schemaVersion":1,"title":"Chinese Character Fr
 })();
 
 </script>
-<script>(function(){var v=(window.__VOCAB_MASTER__&&window.__VOCAB_MASTER__.words)||(window.__TOCFL_8000__&&window.__TOCFL_8000__.words)||(window.__TOCFL_CCCC__&&window.__TOCFL_CCCC__.words)||(window.__CHARACTERS__&&window.__CHARACTERS__.characters);var t=window.__TONE_PAGE_DATA__&&window.__TONE_PAGE_DATA__.quartets;var o=window.__OPPOSITES__&&window.__OPPOSITES__.groups;var mw=window.__MEASURE_WORDS__&&window.__MEASURE_WORDS__.measureWords;if(v||t||o||mw)return;var m=document.querySelector(".layout-main");if(!m)return;var b=document.createElement("div");b.setAttribute("role","alert");b.style.cssText="margin:0 0 1rem;padding:.75rem;background:#991b1b;color:#fff;border-radius:8px;font-size:.9rem;font-weight:600";b.textContent="Word data did not load. Download this HTML again from git (large file, not a few KB).";m.insertBefore(b,m.firstChild);})();</script>
+<script>(function(){var v=(window.__VOCAB_MASTER__&&window.__VOCAB_MASTER__.words)||(window.__TOCFL_8000__&&window.__TOCFL_8000__.words)||(window.__TOCFL_CCCC__&&window.__TOCFL_CCCC__.words)||(window.__CHARACTERS__&&window.__CHARACTERS__.characters);var t=window.__TONE_PAGE_DATA__&&window.__TONE_PAGE_DATA__.quartets;var o=window.__OPPOSITES__&&window.__OPPOSITES__.groups;var mw=window.__MEASURE_WORDS__&&window.__MEASURE_WORDS__.measureWords;var nm=window.NumbersUI&&window.NumbersUI.rows;if(v||t||o||mw||nm)return;var m=document.querySelector(".layout-main");if(!m)return;var b=document.createElement("div");b.setAttribute("role","alert");b.style.cssText="margin:0 0 1rem;padding:.75rem;background:#991b1b;color:#fff;border-radius:8px;font-size:.9rem;font-weight:600";b.textContent="Word data did not load. Download this HTML again from git (large file, not a few KB).";m.insertBefore(b,m.firstChild);})();</script>
 </body>
 </html>
